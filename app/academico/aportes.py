@@ -11,7 +11,7 @@ from app.comun.menu import agenda_en_el_menu, item
 ICONOS = {"mia": "presentation", "pendientes": "list-checks", "calendario": "calendar-days", "historial": "history",
           "listas": "users", "evaluacion": "clipboard-check", "programas": "notebook-text", "preferencias": "list-filter",
           "preferencias_todas": "users-round", "preparacion": "calendar-check", "planes": "book-marked",
-          "oferta": "layout-list", "carga": "clock", "gestiones": "calendar-range"}
+          "oferta": "layout-list", "carga": "clock", "gestiones": "calendar-range", "avance": "gauge"}
 # Pestaña de Docencia → módulo dueño; las que no están aquí son de `oferta`.
 DE_OTRO_MODULO = {"planes": "planes", "evaluacion": "evaluacion_docente"}
 

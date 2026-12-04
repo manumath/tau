@@ -85,6 +85,7 @@ ACCIONES = {
     "gestionar_evaluacion_docente": {"direccion_carrera"},   # crear, anunciar, abrir y cerrar la evaluación docente; ver resultados por docente (PLAN §68)
     "decidir_gestion": {"direccion_carrera"},         # activar, concluir y reabrir un semestre (PLAN §66)
     "ver_carga": {"direccion_carrera", "coordinacion_academica", "direccion_instituto", "comision_calidad"},
+    "ver_avance_contenidos": {"direccion_carrera", "coordinacion_academica", "comision_calidad"},   # informes de avance por paralelo (PLAN §75)
     # Lectura
     "ver_todos_los_proyectos": {"direccion_instituto", "comision_calidad"},
     "ver_propuestas": {"direccion_instituto", "comision_calidad"},

@@ -17,9 +17,9 @@ MODULOS = (
         area="Docencia", requiere=("planes",),
         # El informe del cuerpo académico y de carga docente vive en `calidad`, pero es de docencia.
         rutas=(*(_R + m for m in ("oferta", "carga", "mi_docencia", "mis_pendientes", "preferencias", "programas", "listas",
-                                  "historial", "renovaciones", "preparacion")),
+                                  "historial", "renovaciones", "preparacion", "avance")),
                "app.calidad.rutas.cuerpo_academico"),
-        acciones=("gestionar_oferta", "decidir_gestion", "ver_carga"),
+        acciones=("gestionar_oferta", "decidir_gestion", "ver_carga", "ver_avance_contenidos"),
         aportes={"menu": aportes.menu_oferta, "inicio": aportes.inicio_oferta, "pendientes": docente.aporte_pendientes,
                  "eventos": docente.aporte_eventos, "en_curso": aportes.en_curso_oferta}),
     Modulo(

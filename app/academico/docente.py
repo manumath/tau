@@ -12,7 +12,7 @@ from app.comun.db import get_db
 
 TIPOS = {"grado": "Grado", "auxiliatura": "Auxiliaturas", "tutoria": "Tutoría", "tema": "Temas de grado",
          "vinculo": "Vínculo", "preferencias": "Oferta", "programa": "Programa", "gestion": "Semestre", "evento": "Evento",
-         "mejora": "Plan de mejora"}
+         "mejora": "Plan de mejora", "avance": "Avance de contenidos"}
 DIAS_VINCULO = 60       # avisa cuando el periodo del vínculo termina en menos de estos días
 
 
@@ -47,6 +47,15 @@ def _preferencias(uid: int):
                          f"/docencia/preferencias?gestion={g['id']}")
 
 
+def _avance(uid: int, hoy: date):
+    """Los paralelos del semestre por terminar de los que aún no informó el avance (voluntario; PLAN §75, etapa 7)."""
+    from app.academico import avance
+    for p in avance.pendientes(uid, hoy):
+        yield _pendiente("avance", f"Informe el avance de contenidos de {p['sigla']} {p['paralelo']}",
+                         f"{p['nombre']} · {gestiones.codigo(p['gestion'])}", p["gestion"]["fecha_fin"],
+                         f"/docencia/avance/{p['oferta_id']}")
+
+
 def _programas(uid: int):
     from app.academico import programas
     for m in programas.pendientes_de(uid):
@@ -58,7 +67,7 @@ def aporte_pendientes(ambito: str, uid: int, hoy: date):
     """Lo de la docencia en «Mis pendientes» del docente."""
     if ambito != "docente":
         return []
-    return [*_preferencias(uid), *_programas(uid), *_vinculo(uid, hoy)]
+    return [*_preferencias(uid), *_programas(uid), *_avance(uid, hoy), *_vinculo(uid, hoy)]
 
 
 def pendientes(uid: int, hoy: date | None = None) -> list[dict]:

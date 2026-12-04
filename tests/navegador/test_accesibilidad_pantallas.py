@@ -73,7 +73,7 @@ PANTALLAS = {
                       "/tutoria"],
     "direccion": ["/", "/admin/usuarios", "/admin/propuestas", "/docencia/planes", "/docencia/planes?estado=elaboracion",
                   "/docencia/planes/reforma/nueva", "/docencia/planes/reforma/2", "/docencia/planes/5",
-                  "/docencia/planes/5/malla", "/docencia/planes/5/equivalencias", "/docencia/planes/1/competencias", "/docencia/oferta",
+                  "/docencia/planes/5/malla", "/docencia/planes/5/equivalencias", "/docencia/planes/1/competencias", "/docencia/avance", "/docencia/oferta",
                   # Gestiones (PLAN §66): lista, planificación (en planificación, activa y concluida) y oferta con cambios.
                   "/docencia/preparacion", f"/docencia/preparacion?semestre=I-{date.today().year + 5}",
                   f"/docencia/preparacion?semestre=II-{date.today().year - 4}", "/docencia/oferta?gestion=5",

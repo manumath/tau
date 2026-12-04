@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from datetime import date
 from functools import cached_property
 
-from app.academico import competencias, gestiones
+from app.academico import avance, competencias, gestiones
 from app.calidad import cuerpo_academico, marco, normativa
 from app.informes import anexo, calidad_datos, informes
 from app.informes import estudiantes as ind_estudiantes
@@ -476,6 +476,14 @@ def _movilidad_estudiantes(c, a):
     return Resultado(n, None, f"{n} estudiantes con una movilidad o intercambio verificado que empezó en el año.")
 
 
+def _avance_contenidos(c, a):
+    """Paralelos de los semestres I y II del año con informe de avance de contenidos del docente titular (voluntario)."""
+    hechos, n = avance.paralelos_con_informe(a)
+    if not n:
+        return Resultado(None, 0, f"No hay paralelos con docente titular en los semestres de {a}.")
+    return Resultado(_pct(hechos, n), n, f"{hechos} de {n} paralelos de {a} tienen informe de avance de contenidos.")
+
+
 def _asignaturas_con_perfil(c, a):
     """Asignaturas de los planes vigentes de licenciatura vinculadas a alguna competencia del perfil de egreso (PLAN §75,
     etapa 6). Los planes que aún no definen sus competencias no entran."""
@@ -617,6 +625,7 @@ CALCULOS = {
     "titulados_localizados": Calculo(_titulados_localizados),
     "reincorporaciones": Calculo(_reincorporaciones),
     "asignaturas_con_perfil": Calculo(_asignaturas_con_perfil),
+    "avance_contenidos": Calculo(_avance_contenidos),
     "personal_capacitado": Calculo(_personal_capacitado),
     "personal_capacitado_ia": Calculo(_personal_capacitado_ia),
     "convenios_activos": Calculo(_convenios_activos),
@@ -629,7 +638,7 @@ CALCULOS = {
 # sería falso. Los que no están aquí usan solo datos de la plataforma (vínculos, grados) o del propio módulo de
 # calidad (`DE_LA_PLATAFORMA`); `tests/test_modulos.py` exige que todo cálculo esté en una de las dos listas.
 FUENTES = {
-    ("oferta",): ("paralelos_con_docente", "inscritos_por_paralelo", "inscripciones_por_jce"),
+    ("oferta",): ("paralelos_con_docente", "inscritos_por_paralelo", "inscripciones_por_jce", "avance_contenidos"),
     ("planes",): ("antiguedad_plan", "observaciones_plan", "asignaturas_con_perfil"),
     ("informes",): ("revisiones_calidad_datos",),
     ("estudiantes",): ("ingresantes", "ingresantes_mujeres", "cobertura_vacantes", "postulantes_por_vacante",

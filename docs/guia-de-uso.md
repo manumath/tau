@@ -1644,3 +1644,13 @@ y de la Carrera, y en cada página un pie con el título del informe y «Página
 el sistema oculta la navegación y los botones y usa texto negro sobre blanco en tamaño A4, aunque
 en pantalla use el tema oscuro. El pie numerado se ve en Chrome y Edge; en otros navegadores el
 documento sale igual, sin ese pie.
+
+### Avance de contenidos
+
+En **Docencia → Avance de contenidos**, cada docente titular puede informar, al cierre del semestre (I o II), qué porcentaje
+del programa dictó en cada uno de sus paralelos y dejar observaciones (dificultades, ajustes al programa). **Es voluntario**:
+desde 30 días antes de que termine el semestre, lo que falta aparece en «Mis pendientes», y el informe se puede corregir
+después. La Dirección de Carrera, la Coordinación académica y la Comisión de calidad ven, en la misma pantalla, el **avance
+de la Carrera**: por paralelo, quién es titular, el porcentaje informado y los paralelos **sin informe**. El indicador
+«Paralelos con informe de avance de contenidos» sale de ahí. Los cursos de verano e invierno no se informan.
+

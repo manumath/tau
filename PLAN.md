@@ -4764,3 +4764,13 @@ ficha del plan). La matriz se lee solo con las asignaturas del plan (el catálog
 confirmar): se edita en cualquier plan no cerrado (también el vigente, por la revisión curricular) con `elaborar_planes`, y
 lo lee quien ve el plan; el indicador cuenta solo planes vigentes de licenciatura que ya tienen competencias; el nivel «logrado»
 define si una competencia queda cubierta (aviso «sin nivel logrado»).
+
+### Etapa 7 (hecha, 3-dic-2026): avance de contenidos por paralelo
+Migración 0006: `avance_contenidos` (un informe por paralelo y docente titular: porcentaje del programa dictado y
+observaciones). Lógica en `app/academico/avance.py` y pantalla `/docencia/avance` (módulo `oferta`; pestaña de Docencia).
+Acción nueva `ver_avance_contenidos` (Dirección de Carrera, Coordinación académica y Comisión de calidad) para el resumen
+de la Carrera; el docente solo ve y edita lo suyo (siempre `auth["id"]`). **Voluntario con aviso**, como se decidió: desde
+`DIAS_AVISO` (30) días antes del fin del semestre I o II el paralelo sin informe sale en «Mis pendientes», y el resumen
+muestra los paralelos sin informe. Indicador automático D2.3.c `avance_contenidos`. Atiende la actividad 6.4. Decisiones
+tomadas al implementarla (por confirmar): un solo informe por semestre (no uno de medio término); los cursos de verano e
+invierno no se informan; el resumen muestra las observaciones del docente a quien ve el avance de la Carrera.

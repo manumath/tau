@@ -72,6 +72,7 @@ FUENTES_AUTOMATICAS = {
     "satisfaccion_bienestar": "Satisfacción con el bienestar estudiantil (encuesta de bienestar)",
     "sesiones_con_representacion": "Sesiones del Consejo de Carrera con docentes y estudiantes",
     "movilidad_estudiantes": "Estudiantes con movilidad verificada en el año",
+    "avance_contenidos": "Paralelos con informe de avance de contenidos",
     "asignaturas_con_perfil": "Asignaturas vinculadas al perfil de egreso",
     "reincorporaciones": "Estudiantes reincorporados en el año",
     "titulados_localizados": "Titulados de los últimos años localizados por el seguimiento",

@@ -23,6 +23,11 @@ def ve_evaluacion(auth: dict | None) -> bool:
     return es_docente(auth) or bool(auth) and permisos.puede(auth, "gestionar_evaluacion_docente")
 
 
+def ve_avance(auth: dict | None) -> bool:
+    """Docentes (informan el avance de sus paralelos) y quienes ven el resumen (PLAN §75, etapa 7)."""
+    return es_docente(auth) or bool(auth) and permisos.puede(auth, "ver_avance_contenidos")
+
+
 def prepara_semestres(auth: dict | None) -> bool:
     """Dirección de Carrera y Coordinación académica (preparación del semestre)."""
     return bool(auth) and (permisos.puede(auth, "gestionar_oferta")
@@ -34,6 +39,7 @@ def prepara_semestres(auth: dict | None) -> bool:
 # de Estudiantes las aporta cada módulo en su `aportes.py` (PLAN §73).
 PESTANAS = (("mia", "Mi docencia", "/docencia/mia", tiene_docencia),
             ("historial", "Mi historial", "/docencia/historial", es_docente),
+            ("avance", "Avance de contenidos", "/docencia/avance", ve_avance),
             ("evaluacion", "Evaluación docente", "/docencia/evaluacion", ve_evaluacion),
             ("listas", "Listas de cursos", "/docencia/listas", es_docente),
             ("programas", "Mis programas", "/docencia/programas", es_docente),
