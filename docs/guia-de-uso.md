@@ -1277,8 +1277,8 @@ En **Calidad → Plan de mejora**:
    recibe un aviso. La Dirección puede reprogramar directamente. El historial muestra el plazo anterior tachado.
 
 7. **Cargar el plan completo.** **Cargar CSV** recibe un archivo con una fila por actividad y las columnas de su acción
-   repetidas (descargue la plantilla). El plan 2026–2030 de la Carrera (15 acciones y 57 actividades) ya está preparado en
-   `datos/calidad/plan-de-mejora-2026-2030.csv`. La vista previa muestra cada acción con sus actividades y:
+   repetidas (descargue la plantilla). El plan 2026–2030 de la Carrera (15 acciones y 62 actividades) ya está preparado en
+   `calidad/plan-de-mejora.csv` de su instancia. La vista previa muestra cada acción con sus actividades y:
    - a **quién propone como responsable**: la persona que hoy ocupa el cargo que nombra el archivo (Dirección de
      Carrera, Dirección del Instituto, Coordinación académica o Comisión de calidad); si no la encuentra, la acción queda a
      su cargo hasta que la asigne a otra persona;

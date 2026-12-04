@@ -18,7 +18,7 @@ def test_el_plan_de_la_carrera_se_lee_completo(app):
     permisos.asignar(d["id"], "direccion_carrera", unidades.id_de("CMAT"))
     acciones, errores = im.leer(im.plan_de_la_carrera(), _mid(), d["id"])
     assert not errores
-    assert len(acciones) == 15 and sum(len(a["actividades"]) for a in acciones) == 57
+    assert len(acciones) == 15 and sum(len(a["actividades"]) for a in acciones) == 62
     assert all(a["estado"] == "nueva" and not a["mensajes"] for a in acciones), [a["mensajes"] for a in acciones]
     assert all(not t["errores"] for a in acciones for t in a["actividades"])
     a4 = next(a for a in acciones if a["codigo"] == "A4")
@@ -41,14 +41,14 @@ def test_cargar_por_pantalla_y_no_duplicar(carrera):
     contenido = base64.b64encode(im.plan_de_la_carrera()).decode()
     r = carrera.post("/calidad/mejora/importar/revisar", headers=HX,
                      files={"archivo": ("plan.csv", im.plan_de_la_carrera(), "text/csv")})
-    assert r.status_code == 200 and "15 acción(es) nueva(s) con 57 actividad(es)" in r.text
+    assert r.status_code == 200 and "15 acción(es) nueva(s) con 62 actividad(es)" in r.text
     carrera.post("/calidad/mejora/importar/confirmar", headers=HX, data={"contenido": contenido, "ligar": ["A4|4.3"]})
     assert get_db().q("SELECT COUNT(*) n FROM accion_mejora")[0]["n"] == 15
-    assert get_db().q("SELECT COUNT(*) n FROM actividad_mejora")[0]["n"] == 57
+    assert get_db().q("SELECT COUNT(*) n FROM actividad_mejora")[0]["n"] == 62
     ligadas = get_db().q("SELECT codigo FROM actividad_mejora WHERE indicador_id IS NOT NULL")
     assert [x["codigo"] for x in ligadas] == ["4.3"]                 # solo las marcadas
     a4 = next(a for a in mejora.acciones(_mid()) if a["codigo"] == "A4")
-    assert a4["plazo"] == "2028-12-31" and len(am.de_accion(a4["id"])) == 6
+    assert a4["plazo"] == "2028-12-31" and len(am.de_accion(a4["id"])) == 7
     # La segunda carga del mismo archivo no duplica nada.
     r = carrera.post("/calidad/mejora/importar/revisar", headers=HX,
                      files={"archivo": ("plan.csv", im.plan_de_la_carrera(), "text/csv")})
