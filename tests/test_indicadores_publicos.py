@@ -7,7 +7,7 @@ from tests.conftest import HX
 
 
 def _manuales(n):
-    return get_db().q("""SELECT * FROM indicador_calidad WHERE fuente = 'manual' AND activo = 1 AND unidad_medida = '%'
+    return get_db().q("""SELECT * FROM indicador_calidad WHERE fuente = 'manual' AND activo = 1 AND unidad_medida IN ('%', 'número')
                          ORDER BY codigo""")[:n]
 
 
