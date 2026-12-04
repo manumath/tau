@@ -77,6 +77,7 @@ FUENTES_AUTOMATICAS = {
     "mujeres_autoria": "Autorías de mujeres en la producción del año",
     "horario_con_proyecto": "Académicos de tiempo horario con proyecto vigente",
     "unidades_atendidas_is": "Unidades atendidas por la interacción social",
+    "reclamos_atendidos": "Reclamos y sugerencias del personal con respuesta",
     "avance_contenidos": "Paralelos con informe de avance de contenidos",
     "asignaturas_con_perfil": "Asignaturas vinculadas al perfil de egreso",
     "reincorporaciones": "Estudiantes reincorporados en el año",

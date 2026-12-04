@@ -517,6 +517,16 @@ def _unidades_atendidas(c, a):
                                               f"{len(r['tipos'])} tipo(s).")
 
 
+def _reclamos_atendidos(c, a):
+    """Reclamos y sugerencias del personal del año que ya tienen respuesta (PLAN §75, prioridad 3)."""
+    from app.servicios import reclamos
+    resp, n, dias = reclamos.atendidos(a)
+    if not n:
+        return Resultado(None, 0, f"No hay reclamos ni sugerencias del personal en {a}.")
+    plazo = f"; tardaron {dias:.1f} días en promedio" if dias is not None else ""
+    return Resultado(_pct(resp, n), n, f"{resp} de {n} reclamos y sugerencias de {a} tienen respuesta{plazo}.")
+
+
 def _avance_contenidos(c, a):
     """Paralelos de los semestres I y II del año con informe de avance de contenidos del docente titular (voluntario)."""
     hechos, n = avance.paralelos_con_informe(a)
@@ -667,6 +677,7 @@ CALCULOS = {
     "reincorporaciones": Calculo(_reincorporaciones),
     "asignaturas_con_perfil": Calculo(_asignaturas_con_perfil),
     "avance_contenidos": Calculo(_avance_contenidos),
+    "reclamos_atendidos": Calculo(_reclamos_atendidos),
     "mujeres_cuerpo_academico": Calculo(_mujeres_cuerpo),
     "mujeres_proyectos": Calculo(_mujeres_proyectos),
     "mujeres_autoria": Calculo(_mujeres_autoria),
@@ -702,6 +713,7 @@ FUENTES = {
                       "satisfaccion_docencia", "satisfaccion_infraestructura", "satisfaccion_bienestar"),
     ("mejora",): ("acciones_cumplidas",),
     ("normativa",): ("sesiones_con_representacion",),
+    ("reclamos",): ("reclamos_atendidos",),
 }
 DE_LA_PLATAFORMA = ("jce", "pct_doctorado", "pct_posgrado", "pct_carga_investigacion", "pct_60_o_mas", "retencion_doctores",
                     "autoevaluacion_vigente", "personal_capacitado", "personal_capacitado_ia", "convenios_activos",

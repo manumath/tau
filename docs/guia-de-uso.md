@@ -1668,6 +1668,15 @@ de la Carrera**: por paralelo, quién es titular, el porcentaje informado y los 
 - **Académicos de tiempo horario.** El indicador «Académicos de tiempo horario con proyecto vigente» toma a quienes tienen
   hasta 64 h/mes de carga contratada (menos de medio tiempo) y mide cuántos participan en un proyecto vigente.
 
+### Reclamos y sugerencias
+
+En **Servicios → Reclamos y sugerencias** (`/servicios/reclamos`) cualquier docente o investigador envía un reclamo o una
+sugerencia: elija el tipo, escriba el asunto y el detalle. El sistema le da un número (`R-AAAA-NNN`) y usted sigue el caso
+desde la misma pantalla: ve quién lo atiende, los pasos y la respuesta, y recibe un aviso cuando se responde. Quien atiende
+(Dirección de Carrera y Coordinación académica) abre la bandeja en `/servicios/reclamos/casos`, asigna un responsable, anota
+pasos (las notas internas no las ve quien reclamó), responde y cierra el caso. El indicador «Reclamos y sugerencias del personal
+con respuesta» sale de aquí. Los estudiantes siguen usando el buzón anónimo.
+
 ### Gestión del plan de mejora: bolsa, compromisos e informe anual
 
 Desde **Calidad → Plan de mejora** hay tres pantallas nuevas, que ven quienes ven el plan:

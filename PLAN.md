@@ -4801,3 +4801,12 @@ confirmar): lo ejecutado se registra gasto por gasto (no por avance de la activi
 como las siglas de tres a ocho letras de «unidad responsable» que no son de la propia universidad; el responsable de una
 actividad registra gastos de la suya, pero solo la Dirección fija la bolsa, quita gastos y anota compromisos; el informe anual
 no es una evidencia congelada (se calcula al abrirlo; el corte sigue siendo lo que congela).
+
+### Etapa 10 (hecha, 3-dic-2026): reclamos y sugerencias trazables
+Migración 0009: `reclamo` y `reclamo_evento`; lógica en `app/servicios/reclamos.py`, pantallas `/servicios/reclamos` (envío y
+mis casos) y `/servicios/reclamos/casos` (bandeja) en el módulo `reclamos`, acción `gestionar_reclamos`. Cada caso tiene número
+`R-AAAA-NNN`, historial (recibido, asignado, nota, respondido, cerrado), respuesta al autor con aviso y cierre solo tras
+responder; indicador D3.3.c `reclamos_atendidos`. Decisiones tomadas al implementarla (por confirmar): solo las cuentas del
+personal (docentes e investigadores) envían, porque el personal administrativo no tiene cuenta; los atienden la Dirección de
+Carrera y la Coordinación académica; las notas internas solo las ven quienes atienden; el buzón anónimo de estudiantes no
+cambia.

@@ -61,6 +61,14 @@ TRATAMIENTOS: dict[str, Tratamiento] = {
         "Se conserva con su respuesta.",
         "Su mensaje lo leen la Dirección de Carrera y la Coordinación académica; si lo envía como anónimo, no se guarda su "
         "cuenta ni la hora."),
+    "reclamos": Tratamiento(
+        "Reclamos y sugerencias del personal",
+        "El tipo, el asunto y el mensaje, con su nombre y la fecha, y el historial del caso (asignación, notas y respuesta).",
+        "Atender su reclamo o sugerencia y dejar constancia de cómo se resolvió.",
+        "La Dirección de Carrera y la Coordinación académica. Las notas internas del caso solo las ven quienes lo atienden.",
+        "Se conserva con su respuesta y su historial.",
+        "Su mensaje y su nombre los leen la Dirección de Carrera y la Coordinación académica; este envío no es anónimo. "
+        "Usted ve la respuesta y el historial, sin las notas internas."),
     "apoyo": Tratamiento(
         "Apoyo estudiantil y tutoría",
         "Las señales de apoyo se calculan al momento y no se guardan. Un caso de apoyo guarda el motivo y su seguimiento; "
@@ -128,6 +136,7 @@ FORMULARIOS = (
     ("app.estudiantil.rutas.responder", "encuestas"),           # /encuesta/<enlace>
     ("app.estudiantil.rutas.evaluacion", "evaluacion_docente"),
     ("app.estudiantil.rutas.orientacion", "buzon"),
+    ("app.servicios.rutas.reclamos", "reclamos"),
     ("app.servicios.rutas.auxiliaturas", "auxiliaturas"),       # postulación
     ("app.servicios.rutas.oportunidades", "oportunidades"),     # postulación
     ("app.egresados.rutas.directorio", "directorio"),           # perfil de egresado

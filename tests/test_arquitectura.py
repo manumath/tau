@@ -57,7 +57,7 @@ CRUCES = {
     "ia/catalogo.py": {"calidad", "investigacion"},
     # Calidad mide a los demás: sus indicadores, su ficha y sus listados leen datos de otros módulos sin exigirlos. Con uno
     # apagado, el indicador queda «sin fuente» (`indicadores.FUENTES`), no en cero.
-    "calidad/indicadores.py": {"academico", "egresados", "estudiantil", "informes"},
+    "calidad/indicadores.py": {"academico", "egresados", "estudiantil", "informes", "servicios"},
     "calidad/ficha.py": {"academico", "estudiantil"},
     "calidad/listados.py": {"academico", "informes", "investigacion"},
     "calidad/capacitacion.py": {"informes"},

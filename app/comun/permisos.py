@@ -80,6 +80,7 @@ ACCIONES = {
     "gestionar_oferta": {"direccion_carrera", "coordinacion_academica"},
     "gestionar_oportunidades": {"direccion_carrera", "coordinacion_academica"},   # becas, movilidad, pasantías, empleo (PLAN §67)
     "gestionar_apoyo": {"direccion_carrera"},         # ver y atender todos los casos de apoyo estudiantil (PLAN §67)
+    "gestionar_reclamos": {"direccion_carrera", "coordinacion_academica"},   # atender los reclamos y sugerencias del personal (PLAN §75)
     "gestionar_buzon": {"direccion_carrera", "coordinacion_academica"},   # buzón, preguntas frecuentes y servicios de apoyo (PLAN §67)
     "gestionar_recursos": {"direccion_carrera", "coordinacion_academica"},   # retirar cualquier recurso de la biblioteca (PLAN §67)
     "gestionar_evaluacion_docente": {"direccion_carrera"},   # crear, anunciar, abrir y cerrar la evaluación docente; ver resultados por docente (PLAN §68)

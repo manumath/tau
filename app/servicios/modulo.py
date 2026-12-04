@@ -41,4 +41,9 @@ MODULOS = (
         aportes={"menu": aportes.menu_oportunidades, "menu_estudiante": aportes.portal_oportunidades,
                  "eventos": aportes.eventos_oportunidades, "en_curso": aportes.en_curso_oportunidades},
         privacidad=("oportunidades",)),
+    Modulo(
+        "reclamos", "Reclamos y sugerencias del personal",
+        "Reclamos y sugerencias no anónimos de docentes e investigadores, con número de caso, responsable y respuesta.",
+        area="Servicios", rutas=(_R + "reclamos",), acciones=("gestionar_reclamos",),
+        aportes={"menu": aportes.menu_reclamos}, privacidad=("reclamos",)),
 )

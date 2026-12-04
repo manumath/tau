@@ -9,6 +9,13 @@ from app.servicios import auxiliaturas, comunicados, grado, oportunidades, recur
 G = "Servicios"
 
 
+def menu_reclamos(auth):
+    from app.servicios import reclamos
+    if not reclamos.puede_enviar(auth):
+        return []
+    return [(G, 80, item("reclamos", "Reclamos y sugerencias", "/servicios/reclamos", "message-square-warning"))]
+
+
 def menu_comunicados(auth):
     return [(G, 10, item("comunicados", "Comunicados y eventos", "/servicios/comunicados", "megaphone"))]
 
