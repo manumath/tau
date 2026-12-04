@@ -1667,3 +1667,17 @@ de la Carrera**: por paralelo, quién es titular, el porcentaje informado y los 
   indicador «Unidades atendidas por la interacción social» sale de ahí.
 - **Académicos de tiempo horario.** El indicador «Académicos de tiempo horario con proyecto vigente» toma a quienes tienen
   hasta 64 h/mes de carga contratada (menos de medio tiempo) y mide cuántos participan en un proyecto vigente.
+
+### Gestión del plan de mejora: bolsa, compromisos e informe anual
+
+Desde **Calidad → Plan de mejora** hay tres pantallas nuevas, que ven quienes ven el plan:
+
+- **Ejecución de la bolsa.** Compara lo previsto en el presupuesto de cada actividad con lo ejecutado, por fuente (Recursos
+  Propios, TGN…), por año y por actividad, contra la bolsa total del plan. La Dirección de Carrera fija la bolsa; la
+  Dirección y el responsable de cada actividad registran los gastos (concepto, monto, fecha, fuente y, si hay, su respaldo).
+  Una actividad que gasta más de lo previsto se marca.
+- **Compromisos de unidades.** Las unidades que figuran como responsables de actividades (DEAGEC, DTIC, DAF…) deben
+  comprometer su apoyo. La Dirección anota la nota enviada, la respuesta y su evidencia; las actividades abiertas que
+  dependen de una unidad que no comprometió se señalan.
+- **Informe anual.** Avance por acción, reprogramaciones aprobadas del año, ejecución de la bolsa y compromisos, en una
+  hoja imprimible para el HCC y la dirección de evaluación y acreditación.

@@ -86,7 +86,7 @@ PANTALLAS = {
                   *[f"/servicios/auxiliaturas/item/1/formulario/{n}" for n in range(1, 6)],
                   "/servicios/grado", "/informes",
                   "/calidad/marco", "/calidad/indicadores", "/calidad/evidencias", "/calidad/autoevaluaciones",
-                  "/calidad/ficha", "/calidad/normativa", "/calidad/sesiones", "/calidad/administrativos", "/calidad/mejora", "/calidad/mejora/cronograma",
+                  "/calidad/ficha", "/calidad/normativa", "/calidad/mejora/ejecucion", "/calidad/mejora/compromisos", "/calidad/mejora/informe", "/calidad/sesiones", "/calidad/administrativos", "/calidad/mejora", "/calidad/mejora/cronograma",
                   "/calidad/mejora/acciones/1", "/calidad/mejora/actividades/1",
                   "/calidad/mejora/cortes", "/calidad/mejora/cortes/1", "/admin/revistas", "/admin/lineas", "/admin/catalogos",
                   "/personas/externos"],

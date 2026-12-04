@@ -28,7 +28,7 @@ MODULOS = (
         "mejora", "Plan de mejora",
         "Acciones y actividades del plan de mejora, avances con evidencia, cortes trimestrales y reprogramaciones.",
         area="Calidad", requiere=("calidad",),
-        rutas=tuple(_R + m for m in ("mejora", "actividades_mejora", "importar_mejora", "cortes_mejora")),
+        rutas=tuple(_R + m for m in ("mejora", "actividades_mejora", "importar_mejora", "cortes_mejora", "gestion_plan")),
         acciones=("gestionar_plan_mejora", "ver_plan_mejora"),
         aportes={"menu": aportes.menu_mejora, "inicio": aportes.inicio_mejora, "eventos": aportes.eventos_mejora,
                  "bloque_pendientes": aportes.bloque_mejora, "mantenimiento": aportes.MANTENIMIENTO_MEJORA}),

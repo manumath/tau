@@ -4787,3 +4787,17 @@ Decisiones tomadas al implementarla (por confirmar): el sexo lo registra solo la
 persona); «tiempo horario» es una carga contratada de hasta 64 h/mes (`equidad.HORAS_HORARIO`), porque el sistema no tiene
 esa categoría de vínculo; un proyecto cuenta como dirigido por una mujer si alguno de sus responsables lo es; el territorio
 es texto libre con los nueve departamentos como sugerencia.
+
+## Prioridad 3 del análisis (3-dic-2026)
+Decisiones del usuario: se hacen la gestión del plan (bolsa, compromisos, informe anual), los reclamos trazables, las
+postulaciones a fondos externos con el banco de proyectos y el registro de atenciones de apoyo. **No** se implementa la
+inclusión de personas con discapacidad (10.2): queda fuera hasta que la Dirección decida y redacte el texto de privacidad. Los
+conteos de biblioteca y equipos y la serie del SSUE no se piden por ahora.
+
+### Etapa 9 (hecha, 3-dic-2026): gestión del plan de mejora
+Migración 0008: `marco_calidad.bolsa_mejora`, `gasto_mejora` y `compromiso_unidad`. Lógica en `app/calidad/gestion_plan.py` y
+pantallas `/calidad/mejora/{ejecucion,compromisos,informe}` (módulo `mejora`). Decisiones tomadas al implementarla (por
+confirmar): lo ejecutado se registra gasto por gasto (no por avance de la actividad); las unidades externas se reconocen
+como las siglas de tres a ocho letras de «unidad responsable» que no son de la propia universidad; el responsable de una
+actividad registra gastos de la suya, pero solo la Dirección fija la bolsa, quita gastos y anota compromisos; el informe anual
+no es una evidencia congelada (se calcula al abrirlo; el corte sigue siendo lo que congela).
