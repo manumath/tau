@@ -197,10 +197,10 @@ def test_activar_trae_sus_requisitos_y_apagar_respeta_a_quien_depende(app):
 
 def test_panel_de_modulos(admin):
     pagina = admin.get("/admin/modulos")
-    assert pagina.status_code == 200 and "17 de 17 módulos activos" in pagina.text
+    assert pagina.status_code == 200 and "18 de 18 módulos activos" in pagina.text
     assert "Auxiliaturas" in pagina.text and "Requiere: Oferta y asignación docente, Seguimiento estudiantil." in pagina.text
     assert admin.post("/admin/modulos/mejora/apagar", headers=HX).headers["hx-redirect"] == "/admin/modulos"
-    assert not modulos.activo("mejora") and "16 de 17" in admin.get("/admin/modulos").text
+    assert not modulos.activo("mejora") and "17 de 18" in admin.get("/admin/modulos").text
     admin.post("/admin/modulos/calidad/apagar", headers=HX)
     admin.post("/admin/modulos/mejora/activar", headers=HX)             # activa también Aseguramiento de la calidad
     assert modulos.activo("mejora") and modulos.activo("calidad")
@@ -350,7 +350,7 @@ def test_instalacion_nueva_con_el_perfil_minimo(tmp_path, monkeypatch):
                    debe_cambiar_pass=False)
     assert login(nueva, "admin@otra.test", PASS_ADMIN).headers["hx-redirect"] == "/"
     inicio = nueva.get("/").text
-    assert "Primeros pasos" in inicio and "Hoy hay 1 de 17 activos" in inicio and "Cree las cuentas" in inicio
+    assert "Primeros pasos" in inicio and "Hoy hay 1 de 18 activos" in inicio and "Cree las cuentas" in inicio
     assert "Asigne el rol de Dirección de Carrera" in inicio
     assert nueva.get("/productos").status_code == 404 and nueva.get("/docencia/planes").status_code == 404
     assert nueva.get("/servicios/comunicados").status_code == 200          # lo único activo del perfil mínimo

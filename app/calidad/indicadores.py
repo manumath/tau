@@ -17,7 +17,7 @@ from datetime import date
 from functools import cached_property
 
 from app.academico import gestiones
-from app.calidad import cuerpo_academico, marco
+from app.calidad import cuerpo_academico, marco, normativa
 from app.informes import anexo, calidad_datos, informes
 from app.informes import estudiantes as ind_estudiantes
 from app.comun import modulos, vinculos
@@ -452,6 +452,12 @@ def _satisfaccion_empleadores(c, a):
                                                      f"en encuestas a empleadores abiertas en el año.{_nota_omitidas(omit)}")
 
 
+def _sesiones_con_representacion(c, a):
+    con, n = normativa.sesiones_con_representacion(a)
+    return Resultado(_pct(con, n), n, f"{con} de {n} sesiones del Consejo de Carrera registradas en el año contaron con "
+                                      "docentes y estudiantes.")
+
+
 def _favorables(donde, clave, texto):
     """% de valoraciones de acuerdo o más (4 o 5) en las preguntas con `clave` de las encuestas que cumplen `donde`."""
     def f(c, a):
@@ -586,6 +592,7 @@ CALCULOS = {
     "satisfaccion_bienestar": Calculo(_favorables("tipo = 'bienestar' AND publico = 'estudiantes'", "bienestar",
                                                   "encuestas de bienestar estudiantil")),
     "movilidad_estudiantes": Calculo(_movilidad_estudiantes),
+    "sesiones_con_representacion": Calculo(_sesiones_con_representacion),
     "titulados_localizados": Calculo(_titulados_localizados),
     "personal_capacitado": Calculo(_personal_capacitado),
     "personal_capacitado_ia": Calculo(_personal_capacitado_ia),
@@ -615,6 +622,7 @@ FUENTES = {
     ("encuestas",): ("tasa_respuesta_encuestas", "perfil_titulados", "perfil_empleadores", "satisfaccion_empleadores",
                       "satisfaccion_docencia", "satisfaccion_infraestructura", "satisfaccion_bienestar"),
     ("mejora",): ("acciones_cumplidas",),
+    ("normativa",): ("sesiones_con_representacion",),
 }
 DE_LA_PLATAFORMA = ("jce", "pct_doctorado", "pct_posgrado", "pct_carga_investigacion", "pct_60_o_mas", "retencion_doctores",
                     "autoevaluacion_vigente", "personal_capacitado", "personal_capacitado_ia", "convenios_activos",

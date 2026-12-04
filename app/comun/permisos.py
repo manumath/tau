@@ -117,6 +117,8 @@ ACCIONES = {
     # del proyecto, lo decide la ruta). Los ven quienes ven el marco de calidad.
     "registrar_capacitacion": {"direccion_carrera", "gestion_datos"},
     "registrar_convenios": {"direccion_carrera"},
+    # Normativa y sesiones (PLAN §75, etapa 3): las registran quienes registran evidencias; las ven quienes las ven.
+    "registrar_normativa": {"direccion_carrera", "comision_calidad"},
     "registrar_impacto_proyectos": {"direccion_carrera", "direccion_instituto"},
     # IA con criterio humano (PLAN §59): la Dirección de Carrera aprueba la política, activa las funciones y designa a sus
     # responsables; las dos direcciones y la Comisión de calidad ven el registro de usos y los resultados del piloto.

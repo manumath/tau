@@ -17,6 +17,13 @@ MODULOS = (
                   "registrar_impacto_proyectos"),
         aportes={"menu": aportes.menu_calidad, "mantenimiento": aportes.MANTENIMIENTO_CALIDAD}),
     Modulo(
+        "normativa", "Normativa y sesiones",
+        "Registro de resoluciones, reglamentos y políticas, y de las sesiones de la Comisión, del Consejo de Carrera y de la "
+        "Asamblea, con sus actas.",
+        area="Calidad", requiere=("calidad",),
+        rutas=(_R + "normativa",), acciones=("registrar_normativa",),
+        aportes={"menu": aportes.menu_normativa}),
+    Modulo(
         "mejora", "Plan de mejora",
         "Acciones y actividades del plan de mejora, avances con evidencia, cortes trimestrales y reprogramaciones.",
         area="Calidad", requiere=("calidad",),

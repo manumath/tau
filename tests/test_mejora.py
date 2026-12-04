@@ -1,5 +1,5 @@
 """Plan de mejora y evaluación externa (PLAN §57, etapa 6): acciones, avances, estados y evaluaciones externas."""
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 
@@ -74,12 +74,13 @@ def test_validaciones_y_estados(carrera):
 
 def test_avisos_de_vencimiento(carrera):
     uid = usuarios.por_email("admin@test.cl")["id"]
-    a = _accion(uid, plazo="2026-12-01")
-    assert mejora.avisar_vencimientos(date(2026, 10, 1)) == 0            # faltan más de 30 días
-    assert mejora.avisar_vencimientos(date(2026, 11, 15)) == 1           # por vencer: al responsable
-    assert mejora.avisar_vencimientos(date(2026, 11, 20)) == 0           # no se repite
-    assert mejora.avisar_vencimientos(date(2026, 12, 2)) == 1            # vencida: responsable = Dirección
-    assert mejora.avisar_vencimientos(date(2026, 12, 3)) == 0
+    plazo = date.today() + timedelta(days=60)                          # relativo a hoy: la prueba no caduca
+    a = _accion(uid, plazo=plazo.isoformat())
+    assert mejora.avisar_vencimientos(plazo - timedelta(days=61)) == 0   # faltan más de 30 días
+    assert mejora.avisar_vencimientos(plazo - timedelta(days=16)) == 1   # por vencer: al responsable
+    assert mejora.avisar_vencimientos(plazo - timedelta(days=11)) == 0   # no se repite
+    assert mejora.avisar_vencimientos(plazo + timedelta(days=1)) == 1    # vencida: responsable = Dirección
+    assert mejora.avisar_vencimientos(plazo + timedelta(days=2)) == 0
     assert a["id"] not in {x["id"] for x in mejora.acciones(_marco()["id"], "vencidas")}   # hoy aún no vence
     b = _accion(uid, plazo="2025-01-31")
     assert [x["id"] for x in mejora.acciones(_marco()["id"], "vencidas")] == [b["id"]]

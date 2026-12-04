@@ -48,8 +48,8 @@ las acciones (por hash) están fijadas ahí; al cambiarlas, ver `docs/mantenimie
   PLAN §65), gestiones (con su ciclo de vida: `semestre`, `cambios`; PLAN §66), oferta y asignación docente, carga horaria.
 - `app/informes`: informes de investigación (PLAN §73): memoria, informe de I+D+i, CV, informes programados y calidad de
   datos. Las piezas de la hoja imprimible (membrete, barra, cifras, descargas) están en `app/comun/componentes/informe.py`.
-- `app/calidad`: Aseguramiento de la Calidad (PLAN §57): marco, indicadores, evidencias, autoevaluación, plan de mejora,
-  ficha y los informes del cuerpo académico y de seguimiento estudiantil. Sin nombres de agencias ni de sus instrumentos
+- `app/calidad`: Aseguramiento de la Calidad (PLAN §57): marco, indicadores, evidencias, normativa y sesiones (PLAN §75),
+  autoevaluación, plan de mejora, ficha y los informes del cuerpo académico y de seguimiento estudiantil. Sin nombres de agencias ni de sus instrumentos
   (decisión del 6-nov-2026). Un cálculo nuevo de `indicadores.CALCULOS` declara en `FUENTES` de qué módulos salen sus datos:
   con uno apagado el indicador queda «sin fuente», no en cero.
 - `app/estudiantil`: seguimiento estudiantil (PLAN §49): cohortes, carga del CSV de Seguimiento Académico,

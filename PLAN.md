@@ -4712,3 +4712,16 @@ con menos de 5 respuestas no cuenta), `movilidad_estudiantes` (actividad estudia
 El marco de Matemática pasa D1.4.b, D2.3.b, D3.3.b y D7.2.b a automáticos y agrega D8.2.c. Una encuesta creada antes de este
 cambio no tiene las claves: se crea de nuevo desde la plantilla. Pruebas en `tests/test_indicadores_automaticos.py`.
 
+### Etapa 3 (hecha, 3-dic-2026): módulo «Normativa y sesiones»
+Migración 0002 (`norma`, `sesion_calidad`); lógica en `app/calidad/normativa.py`, pantallas en `app/calidad/rutas/normativa.py`
+(`/calidad/normativa` y `/calidad/sesiones`), módulo `normativa` (requiere `calidad`) y acción `registrar_normativa`
+(Dirección de Carrera y Comisión de calidad; lo ven quienes ven las evidencias: Gestión de datos no). Atiende las actividades
+1.1, 2.1, 3.3, 6.2 y 7.5 del plan. Decisiones tomadas al implementarla (por confirmar):
+- **Asistentes solo como cantidades** por estamento (docentes, estudiantes, titulados, administrativos): no se guardan
+  nombres, así que el módulo no trata datos personales ni lleva aviso de privacidad.
+- **Archivo y acta son evidencias del repositorio**, no adjuntos propios: una sola fuente de documentos.
+- **Indicador `sesiones_con_representacion`** (D1.2.a, antes manual): sesiones del Consejo de Carrera del año con al menos
+  un docente y un estudiante, sobre las registradas. «Convocadas» se toma como «registradas».
+- Una norma o sesión se elimina sin más (no es historia de otro registro, a diferencia de un convenio con actividades).
+La migración se aplica sola a `data/tau.db` cuando el servidor de desarrollo recargue: solo crea dos tablas vacías.
+

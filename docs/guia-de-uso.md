@@ -1320,6 +1320,23 @@ dictamen, el resultado, la vigencia y el informe del organismo (como evidencia).
 línea, con el criterio al que se refieren; de cada una sale una acción del plan. Una evaluación cuyas recomendaciones ya
 tienen acciones no se puede eliminar.
 
+### Normativa y sesiones (las registran la Dirección de Carrera y la Comisión de calidad; las ven también la Coordinación académica y la Dirección del Instituto)
+
+En **Calidad → Normativa y sesiones** (módulo «Normativa y sesiones», que la Administración activa en **Módulos**) hay dos
+pestañas.
+
+- **Normativa:** una fila por resolución, reglamento o política que rige a la Carrera. **Registrar documento** pide el órgano
+  que la emitió (Consejo Universitario, Consejo Facultativo, Consejo de Carrera, Dirección u otro), el tipo, el número (por
+  ejemplo, 443/2025), la fecha, el título, el estado (**vigente** o **derogada**) y, si quiere, el archivo (una evidencia del
+  repositorio: súbala antes en **Evidencias**), la fecha en que se **cotejó** con el documento y una nota. El resumen de arriba
+  dice cuántos documentos hay, cuántos están vigentes, con archivo y cotejados; así las citas del informe se verifican en un
+  solo lugar. Se busca por título o número y se filtra por órgano y estado.
+- **Sesiones y actas:** una fila por reunión de la Comisión de Autoevaluación, del Consejo de Carrera, de la Asamblea Docente
+  Estudiantil u otra instancia: fecha, tema, **cuántas personas de cada estamento asistieron** (docentes, estudiantes,
+  titulados, administrativos; solo el número, nunca nombres), los acuerdos y el acta como evidencia. La fecha no puede ser
+  futura. Con las sesiones del **Consejo de Carrera** se calcula el indicador «Sesiones del Consejo de Carrera con
+  representación docente y estudiantil»: cuenta las que tuvieron al menos un docente y un estudiante.
+
 ### Ficha estadística (la ven quienes ven el marco de calidad)
 
 En **Calidad → Ficha estadística** están, para los años de la ventana del marco, las cifras que suelen

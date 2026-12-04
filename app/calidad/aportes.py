@@ -28,6 +28,12 @@ def menu_calidad(auth):
     return items
 
 
+def menu_normativa(auth):
+    if not permisos.puede(auth, "ver_evidencias_calidad"):
+        return []
+    return [(G, 45, item("normativa", "Normativa y sesiones", "/calidad/normativa", "scale"))]
+
+
 def menu_mejora(auth):
     responsable = mejora.tiene_acciones(auth["id"])
     if not (permisos.puede(auth, "ver_plan_mejora") or responsable):

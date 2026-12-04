@@ -70,6 +70,7 @@ FUENTES_AUTOMATICAS = {
     "satisfaccion_docencia": "Satisfacción de los estudiantes con la docencia (encuesta de satisfacción)",
     "satisfaccion_infraestructura": "Satisfacción de los estudiantes con la infraestructura (encuesta de satisfacción)",
     "satisfaccion_bienestar": "Satisfacción con el bienestar estudiantil (encuesta de bienestar)",
+    "sesiones_con_representacion": "Sesiones del Consejo de Carrera con docentes y estudiantes",
     "movilidad_estudiantes": "Estudiantes con movilidad verificada en el año",
     "titulados_localizados": "Titulados de los últimos años localizados por el seguimiento",
     "personal_capacitado": "Personal de la Carrera con capacitación concluida en el año",
