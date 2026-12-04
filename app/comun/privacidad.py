@@ -111,14 +111,14 @@ TRATAMIENTOS: dict[str, Tratamiento] = {
         "Sus datos se usan solo para invitarle a las encuestas; las respuestas anónimas no se ligan a usted."),
     "perfil": Tratamiento(
         "Perfil de docentes e investigadores",
-        "Nombres, grados, categoría, producción, proyectos, identificadores (ORCID y otros) y fecha de nacimiento.",
+        "Nombres, grados, categoría, producción, proyectos, identificadores (ORCID y otros), fecha de nacimiento y sexo.",
         "La gestión académica y científica de la Carrera y su difusión.",
         "El personal de la Carrera, dentro del sistema. Fuera de él, solo si usted activa «Perfil público»: nombre, grados, "
-        "producción y proyectos (también en los datos abiertos). La fecha de nacimiento la ven solo usted y la "
-        "Administración del sistema; los informes usan tramos de edad.",
+        "producción y proyectos (también en los datos abiertos). La fecha de nacimiento y el sexo los ven solo usted y la "
+        "Administración del sistema; los informes usan tramos de edad y cifras agregadas.",
         "Mientras la persona tenga relación con la Carrera, y después como registro histórico de su producción.",
-        "Su perfil lo ve el personal de la Carrera y, si usted lo publica, cualquier persona; la fecha de nacimiento solo "
-        "la ven usted y la Administración del sistema."),
+        "Su perfil lo ve el personal de la Carrera y, si usted lo publica, cualquier persona; la fecha de nacimiento y el sexo solo "
+        "los ven usted y la Administración del sistema."),
 }
 
 # Formularios que piden datos personales: (módulo de rutas, clave de TRATAMIENTOS). La prueba exige que el módulo llame a

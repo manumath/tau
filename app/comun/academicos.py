@@ -129,6 +129,26 @@ def fijar_fecha_nacimiento(uid: int, fecha: str | None, por: int | None = None) 
     return []
 
 
+SEXOS = {"mujer": "Mujer", "hombre": "Hombre"}
+
+
+def sexo(uid: int) -> str | None:
+    filas = get_db().q("SELECT sexo FROM datos_personales WHERE usuario_id = ?", [uid])
+    return filas[0]["sexo"] if filas else None
+
+
+def fijar_sexo(uid: int, valor: str | None, por: int | None = None) -> list[str]:
+    """Registra o corrige el sexo (vacío lo borra). Solo lo ven la propia persona y la Administración; los indicadores de
+    equidad lo usan en cifras agregadas (PLAN §75, etapa 8)."""
+    if valor and valor not in SEXOS:
+        return ["Elija mujer, hombre o déjelo sin registrar."]
+    get_db().execute(f"""INSERT INTO datos_personales (usuario_id, sexo, actualizado_por) VALUES (?, ?, ?)
+                         ON CONFLICT (usuario_id) DO UPDATE SET sexo = excluded.sexo,
+                         actualizado_por = excluded.actualizado_por, actualizado_en = {AHORA}""",
+                     [uid, valor or None, por])
+    return []
+
+
 def edad(nacimiento: str, a_fecha: str | None = None) -> int:
     n = date.fromisoformat(nacimiento)
     f = date.fromisoformat(a_fecha) if a_fecha else date.today()

@@ -1,5 +1,6 @@
 """Ficha académica de una persona: grados académicos y fecha de nacimiento (dato personal)."""
-from fasthtml.common import APIRouter, Div, Li, P, Response, Ul
+import fasthtml.common as fh
+from fasthtml.common import APIRouter, Div, Li, Option, P, Response, Select, Ul
 from fasthtml.toaster import add_toast
 from monsterui.all import H3, Button, ButtonT, Form, LabelInput, TextPresets
 
@@ -20,16 +21,21 @@ def _grados_ficha(uid, errores=(), datos=None):
     return grados_ui.seccion_grados(uid, f"{BASE}/{uid}/grados", "ficha-grados", _bloque, errores, datos)
 
 
-def seccion_datos_personales(uid, errores=(), valor=None):
+def seccion_datos_personales(uid, errores=(), valor=None, sexo=None):
     """Solo para quien puede ver datos personales (Administración del sistema)."""
     fecha = academicos.fecha_nacimiento(uid) if valor is None else valor
+    sexo = academicos.sexo(uid) if sexo is None else sexo
     return Div(
         H3("Datos personales", cls="text-base font-semibold mb-2"),
         P("Solo la ven la Administración del sistema y la propia persona (sin editarla). Los informes usan "
-          "tramos de edad.", cls=(TextPresets.muted_sm, "mb-2")),
+          "tramos de edad y cifras agregadas por sexo (indicadores de equidad).", cls=(TextPresets.muted_sm, "mb-2")),
         mensaje_error(*errores),
         Form(Div(LabelInput("Fecha de nacimiento", id="fecha_nacimiento", name="fecha_nacimiento", type="date",
                             value=fecha or ""),
+                 Div(fh.Label("Sexo", fr="sexo", cls="uk-form-label"),
+                     Select(Option("Sin registrar", value="", selected=not sexo),
+                            *[Option(t, value=k, selected=k == sexo) for k, t in academicos.SEXOS.items()],
+                            name="sexo", id="sexo", cls="uk-select")),
                  Button("Guardar", type="submit", cls=(ButtonT.default, ButtonT.sm, "self-end")),
                  cls="flex flex-wrap gap-3"),
              hx_post=f"{BASE}/{uid}/fecha-nacimiento", hx_target="#ficha-datos-personales", hx_swap="outerHTML"),
@@ -58,17 +64,20 @@ def get(auth, uid: int):
 
 
 @rt(BASE + "/{uid}/fecha-nacimiento")
-def post(auth, sess, uid: int, fecha_nacimiento: str = ""):
+def post(auth, sess, uid: int, fecha_nacimiento: str = "", sexo: str = ""):
     if not permisos.puede(auth, "ver_datos_personales") or not usuarios.por_id(uid):
         return Response("No autorizado", status_code=403)
-    antes = academicos.fecha_nacimiento(uid)
-    errores = academicos.fijar_fecha_nacimiento(uid, fecha_nacimiento or None, auth["id"])
+    antes, sexo_antes = academicos.fecha_nacimiento(uid), academicos.sexo(uid)
+    errores = academicos.fijar_fecha_nacimiento(uid, fecha_nacimiento or None, auth["id"]) \
+        or academicos.fijar_sexo(uid, sexo or None, auth["id"])
     if errores:
-        return seccion_datos_personales(uid, errores, fecha_nacimiento)
+        return seccion_datos_personales(uid, errores, fecha_nacimiento, sexo)
     # La auditoría registra el cambio, nunca la fecha.
     detalle = "fecha de nacimiento " + ("borrada" if not fecha_nacimiento else "corregida" if antes else "registrada")
+    if sexo != (sexo_antes or ""):
+        detalle += "; sexo " + ("borrado" if not sexo else "corregido" if sexo_antes else "registrado")
     auditar(auth["id"], "datos_personales", "usuario", uid, detalle)
-    add_toast(sess, "Fecha de nacimiento guardada.", "success")
+    add_toast(sess, "Datos personales guardados.", "success")
     return seccion_datos_personales(uid)
 
 

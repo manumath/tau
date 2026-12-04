@@ -1654,3 +1654,16 @@ después. La Dirección de Carrera, la Coordinación académica y la Comisión d
 de la Carrera**: por paralelo, quién es titular, el porcentaje informado y los paralelos **sin informe**. El indicador
 «Paralelos con informe de avance de contenidos» sale de ahí. Los cursos de verano e invierno no se informan.
 
+### Equidad, cobertura de la interacción social y tiempo horario
+
+- **Sexo del cuerpo académico.** La Administración del sistema lo registra junto a la fecha de nacimiento, en la ficha
+  académica de cada persona (**Administración → Usuarios → Ficha**). Lo ven solo la propia persona (en «Mi perfil») y la
+  Administración; los informes usan cifras agregadas. De ahí salen tres indicadores de equidad con la meta de 35 % de mujeres
+  al 2030: **mujeres en el cuerpo académico**, **proyectos vigentes dirigidos por mujeres** y **autorías de mujeres en la
+  producción del año**. Quien no tiene el dato registrado no entra en el cálculo, y el indicador dice cuántos faltan.
+- **Unidades atendidas por la interacción social.** En **Calidad → Impacto social**, el botón **Unidades** de cada proyecto
+  registra los colegios, organizaciones, comunidades y otras unidades que atiende, con su territorio. Arriba de la lista se
+  ve la cobertura por tipo de unidad y por territorio; una misma unidad atendida por varios proyectos cuenta una vez. El
+  indicador «Unidades atendidas por la interacción social» sale de ahí.
+- **Académicos de tiempo horario.** El indicador «Académicos de tiempo horario con proyecto vigente» toma a quienes tienen
+  hasta 64 h/mes de carga contratada (menos de medio tiempo) y mide cuántos participan en un proyecto vigente.

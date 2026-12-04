@@ -4774,3 +4774,16 @@ de la Carrera; el docente solo ve y edita lo suyo (siempre `auth["id"]`). **Volu
 muestra los paralelos sin informe. Indicador automático D2.3.c `avance_contenidos`. Atiende la actividad 6.4. Decisiones
 tomadas al implementarla (por confirmar): un solo informe por semestre (no uno de medio término); los cursos de verano e
 invierno no se informan; el resumen muestra las observaciones del docente a quien ve el avance de la Carrera.
+
+### Etapa 8 (hecha, 3-dic-2026): equidad, cobertura de la interacción social y tiempo horario
+Migración 0007: `datos_personales.sexo` e `impacto_unidad`. **Sexo del cuerpo académico:** dato personal con la misma regla
+que la fecha de nacimiento (lo ven la propia persona y la Administración del sistema; la auditoría registra el cambio, nunca
+el valor; el texto de `privacidad.py` y la tarjeta de «Mi perfil» lo dicen). `app/calidad/equidad.py` calcula, solo con
+cifras agregadas y el número de personas con el dato, tres indicadores (D3.4.b mujeres en el cuerpo académico, D3.4.c
+proyectos dirigidos por mujeres, D3.4.d autorías de mujeres), con meta de 35 %. **Cobertura de la IS:** `impacto_unidad`
+(tipo de unidad, nombre y territorio) por proyecto institucional de interacción social, desde `/calidad/impacto`; indicador
+D6.1.b `unidades_atendidas_is`. **Tiempo horario:** D5.1.c `horario_con_proyecto`. Atiende las actividades 10.1, 11.2 y 7.4.
+Decisiones tomadas al implementarla (por confirmar): el sexo lo registra solo la Administración del sistema (no la propia
+persona); «tiempo horario» es una carga contratada de hasta 64 h/mes (`equidad.HORAS_HORARIO`), porque el sistema no tiene
+esa categoría de vínculo; un proyecto cuenta como dirigido por una mujer si alguno de sus responsables lo es; el territorio
+es texto libre con los nueve departamentos como sugerencia.

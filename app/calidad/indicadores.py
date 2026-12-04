@@ -17,7 +17,7 @@ from datetime import date
 from functools import cached_property
 
 from app.academico import avance, competencias, gestiones
-from app.calidad import cuerpo_academico, marco, normativa
+from app.calidad import cuerpo_academico, equidad, impacto, marco, normativa
 from app.informes import anexo, calidad_datos, informes
 from app.informes import estudiantes as ind_estudiantes
 from app.comun import modulos, vinculos
@@ -476,6 +476,47 @@ def _movilidad_estudiantes(c, a):
     return Resultado(n, None, f"{n} estudiantes con una movilidad o intercambio verificado que empezó en el año.")
 
 
+def _equidad(titulo, mujeres, con_dato, total, de_que):
+    """Resultado de un indicador de equidad: % de mujeres sobre quienes tienen el dato, con cuántos faltan."""
+    if not con_dato:
+        return Resultado(None, total, f"Ninguna de las {total} {de_que} tiene el sexo registrado.")
+    falta = f" ({total - con_dato} sin el dato)" if total > con_dato else ""
+    return Resultado(_pct(mujeres, con_dato), con_dato,
+                     f"{mujeres} de {con_dato} {de_que} con el sexo registrado son mujeres{falta}. Meta: {equidad.META_MUJERES} %.")
+
+
+def _mujeres_cuerpo(c, a):
+    m, n, t = equidad.cuerpo(c.anio(a).cuerpo_personas)
+    return _equidad("cuerpo", m, n, t, "personas del cuerpo académico")
+
+
+def _mujeres_proyectos(c, a):
+    m, n, t = equidad.proyectos_dirigidos(c.anio(a).regs["proyectos"])
+    return _equidad("proyectos", m, n, t, "proyectos vigentes con responsable")
+
+
+def _mujeres_autoria(c, a):
+    m, n, t = equidad.autoria(a)
+    return _equidad("autoria", m, n, t, "autorías de la Carrera en los productos del año")
+
+
+def _horario_con_proyecto(c, a):
+    corte = c.anio(a).cuerpo["corte"]
+    si, n = equidad.tiempo_horario(c.anio(a).cuerpo_personas, lambda uid: cuerpo_academico._con_proyecto(uid, corte))
+    if not n:
+        return Resultado(None, 0, f"Ningún académico de tiempo horario (hasta {equidad.HORAS_HORARIO} h/mes) con carga registrada.")
+    return Resultado(_pct(si, n), n, f"{si} de {n} académicos de tiempo horario (hasta {equidad.HORAS_HORARIO} h/mes) "
+                                     f"participan en un proyecto vigente al {corte}.")
+
+
+def _unidades_atendidas(c, a):
+    ids = [p["id"] for p in c.anio(a).regs["proyectos"] if p.get("clase") == "interaccion_social"]
+    r = impacto.cobertura(ids)
+    return Resultado(r["unidades"], len(ids), f"{r['unidades']} unidades atendidas por {len(ids)} proyectos de interacción "
+                                              f"social vigentes en el año, en {len(r['territorios'])} territorio(s) y de "
+                                              f"{len(r['tipos'])} tipo(s).")
+
+
 def _avance_contenidos(c, a):
     """Paralelos de los semestres I y II del año con informe de avance de contenidos del docente titular (voluntario)."""
     hechos, n = avance.paralelos_con_informe(a)
@@ -626,6 +667,11 @@ CALCULOS = {
     "reincorporaciones": Calculo(_reincorporaciones),
     "asignaturas_con_perfil": Calculo(_asignaturas_con_perfil),
     "avance_contenidos": Calculo(_avance_contenidos),
+    "mujeres_cuerpo_academico": Calculo(_mujeres_cuerpo),
+    "mujeres_proyectos": Calculo(_mujeres_proyectos),
+    "mujeres_autoria": Calculo(_mujeres_autoria),
+    "horario_con_proyecto": Calculo(_horario_con_proyecto),
+    "unidades_atendidas_is": Calculo(_unidades_atendidas),
     "personal_capacitado": Calculo(_personal_capacitado),
     "personal_capacitado_ia": Calculo(_personal_capacitado_ia),
     "convenios_activos": Calculo(_convenios_activos),
@@ -649,7 +695,8 @@ FUENTES = {
                          "articulos_indexados", "variacion_indexados", "indexados_por_jce", "citas", "tesis_defendidas",
                          "productos_con_estudiantes", "variacion_propiedad_intelectual", "transferencia",
                          "proyectos_interaccion_social", "variacion_transferencia_divulgacion", "servicios",
-                         "pct_coautoria_internacional", "redes", "estancias", "impacto_interaccion_social"),
+                         "pct_coautoria_internacional", "redes", "estancias", "impacto_interaccion_social",
+                         "mujeres_proyectos", "mujeres_autoria", "horario_con_proyecto", "unidades_atendidas_is"),
     ("egresados",): ("empleabilidad", "continuidad_posgrado", "satisfaccion_egresados", "titulados_localizados"),
     ("encuestas",): ("tasa_respuesta_encuestas", "perfil_titulados", "perfil_empleadores", "satisfaccion_empleadores",
                       "satisfaccion_docencia", "satisfaccion_infraestructura", "satisfaccion_bienestar"),
@@ -658,7 +705,7 @@ FUENTES = {
 }
 DE_LA_PLATAFORMA = ("jce", "pct_doctorado", "pct_posgrado", "pct_carga_investigacion", "pct_60_o_mas", "retencion_doctores",
                     "autoevaluacion_vigente", "personal_capacitado", "personal_capacitado_ia", "convenios_activos",
-                    "cumplimiento_objetivos")
+                    "cumplimiento_objetivos", "mujeres_cuerpo_academico")
 for _modulos, _claves in FUENTES.items():
     for _clave in _claves:
         CALCULOS[_clave].modulos = _modulos

@@ -3,6 +3,11 @@ cuántos llegó cada proyecto, qué cambió y si el impacto está comprobado con
 impacto social comprobado» (`auto:impacto_interaccion_social`) divide entre los vigentes en el año."""
 from app.comun.db import AHORA, get_db
 
+TIPOS_UNIDAD = {"colegio": "Colegio o unidad educativa", "educacion_superior": "Educación superior",
+                "organizacion_social": "Organización social", "entidad_publica": "Entidad pública",
+                "centro_salud": "Centro de salud", "comunidad": "Comunidad", "otra": "Otra"}
+TERRITORIOS = ("La Paz", "Cochabamba", "Santa Cruz", "Oruro", "Potosí", "Chuquisaca", "Tarija", "Beni", "Pando")
+
 
 def proyectos() -> list[dict]:
     """Proyectos institucionales de interacción social (no en formulación), con su impacto si se registró."""
@@ -59,3 +64,52 @@ def guardar(pid: int, x: dict, uid: int):
                 descripcion = excluded.descripcion, comprobado = excluded.comprobado, evidencia_id = excluded.evidencia_id,
                 registrado_por = excluded.registrado_por, registrado_en = {AHORA}""",
         [pid, x["beneficiarios"], x["descripcion"], x["comprobado"], x["evidencia_id"], uid])
+
+
+# --- Unidades atendidas (PLAN §75, etapa 8; plan de mejora, actividad 11.2) -----------------------------------------------
+
+def unidades(pid: int) -> list[dict]:
+    return get_db().q("SELECT * FROM impacto_unidad WHERE proyecto_id = ? ORDER BY tipo, nombre", [pid])
+
+
+def validar_unidad(d: dict) -> tuple[dict, list[str]]:
+    errores: list[str] = []
+    x = {"tipo": d.get("tipo") or "", "nombre": (d.get("nombre") or "").strip()[:200],
+         "territorio": (d.get("territorio") or "").strip()[:80] or None}
+    if x["tipo"] not in TIPOS_UNIDAD:
+        errores.append("Elija el tipo de unidad.")
+    if not x["nombre"]:
+        errores.append("Escriba el nombre de la unidad atendida.")
+    return x, errores
+
+
+def agregar_unidad(pid: int, x: dict, uid: int) -> bool:
+    """False si la unidad ya estaba registrada en el proyecto."""
+    db = get_db()
+    if db.q("SELECT 1 FROM impacto_unidad WHERE proyecto_id = ? AND tipo = ? AND nombre = ?", [pid, x["tipo"], x["nombre"]]):
+        return False
+    db.t.impacto_unidad.insert(proyecto_id=pid, registrado_por=uid, **x)
+    return True
+
+
+def quitar_unidad(pid: int, unidad_id: int):
+    get_db().execute("DELETE FROM impacto_unidad WHERE id = ? AND proyecto_id = ?", [unidad_id, pid])
+
+
+def cobertura(proyecto_ids: list[int] | None = None) -> dict:
+    """Unidades atendidas por los proyectos dados (por omisión, todos los de interacción social), contadas una sola vez
+    aunque las atiendan varios: {unidades, por_tipo, por_territorio, tipos, territorios, sin_territorio}."""
+    donde, args = "", []
+    if proyecto_ids is not None:
+        if not proyecto_ids:
+            return {"unidades": 0, "por_tipo": {}, "por_territorio": {}, "tipos": [], "territorios": [], "sin_territorio": 0}
+        donde, args = f"WHERE proyecto_id IN ({','.join('?' * len(proyecto_ids))})", list(proyecto_ids)
+    filas = get_db().q(f"SELECT DISTINCT tipo, nombre, territorio FROM impacto_unidad {donde}", args)
+    por_tipo, por_terr = {}, {}
+    for f in filas:
+        por_tipo[f["tipo"]] = por_tipo.get(f["tipo"], 0) + 1
+        if f["territorio"]:
+            por_terr[f["territorio"]] = por_terr.get(f["territorio"], 0) + 1
+    return {"unidades": len(filas), "por_tipo": por_tipo, "por_territorio": dict(sorted(por_terr.items())),
+            "tipos": sorted(por_tipo), "territorios": sorted(por_terr),
+            "sin_territorio": sum(not f["territorio"] for f in filas)}
