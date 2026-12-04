@@ -4687,3 +4687,28 @@ sin recibir los planes, el marco de calidad ni la marca de Matemática. El dise�
   Matemática: no se reescribieron.
 - **Los comentarios del código** siguen citando las políticas de la UMSA de donde sale cada regla.
 
+## 75. Plan de mejora de la versión 2: lo que TAU puede atender (en curso, 3-dic-2026)
+
+La versión 2 del informe de autoevaluación (diciembre de 2026) trae 15 acciones y **62 actividades** (la 1 traía 57). El
+análisis completo, actividad por actividad, está en `docs/analisis-plan-mejora-vs-tau.md`: de las 62, 12 las atiende TAU por
+completo, 20 casi, 18 en parte y 12 quedan fuera de un sistema de información. Este plan toma la prioridad 1 de ese análisis.
+
+### Decisiones del usuario (3-dic-2026)
+- Se hacen las cuatro tandas de la prioridad 1: carga de las 5 actividades nuevas, indicadores automáticos, registro de
+  normativa y sesiones, y encuestas con cumplimiento de recomendaciones.
+- Los administrativos responden las encuestas **por enlace al correo**, sin cuenta (como los estudiantes).
+- Normativa y sesiones son un **módulo nuevo y apagable**, no un tipo de evidencia.
+
+### Etapa 1 (hecha, 3-dic-2026): las 62 actividades
+El CSV de la instancia (`instancias/cmat/calidad/plan-de-mejora.csv`, no versionado) se regeneró del apéndice del informe:
+suma 4.7, 8.6, 13.4, 14.3 y 15.3 y actualiza 2.2 y 2.3. Se neutralizaron las menciones a la agencia y a la «Guía de
+Antecedentes» (PLAN §57). `tests/test_importar_mejora.py` cuenta 62 y 7 actividades en A4.
+
+### Etapa 2 (hecha, 3-dic-2026): indicadores que dejan de ser manuales
+Cálculos `satisfaccion_docencia`, `satisfaccion_infraestructura`, `satisfaccion_bienestar` (preguntas con clave `docencia`,
+`infraestructura` y `bienestar` de las plantillas de satisfacción y bienestar; «de acuerdo» es 4 o más, y una encuesta anónima
+con menos de 5 respuestas no cuenta), `movilidad_estudiantes` (actividad estudiantil verificada de tipo movilidad) y
+`titulados_localizados` (titulados de la ventana con alguna respuesta de seguimiento; meta 60 % del plan, actividad 5.1).
+El marco de Matemática pasa D1.4.b, D2.3.b, D3.3.b y D7.2.b a automáticos y agrega D8.2.c. Una encuesta creada antes de este
+cambio no tiene las claves: se crea de nuevo desde la plantilla. Pruebas en `tests/test_indicadores_automaticos.py`.
+

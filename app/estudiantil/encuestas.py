@@ -28,7 +28,8 @@ ESTADOS = {"borrador": "Borrador", "abierta": "Abierta", "cerrada": "Cerrada"}
 ESCALA = ((1, "Totalmente en desacuerdo"), (2, "En desacuerdo"), (3, "Ni de acuerdo ni en desacuerdo"),
           (4, "De acuerdo"), (5, "Totalmente de acuerdo"))
 HITOS = ("6m", "1a", "3a", "5a")      # seguimiento de egresados: encuestas continuas por hito (PLAN §50)
-CLAVES = ("situacion", "sector", "primer_empleo", "utilidad", "posgrado", "ubicacion", "satisfaccion", "perfil")
+CLAVES = ("situacion", "sector", "primer_empleo", "utilidad", "posgrado", "ubicacion", "satisfaccion", "perfil",
+          "docencia", "infraestructura", "bienestar")
 MIN_ANONIMO = 5            # respuestas mínimas para mostrar resultados de una encuesta anónima (o de un grupo)
 LOTE_CORREOS = 50          # correos por envío: el proveedor limita los envíos masivos
 DIAS_ENTRE_RECORDATORIOS = 7

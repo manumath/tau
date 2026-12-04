@@ -1186,6 +1186,11 @@ marco, agrupadas por dimensión. Elija otro año final arriba y pulse «Ver» pa
 - **Automáticos:** el sistema los calcula con lo que ya está registrado (producción, proyectos, cuerpo académico, oferta,
   cohortes, egresados, encuestas). Algunos solo se pueden medir «a hoy» (por ejemplo, la cobertura de la tutoría): el
   sistema guarda la cifra una vez al día, y para un año pasado muestra la última que guardó en él.
+- **Satisfacción, movilidad y titulados localizados (PLAN §75):** la satisfacción con la docencia, con la infraestructura y con
+  el bienestar sale de las preguntas con clave de las encuestas de satisfacción y de bienestar estudiantil (las plantillas
+  ya las traen: una encuesta creada antes no las tiene, así que créela de nuevo desde la plantilla). La movilidad cuenta a los
+  estudiantes con una movilidad **verificada** en «Actividad estudiantil». Los titulados localizados son los de los últimos
+  años del marco que respondieron a algún seguimiento. Una encuesta anónima con menos de 5 respuestas no cuenta.
 - **Cifras de las cohortes:** la retención, la titulación oportuna y la deserción siguen a quienes ingresaron juntos. La
   deserción cuenta a los ingresantes que dejaron la Carrera en sus primeros 3 años (retirados, o congelados que no volvieron
   en los dos semestres siguientes) y aparece en el año en que la cifra ya no puede cambiar: en 2026, la cohorte de 2022.

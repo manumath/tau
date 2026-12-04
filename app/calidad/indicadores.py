@@ -452,6 +452,34 @@ def _satisfaccion_empleadores(c, a):
                                                      f"en encuestas a empleadores abiertas en el año.{_nota_omitidas(omit)}")
 
 
+def _favorables(donde, clave, texto):
+    """% de valoraciones de acuerdo o más (4 o 5) en las preguntas con `clave` de las encuestas que cumplen `donde`."""
+    def f(c, a):
+        vals, n, omit = _items_de_encuestas(a, donde, clave)
+        si = sum(v >= SATISFECHO for v in vals)
+        return Resultado(_pct(si, len(vals)), len(vals),
+                         f"{si} de {len(vals)} valoraciones de acuerdo o totalmente de acuerdo, en {n} respuestas a {texto} "
+                         f"abiertas en el año.{_nota_omitidas(omit)}")
+    return f
+
+
+def _movilidad_estudiantes(c, a):
+    n = get_db().q(
+        """SELECT COUNT(DISTINCT externo_id) AS n FROM actividad_estudiantil
+           WHERE tipo = 'movilidad' AND estado = 'verificada' AND substr(fecha_inicio, 1, 4) = ?""", [str(a)])[0]["n"]
+    return Resultado(n, None, f"{n} estudiantes con una movilidad o intercambio verificado que empezó en el año.")
+
+
+def _titulados_localizados(c, a):
+    """Titulados de los últimos años de la ventana de los que se tiene respuesta al seguimiento (están localizados)."""
+    gente, resp = c.egresados
+    desde = a - c.ventana + 1
+    del_periodo = [g for g in gente if desde <= int(g["fecha_titulacion"][:4]) <= a]
+    localizados = sum(g["externo_id"] in resp for g in del_periodo)
+    return Resultado(_pct(localizados, len(del_periodo)), len(del_periodo),
+                     f"{localizados} de {len(del_periodo)} titulados entre {desde} y {a} respondieron a algún seguimiento.")
+
+
 def _personal_capacitado(c, a):
     personas = c.anio(a).cuerpo_personas
     con = {f["usuario_id"] for f in get_db().q("SELECT usuario_id FROM capacitacion WHERE substr(fecha_fin, 1, 4) = ?",
@@ -551,6 +579,14 @@ CALCULOS = {
                                                    "encuestas de logro del perfil de egreso a titulados")),
     "perfil_empleadores": Calculo(_promedio_encuesta("publico = 'empleadores'", "perfil", "encuestas a empleadores")),
     "satisfaccion_empleadores": Calculo(_satisfaccion_empleadores),
+    "satisfaccion_docencia": Calculo(_favorables("tipo = 'satisfaccion' AND publico = 'estudiantes'", "docencia",
+                                                 "encuestas de satisfacción estudiantil")),
+    "satisfaccion_infraestructura": Calculo(_favorables("tipo = 'satisfaccion' AND publico = 'estudiantes'", "infraestructura",
+                                                        "encuestas de satisfacción estudiantil")),
+    "satisfaccion_bienestar": Calculo(_favorables("tipo = 'bienestar' AND publico = 'estudiantes'", "bienestar",
+                                                  "encuestas de bienestar estudiantil")),
+    "movilidad_estudiantes": Calculo(_movilidad_estudiantes),
+    "titulados_localizados": Calculo(_titulados_localizados),
     "personal_capacitado": Calculo(_personal_capacitado),
     "personal_capacitado_ia": Calculo(_personal_capacitado_ia),
     "convenios_activos": Calculo(_convenios_activos),
@@ -568,15 +604,16 @@ FUENTES = {
     ("informes",): ("revisiones_calidad_datos",),
     ("estudiantes",): ("ingresantes", "ingresantes_mujeres", "cobertura_vacantes", "postulantes_por_vacante",
                        "retencion_primer_anio", "desercion", "brecha_desercion_genero", "actividad_estudiantil",
-                       "titulacion_oportuna", "tiempo_titulacion"),
+                       "titulacion_oportuna", "tiempo_titulacion", "movilidad_estudiantes"),
     ("tutoria_apoyo",): ("cobertura_tutoria",),
     ("investigacion",): ("variacion_estudiantes_en_proyectos", "proyectos_vigentes", "pct_con_proyecto",
                          "articulos_indexados", "variacion_indexados", "indexados_por_jce", "citas", "tesis_defendidas",
                          "productos_con_estudiantes", "variacion_propiedad_intelectual", "transferencia",
                          "proyectos_interaccion_social", "variacion_transferencia_divulgacion", "servicios",
                          "pct_coautoria_internacional", "redes", "estancias", "impacto_interaccion_social"),
-    ("egresados",): ("empleabilidad", "continuidad_posgrado", "satisfaccion_egresados"),
-    ("encuestas",): ("tasa_respuesta_encuestas", "perfil_titulados", "perfil_empleadores", "satisfaccion_empleadores"),
+    ("egresados",): ("empleabilidad", "continuidad_posgrado", "satisfaccion_egresados", "titulados_localizados"),
+    ("encuestas",): ("tasa_respuesta_encuestas", "perfil_titulados", "perfil_empleadores", "satisfaccion_empleadores",
+                      "satisfaccion_docencia", "satisfaccion_infraestructura", "satisfaccion_bienestar"),
     ("mejora",): ("acciones_cumplidas",),
 }
 DE_LA_PLATAFORMA = ("jce", "pct_doctorado", "pct_posgrado", "pct_carga_investigacion", "pct_60_o_mas", "retencion_doctores",
