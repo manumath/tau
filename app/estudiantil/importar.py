@@ -7,7 +7,9 @@ y `estado`. Opcionales: `email`, `sexo`, `fecha_nacimiento` (solo se guarda la e
 `via` (ordinaria o especial), `otra_ciudad`, `extranjero`, `colegio` (público o privado), `plan` («Plan 2017» o,
 para otro programa, «Licenciatura en Matemática Aplicada · Plan 2017»),
 `ultimo_ciclo` (obligatoria si está retirado o congelado), `fecha_egreso`, `fecha_titulacion`,
-`modalidad` y `motivo` (académico o no académico; obligatorio si está retirado).
+`modalidad` y `motivo` (académico o no académico; obligatorio si está retirado, salvo que se dé la `causa`),
+`causa` (económica, laboral, vocacional, salud, familiar, traslado, académica u otra) y `reincorporacion` (fecha en que
+volvió quien estaba retirado o congelado y ahora figura «cursando»; PLAN §75).
 
 Flujo en dos pasos, como la carga de vínculos: `leer` valida y clasifica sin cambiar nada; `aplicar`
 guarda las filas sin errores.
@@ -20,7 +22,7 @@ from datetime import date
 from app.comun import estudiantes, personas
 from app.comun.db import auditar, get_db, sin_tildes, transaccion
 from app.comun.importar_usuarios import MAX_BYTES, _booleano, _decodificar, _fecha, _separador
-from app.estudiantil import cohortes
+from app.estudiantil import cohortes, reincorporaciones
 
 MAX_FILAS = 2000
 ALIAS = {
@@ -42,15 +44,21 @@ ALIAS = {
     "fecha_titulacion": ("fecha titulacion", "fecha de titulacion", "titulacion"),
     "modalidad": ("modalidad", "modalidad de titulacion"),
     "motivo": ("motivo", "motivo de retiro", "motivo de abandono", "motivo de desercion"),
+    "causa": ("causa", "causa del retiro", "causa de abandono", "causa de desercion", "motivo detalle"),
+    "reincorporacion": ("reincorporacion", "fecha reincorporacion", "fecha de reincorporacion", "reingreso"),
 }
 PLANTILLA = ("ru,nombres,apellidos,email,sexo,fecha_nacimiento,cohorte,via,otra_ciudad,extranjero,colegio,plan,estado,"
-             "ultimo_ciclo,fecha_egreso,fecha_titulacion,modalidad,motivo\n"
+             "ultimo_ciclo,fecha_egreso,fecha_titulacion,modalidad,motivo,causa,reincorporacion\n"
              "1234567,Sofía,Mamani Quispe,sofia@correo.bo,mujer,12/05/2004,2022-I,ordinaria,no,no,publico,Plan 2017,"
-             "cursando,,,,,\n"
+             "cursando,,,,,,,\n"
              "2345678,Luis,Choque Rojas,luis@correo.bo,hombre,03/09/2002,2020-II,especial,sí,no,privado,Plan 2017,"
-             "titulado,,15/06/2025,20/11/2025,tesis,\n"
-             "3456789,Ana,Condori Flores,,mujer,21/01/2003,2021-I,,,,,,retirado,2022-II,,,,no académico\n")
+             "titulado,,15/06/2025,20/11/2025,tesis,,,\n"
+             "3456789,Ana,Condori Flores,,mujer,21/01/2003,2021-I,,,,,,retirado,2022-II,,,,no académico,económica,\n")
 
+_CAUSAS = {"economica": "economico", "economico": "economico", "laboral": "laboral", "trabajo": "laboral",
+           "vocacional": "vocacional", "salud": "salud", "familiar": "familiar", "traslado": "traslado",
+           "academica": "academico", "academico": "academico", "rendimiento academico": "academico",
+           "otra": "otro", "otro": "otro"}
 _ESTADOS = {"cursando": "cursando", "regular": "cursando", "activo": "cursando", "egresado": "egresado",
             "egresada": "egresado", "titulado": "titulado", "titulada": "titulado", "retirado": "retirado",
             "retirada": "retirado", "abandono": "retirado", "desertor": "retirado", "congelado": "congelado",
@@ -159,8 +167,20 @@ def _datos_fila(celda, planes: list[dict]) -> tuple[dict, list[str]]:
         problemas.append("modalidad de titulación no válida")
     if motivo is False:
         problemas.append("motivo no válido (académico o no académico)")
+    causa = _opcion(celda("causa"), _CAUSAS)
+    if causa is False:
+        problemas.append("causa no válida (económica, laboral, vocacional, salud, familiar, traslado, académica u otra)")
+    elif causa and not motivo:
+        motivo = reincorporaciones.motivo_de(causa)       # la causa fina define el motivo grueso
+    elif causa and motivo and motivo != reincorporaciones.motivo_de(causa):
+        problemas.append("la causa no concuerda con el motivo (académico o no académico)")
+    reincorporacion = _fecha(celda("reincorporacion"))
+    if reincorporacion is False or (reincorporacion and reincorporacion > hoy):
+        problemas.append("fecha de reincorporación no válida (use AAAA-MM-DD o DD/MM/AAAA; no puede ser futura)")
+        reincorporacion = None
     d.update(modalidad_titulacion=modalidad or None, motivo_retiro=motivo or None, fecha_egreso=None,
-             fecha_titulacion=None, ultimo_anio=None, ultimo_ciclo=None, titulado=0, hasta=None)
+             fecha_titulacion=None, ultimo_anio=None, ultimo_ciclo=None, titulado=0, hasta=None,
+             motivo_detalle=causa or None, reincorporacion=reincorporacion)
     if cohorte and estado:
         ing = cohortes.ordinal(*cohorte)
         if estado == "titulado":
@@ -189,7 +209,7 @@ def _datos_fila(celda, planes: list[dict]) -> tuple[dict, list[str]]:
         if estado == "retirado" and not motivo:
             problemas.append("falta el motivo del retiro (académico o no académico)")
         if estado not in ("retirado", "congelado"):
-            d["motivo_retiro"] = None
+            d["motivo_retiro"] = d["motivo_detalle"] = None
         if estado != "titulado":
             d["modalidad_titulacion"] = None
     if cohorte:
@@ -301,6 +321,7 @@ def aplicar(filas: list[dict], uid: int) -> tuple[int, int]:
         if f["errores"]:
             continue
         d = {k: v for k, v in f["datos"].items()}
+        fecha_reincorporacion = d.pop("reincorporacion")
         with transaccion():
             persona = f["persona"]
             if persona is None:
@@ -309,6 +330,8 @@ def aplicar(filas: list[dict], uid: int) -> tuple[int, int]:
                 db.execute("UPDATE persona_externa SET email = ? WHERE id = ?", [f["email"], persona["id"]])
             periodo = f["periodo"]
             if periodo:
+                if periodo["estado"] in ("retirado", "congelado") and d["estado"] == "cursando":
+                    reincorporaciones.registrar(periodo, fecha_reincorporacion, uid)
                 db.t.estudiante.update(id=periodo["id"], **d)
                 actualizadas += 1
             else:

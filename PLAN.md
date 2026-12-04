@@ -4739,3 +4739,19 @@ ficha de la evaluación externa (actividad 2.3). Decisiones tomadas al implement
 - La plantilla de la misión sirve a estudiantes y a académicos (se cambia el público al crear la encuesta).
 Esta tanda no incluye el informe de cumplimiento como documento imprimible: la ficha de la evaluación es su base.
 
+
+## Prioridad 2 del análisis (3-dic-2026)
+Decisiones del usuario: se hacen las cuatro etapas (reincorporaciones y motivos; perfil de egreso y competencias; avance de
+contenidos; equidad, interacción social y vínculo). Reincorporaciones como **estado y fecha**; competencias como **lista por
+plan** (matriz competencia × asignatura con nivel inicial, intermedio o logrado); avance de contenidos **voluntario con aviso**.
+
+### Etapa 5 (hecha, 3-dic-2026): reincorporaciones y causas del retiro
+Migración 0004: `estudiante.motivo_detalle` (catálogo: económica, laboral, vocacional, salud, familiar, traslado, académica,
+otra) y la tabla `reincorporacion`. Lógica en `app/estudiantil/reincorporaciones.py`; el CSV de Seguimiento Académico admite
+las columnas `causa` y `reincorporacion`. Una fila «cursando» de quien estaba retirado o congelado registra la reincorporación
+con lo que había (estado, último ciclo, motivo y causa) y devuelve al estudiante a «cursando»: el CHECK de `estado` no cambia
+y el reincorporado deja de contar como desertor por sí solo. Indicador automático D3.2.c «Estudiantes reincorporados»
+(`reincorporaciones`). Decisiones tomadas al implementarla (por confirmar): la causa fina define el motivo grueso (académica →
+académico, las demás → no académico) y el CSV es la única vía de carga (no hay botón por estudiante, porque TAU no es el
+sistema de registro); el indicador cuenta personas reincorporadas en el año sobre quienes interrumpieron (retirados o
+congelados hoy más quienes ya volvieron).

@@ -23,7 +23,7 @@ from app.informes import estudiantes as ind_estudiantes
 from app.comun import modulos, vinculos
 from app.comun.db import get_db, transaccion
 from app.egresados import egresados
-from app.estudiantil import actividad, cohortes, encuestas, rendimiento, tutoria
+from app.estudiantil import actividad, cohortes, encuestas, reincorporaciones, rendimiento, tutoria
 
 DURACION_CICLOS, MARGEN_CICLOS = 10, 2   # licenciatura de 10 semestres; «oportuna» = hasta 2 ciclos más
 PLAZO_DESERCION = 6   # deserción de la cohorte en sus primeros 3 años (decisión del 7-nov-2026)
@@ -476,6 +476,17 @@ def _movilidad_estudiantes(c, a):
     return Resultado(n, None, f"{n} estudiantes con una movilidad o intercambio verificado que empezó en el año.")
 
 
+def _reincorporaciones(c, a):
+    """Estudiantes que se reincorporaron en el año frente a los que interrumpieron sus estudios (retirados o congelados
+    hoy más quienes ya volvieron; PLAN §75, etapa 5)."""
+    r = reincorporaciones.resumen(a)
+    if not r["interrumpieron"]:
+        return Resultado(None, 0, "Ningún estudiante ha interrumpido sus estudios.")
+    return Resultado(_pct(r["personas"], r["interrumpieron"]), r["interrumpieron"],
+                     f"{r['personas']} estudiante(s) se reincorporaron en {a}, de {r['interrumpieron']} que interrumpieron "
+                     "sus estudios (retirados o congelados hoy, y quienes ya volvieron).")
+
+
 def _titulados_localizados(c, a):
     """Titulados de los últimos años de la ventana de los que se tiene respuesta al seguimiento (están localizados)."""
     gente, resp = c.egresados
@@ -594,6 +605,7 @@ CALCULOS = {
     "movilidad_estudiantes": Calculo(_movilidad_estudiantes),
     "sesiones_con_representacion": Calculo(_sesiones_con_representacion),
     "titulados_localizados": Calculo(_titulados_localizados),
+    "reincorporaciones": Calculo(_reincorporaciones),
     "personal_capacitado": Calculo(_personal_capacitado),
     "personal_capacitado_ia": Calculo(_personal_capacitado_ia),
     "convenios_activos": Calculo(_convenios_activos),
@@ -611,7 +623,7 @@ FUENTES = {
     ("informes",): ("revisiones_calidad_datos",),
     ("estudiantes",): ("ingresantes", "ingresantes_mujeres", "cobertura_vacantes", "postulantes_por_vacante",
                        "retencion_primer_anio", "desercion", "brecha_desercion_genero", "actividad_estudiantil",
-                       "titulacion_oportuna", "tiempo_titulacion", "movilidad_estudiantes"),
+                       "titulacion_oportuna", "tiempo_titulacion", "movilidad_estudiantes", "reincorporaciones"),
     ("tutoria_apoyo",): ("cobertura_tutoria",),
     ("investigacion",): ("variacion_estudiantes_en_proyectos", "proyectos_vigentes", "pct_con_proyecto",
                          "articulos_indexados", "variacion_indexados", "indexados_por_jce", "citas", "tesis_defendidas",

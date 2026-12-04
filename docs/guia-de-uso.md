@@ -789,11 +789,15 @@ universitario), `nombres`, `apellidos`, `cohorte` (AAAA-I o AAAA-II) y `estado` 
 titulado, retirado o congelado). Opcionales: correo, sexo, fecha de nacimiento (solo se guarda la edad
 al ingresar), vía de ingreso (ordinaria o especial), otra ciudad, extranjero, colegio (público o
 privado), plan, último ciclo matriculado, fechas de egreso y titulación, modalidad de titulación y
-motivo del retiro. Reglas: un estudiante retirado necesita el último ciclo y el motivo (académico o no
-académico); un congelado, el último ciclo; un egresado, la fecha de egreso; un titulado, la fecha de
+motivo del retiro, causa del retiro (económica, laboral, vocacional, salud, familiar, traslado, académica u otra:
+si la da, el motivo se deduce de ella) y reincorporación (fecha en que volvió). Reglas: un estudiante retirado necesita el último ciclo y el motivo
+(académico o no académico) o la causa; un congelado, el último ciclo; un egresado, la fecha de egreso; un titulado, la fecha de
 titulación. En `plan` escriba el nombre del plan («Plan 2017»): se toma el de la Licenciatura en Matemática.
 Para un estudiante de otro programa, escriba el programa delante: «Licenciatura en Matemática Aplicada · Plan
-2017». Descargue la plantilla desde la misma ventana. Antes de guardar verá una vista previa con
+2017». **Reincorporaciones:** si un estudiante que estaba retirado o congelado aparece ahora «cursando», el sistema lo anota
+como reincorporación (con la fecha de la columna `reincorporacion`, o la de hoy) y conserva lo que había antes: su último
+ciclo y su causa. Ya no cuenta como desertor, y el indicador «Estudiantes reincorporados» del marco de calidad sale de ahí.
+Descargue la plantilla desde la misma ventana. Antes de guardar verá una vista previa con
 lo que se crea, lo que se actualiza y los errores (las filas con errores se omiten).
 
 **Vacantes y rendimiento por asignatura.** Desde la cabecera de Cohortes estudiantiles:

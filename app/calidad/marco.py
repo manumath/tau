@@ -72,6 +72,7 @@ FUENTES_AUTOMATICAS = {
     "satisfaccion_bienestar": "Satisfacción con el bienestar estudiantil (encuesta de bienestar)",
     "sesiones_con_representacion": "Sesiones del Consejo de Carrera con docentes y estudiantes",
     "movilidad_estudiantes": "Estudiantes con movilidad verificada en el año",
+    "reincorporaciones": "Estudiantes reincorporados en el año",
     "titulados_localizados": "Titulados de los últimos años localizados por el seguimiento",
     "personal_capacitado": "Personal de la Carrera con capacitación concluida en el año",
     "personal_capacitado_ia": "Personal de la Carrera capacitado en IA y competencias digitales en el año",
