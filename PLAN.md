@@ -4725,3 +4725,17 @@ Migración 0002 (`norma`, `sesion_calidad`); lógica en `app/calidad/normativa.p
 - Una norma o sesión se elimina sin más (no es historia de otro registro, a diferencia de un convenio con actividades).
 La migración se aplica sola a `data/tau.db` cuando el servidor de desarrollo recargue: solo crea dos tablas vacías.
 
+### Etapa 4 (hecha, 3-dic-2026): encuestas a administrativos y cumplimiento de recomendaciones
+Migración 0003 (`administrativo`; el CHECK de `encuesta.publico` admite «administrativos»: se amplió en el esquema guardado
+con `writable_schema`, porque recrear `encuesta` borraría en cascada sus preguntas y respuestas si las claves foráneas están
+activas). Registro del personal administrativo en `app/calidad/administrativos.py` y `/calidad/administrativos` (acción
+`registrar_administrativos`: Dirección de Carrera y Gestión de datos; tratamiento «administrativos» en `privacidad.py`);
+`encuestas.destinatarios` invita a los activos por enlace al correo, sin cuenta. Plantillas nuevas: `mision`, `autoridades`
+y `administrativos`. Cumplimiento de recomendaciones: `mejora.cumplimiento_recomendacion` y `resumen_cumplimiento`, en la
+ficha de la evaluación externa (actividad 2.3). Decisiones tomadas al implementarla (por confirmar):
+- **Los administrativos no tienen cuenta ni vínculo:** son una lista propia con correo, como los empleadores.
+- **Estados de una recomendación:** cumplida (todas sus acciones cumplidas), en curso, pendiente y sin seguimiento (ninguna
+  acción activa la atiende). Una acción cancelada no cuenta.
+- La plantilla de la misión sirve a estudiantes y a académicos (se cambia el público al crear la encuesta).
+Esta tanda no incluye el informe de cumplimiento como documento imprimible: la ficha de la evaluación es su base.
+

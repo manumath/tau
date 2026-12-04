@@ -73,7 +73,8 @@ def get(auth):
         P("Encuestas a estudiantes, egresados, académicos de la Carrera y empleadores (satisfacción, clima, bienestar, "
           "abandono, seguimiento de egresados, logro del perfil de egreso). Cada persona responde con un enlace personal que "
           "recibe por correo, sin necesidad de cuenta. Los empleadores se registran en ",
-          A("Empleadores", href="/docencia/empleadores", cls="text-primary hover:underline"), ". Las anónimas no "
+          A("Empleadores", href="/docencia/empleadores", cls="text-primary hover:underline"), " y el personal administrativo en ",
+          A("Personal administrativo", href="/calidad/administrativos", cls="text-primary hover:underline"), ". Las anónimas no "
           f"asocian la respuesta con la persona y no muestran resultados hasta tener {encuestas.MIN_ANONIMO} respuestas.",
           cls=(TextPresets.muted_sm, "max-w-3xl mb-6")),
         nueva, Div(cls="h-4"),

@@ -947,7 +947,7 @@ calidad, que solo ven cifras agregadas.
 
 1. **Crear:** parta de una encuesta de ejemplo (todas son borradores que puede cambiar) o en blanco. Indique el
    tipo, a quién va dirigida (estudiantes que cursan, egresados y titulados, **académicos de la Carrera** —los que tienen
-   vínculo vigente— o **empleadores registrados**), si quiere limitarla a ciertos años de ingreso (solo estudiantes y
+   vínculo vigente—, **empleadores registrados** o **personal administrativo**), si quiere limitarla a ciertos años de ingreso (solo estudiantes y
    egresados), una fecha límite y si es **anónima**. Las preguntas pueden ser escala de 1 a 5, sí o no, una opción,
    varias opciones o texto libre, obligatorias u opcionales; se reordenan con las flechas.
 2. **Abrir:** al abrirla, el sistema prepara un enlace personal por cada persona con correo (le dice cuántas no lo
@@ -975,6 +975,17 @@ menos de 5 respuestas no cuenta.
 En **Estudiantes → Empleadores**, registre las organizaciones donde trabajan o trabajaron los titulados, con la persona
 de contacto (nombre, cargo y correo) y el sector. A ellas va la encuesta a empleadores. Un empleador no se elimina: se
 **desactiva**, y deja de recibir encuestas.
+
+### Personal administrativo (lo registran la Dirección de Carrera y Gestión de datos)
+
+En **Calidad → Personal administrativo**, registre a los funcionarios de la Carrera (nombres, apellidos, correo y cargo). Reciben,
+por enlace a su correo y sin cuenta, las encuestas dirigidas a «Personal administrativo»; la plantilla «Opinión y bienestar del
+personal administrativo» parte de preguntas de funciones, recursos, capacitación, trato y carga de trabajo, y es anónima. Una
+persona no se elimina: se **desactiva** y deja de recibir encuestas. Son datos personales: el formulario trae el aviso de
+privacidad y solo ven esta lista quienes la registran.
+
+**Más encuestas de partida (PLAN §75):** «Conocimiento de la misión y la normativa» (para medir una campaña antes y después; puede
+dirigirse a estudiantes o a académicos) y «Desempeño de las autoridades y de las unidades» (para académicos), ambas anónimas.
 
 ### Egresados (Dirección de Carrera y Coordinación académica; la Comisión de calidad ve los indicadores)
 
@@ -1317,7 +1328,10 @@ plan se descarga en **XLSX**. El indicador «Acciones de mejora cumplidas en pla
 
 **Evaluaciones externas** (evaluación por pares o acreditación): registre el organismo, las fechas de la visita y del
 dictamen, el resultado, la vigencia y el informe del organismo (como evidencia). Escriba las **recomendaciones** una por
-línea, con el criterio al que se refieren; de cada una sale una acción del plan. Una evaluación cuyas recomendaciones ya
+línea, con el criterio al que se refieren; de cada una sale una acción del plan. **Cumplimiento:** cada recomendación muestra
+su estado según las acciones que la atienden (las canceladas no cuentan): *cumplida* si todas lo están, *en curso* si alguna
+avanza, *pendiente* y *sin seguimiento* si ninguna acción la atiende; arriba, cuántas están cumplidas y qué porcentaje es.
+Sirve de base para el informe de cumplimiento de la acreditación anterior. Una evaluación cuyas recomendaciones ya
 tienen acciones no se puede eliminar.
 
 ### Normativa y sesiones (las registran la Dirección de Carrera y la Comisión de calidad; las ven también la Coordinación académica y la Dirección del Instituto)

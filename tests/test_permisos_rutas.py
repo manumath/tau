@@ -73,6 +73,8 @@ RUTAS = {  # ruta → quienes reciben 200 (el resto, 403)
     "/calidad/capacitacion/nueva": {"carrera", "datos_cmat"},
     "/calidad/convenios": {"instituto", "carrera", "datos_cmat", "comite"},
     "/calidad/convenios/nuevo": {"carrera"},
+    "/calidad/administrativos": {"carrera", "datos_cmat"},
+    "/calidad/administrativos/nuevo": {"carrera", "datos_cmat"},
     "/calidad/normativa": {"instituto", "carrera", "comite"},
     "/calidad/normativa/nueva": {"carrera", "comite"},
     "/calidad/sesiones": {"instituto", "carrera", "comite"},

@@ -105,6 +105,46 @@ PLANTILLAS = {
             ("En general, estoy satisfecho(a) con mi trabajo en la Carrera.", E, None, "satisfaccion"),
             ("¿Qué debería mejorar la Carrera?", T, None),
         ]},
+    # PLAN §75, etapa 4 (plan de mejora, actividades 1.4, 3.2, 3.4 y 10.3): misión y normativa, autoridades y personal
+    # administrativo. Borradores: la Dirección los ajusta antes de abrirlos.
+    "mision": {
+        "titulo": "Conocimiento de la misión y la normativa", "tipo": "otra", "anonima": True, "publico": "estudiantes",
+        "descripcion": "Queremos saber cuánto conoce de la misión de la Carrera y de las normas que la rigen. Es anónima. "
+                       "Para medir el efecto de una campaña, aplíquela antes y después (también puede dirigirla a los académicos).",
+        "preguntas": [
+            ("Conozco la misión y la visión de la Carrera.", E, None),
+            ("Conozco el Estatuto Orgánico y las normas que rigen mis estudios.", E, None),
+            ("Sé qué perfil de egreso tiene la Carrera.", E, None),
+            ("Sé dónde consultar la normativa y los trámites de la Carrera.", S, None),
+            ("¿Por qué medio se enteró de la misión y la normativa?", M, ["Inducción", "Sitio web", "Murales",
+                                                                        "Docentes", "Compañeros", "No me enteré"]),
+            ("¿Qué le gustaría que la Carrera difundiera mejor?", T, None),
+        ]},
+    "autoridades": {
+        "titulo": "Desempeño de las autoridades y de las unidades", "tipo": "docentes", "anonima": True, "publico": "docentes",
+        "descripcion": "Valore la gestión de las autoridades y de las unidades de la Carrera. Es anónima.",
+        "preguntas": [
+            ("La Dirección de Carrera informa con claridad sus decisiones.", E, None),
+            ("La Dirección de Carrera atiende las solicitudes en un plazo razonable.", E, None),
+            ("Los mecanismos de participación (consejos, asambleas) funcionan y toman en cuenta mi opinión.", E, None),
+            ("La comunicación interna de la Carrera es oportuna.", E, None),
+            ("Kardex, la Secretaría y las demás unidades cumplen bien sus funciones.", E, None),
+            ("¿Qué debería mejorar la gestión de la Carrera?", T, None),
+        ]},
+    "administrativos": {
+        "titulo": "Opinión y bienestar del personal administrativo", "tipo": "bienestar", "anonima": True,
+        "publico": "administrativos",
+        "descripcion": "Queremos conocer sus condiciones de trabajo y cómo se siente en la Carrera. Es anónima.",
+        "preguntas": [
+            ("Sé con claridad cuáles son mis funciones.", E, None),
+            ("Cuento con los recursos (equipos, espacio, sistemas) que necesito para trabajar.", E, None),
+            ("Tengo oportunidades de capacitación.", E, None),
+            ("El trato entre estudiantes, docentes y administrativos es respetuoso.", E, None),
+            ("Mi carga de trabajo es manejable.", E, None),
+            ("Sé a quién acudir si tengo un problema laboral o personal.", E, None),
+            ("En general, estoy satisfecho(a) con mi trabajo en la Carrera.", E, None),
+            ("¿Qué debería mejorar la Carrera para el personal administrativo?", T, None),
+        ]},
     # PLAN §59, etapa 4: percepción del uso de la IA en TAU, una vez por gestión. Tipo «otra»: no entra en los
     # indicadores de satisfacción de los académicos.
     "percepcion_ia": {

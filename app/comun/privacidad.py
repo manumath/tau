@@ -102,6 +102,13 @@ TRATAMIENTOS: dict[str, Tratamiento] = {
         "La Dirección de Carrera, la Coordinación académica, Gestión de datos y la Comisión de calidad.",
         "Mientras el empleador esté activo; se puede desactivar.",
         "Los datos del contacto se usan solo para invitarle a las encuestas de empleadores; regístrelos con su acuerdo."),
+    "administrativos": Tratamiento(
+        "Personal administrativo",
+        "Nombres, apellidos, correo y cargo de los funcionarios de la Carrera.",
+        "Invitar al personal administrativo a las encuestas de la Carrera por enlace a su correo, sin cuenta.",
+        "La Dirección de Carrera y Gestión de datos.",
+        "Mientras la persona esté activa; se puede desactivar.",
+        "Sus datos se usan solo para invitarle a las encuestas; las respuestas anónimas no se ligan a usted."),
     "perfil": Tratamiento(
         "Perfil de docentes e investigadores",
         "Nombres, grados, categoría, producción, proyectos, identificadores (ORCID y otros) y fecha de nacimiento.",
@@ -125,6 +132,7 @@ FORMULARIOS = (
     ("app.servicios.rutas.oportunidades", "oportunidades"),     # postulación
     ("app.egresados.rutas.directorio", "directorio"),           # perfil de egresado
     ("app.egresados.rutas.empleadores", "empleadores"),
+    ("app.calidad.rutas.administrativos", "administrativos"),
     ("app.investigacion.rutas.perfil", "perfil"),
 )
 

@@ -86,6 +86,25 @@ def test_avisos_de_vencimiento(carrera):
     assert [x["id"] for x in mejora.acciones(_marco()["id"], "vencidas")] == [b["id"]]
 
 
+def test_cumplimiento_de_las_recomendaciones(carrera):
+    mid = _marco()["id"]
+    uid = usuarios.por_email("admin@test.cl")["id"]
+    xid = mejora.crear_externa(mid, mejora.validar_externa({"organismo": "Pares", "tipo": "pares"}, mid)[0], uid)
+    mejora.agregar_recomendaciones(xid, "Uno\nDos\nTres\nCuatro", None)
+    r1, r2, r3, r4 = mejora.externa(xid)["lista_recomendaciones"]
+    a = _accion(uid, origen="externa", recomendacion_id=str(r1["id"]))
+    b = _accion(uid, origen="externa", recomendacion_id=str(r2["id"]))
+    _accion(uid, origen="externa", recomendacion_id=str(r3["id"]))
+    get_db().execute("UPDATE accion_mejora SET estado = 'cumplida', cumplida_en = date('now') WHERE id = ?", [a["id"]])
+    get_db().execute("UPDATE accion_mejora SET estado = 'en_curso' WHERE id = ?", [b["id"]])
+    x = mejora.externa(xid)
+    assert [r["cumplimiento"] for r in x["lista_recomendaciones"]] == ["cumplida", "en_curso", "pendiente", "sin_seguimiento"]
+    assert (x["cumplimiento"]["cumplida"], x["cumplimiento"]["sin_seguimiento"], x["cumplimiento"]["pct"]) == (1, 1, 25.0)
+    assert "1 de 4 cumplidas (25" in carrera.get(f"/calidad/mejora/externas/{xid}").text
+    get_db().execute("UPDATE accion_mejora SET estado = 'cancelada', cumplida_en = NULL, motivo_cancelacion = 'x' WHERE id = ?", [a["id"]])
+    assert mejora.cumplimiento_recomendacion(r1["id"]) == "sin_seguimiento"      # una acción cancelada no cuenta
+
+
 def test_indicador_acciones_cumplidas(carrera):
     mid = _marco()["id"]
     uid = usuarios.por_email("admin@test.cl")["id"]

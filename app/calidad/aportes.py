@@ -23,6 +23,8 @@ def menu_calidad(auth):
         items += [(G, 60, item("ficha", "Ficha estadística", "/calidad/ficha", "table-2")),
                   (G, 70, item("capacitacion", "Capacitación", "/calidad/capacitacion", "school")),
                   (G, 80, item("convenios", "Convenios", "/calidad/convenios", "handshake"))]
+    if puede("registrar_administrativos"):
+        items.append((G, 85, item("administrativos", "Personal administrativo", "/calidad/administrativos", "users")))
     if puede("ver_marco_calidad") or impacto.tiene_proyectos(auth["id"]):
         items.append((G, 90, item("impacto", "Impacto social", "/calidad/impacto", "heart-handshake")))
     return items

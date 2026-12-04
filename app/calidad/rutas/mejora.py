@@ -60,6 +60,9 @@ def _estado(a):
                     icono="check" if a["estado"] == "cumplida" else None)
 
 
+TONO_CUMPLIMIENTO = {"cumplida": "verde", "en_curso": "azul", "pendiente": "ambar", "sin_seguimiento": "rojo"}
+
+
 def _select(etiqueta, nombre, opciones, actual, vacio=None):
     actual = "" if actual is None else str(actual)
     return Div(FormLabel(etiqueta, fr=nombre),
@@ -824,9 +827,14 @@ def get(auth, xid: int):
                                                   cls="text-primary hover:underline") if x["evidencia_id"] else "—"),
                  _dato("Nota", x["nota"]) if x["nota"] else "", cls="space-y-4")),
         Card(H3("Recomendaciones", cls="text-base font-semibold mb-2"),
+             P(f"{x['cumplimiento']['cumplida']} de {x['cumplimiento']['n']} cumplidas ({numero(x['cumplimiento']['pct'])} %): "
+               f"{x['cumplimiento']['en_curso']} en curso, {x['cumplimiento']['pendiente']} pendientes y "
+               f"{x['cumplimiento']['sin_seguimiento']} sin seguimiento (sin una acción del plan que las atienda).",
+               cls=TextPresets.muted_sm + " mb-3") if x["lista_recomendaciones"] else "",
              Div(Table(Tbody(*[Tr(
                  Td(Span(r["criterio_codigo"] or "—", cls="font-mono"), cls="w-20", title=r["criterio_nombre"] or ""),
                  Td(r["texto"]),
+                 Td(insignia(mejora.CUMPLIMIENTO[r["cumplimiento"]], TONO_CUMPLIMIENTO[r["cumplimiento"]]), cls="w-36"),
                  Td(Span(f"{r['acciones']} acción" + ("es" if r["acciones"] != 1 else ""), cls=TextPresets.muted_sm),
                     Button(UkIcon("plus", height=12, width=12), "Crear acción", cls=(ButtonT.ghost, ButtonT.xs),
                            hx_get=f"{BASE}/acciones/nueva?recomendacion={r['id']}", hx_target=f"#{ID_MODAL}")

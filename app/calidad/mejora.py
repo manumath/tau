@@ -288,7 +288,32 @@ def externa(xid: int) -> dict | None:
                   (SELECT COUNT(*) FROM accion_mejora a WHERE a.recomendacion_id = r.id) AS acciones
            FROM recomendacion_externa r LEFT JOIN criterio_calidad c ON c.id = r.criterio_id
            WHERE r.evaluacion_id = ? ORDER BY r.id""", [xid])
+    for r in x["lista_recomendaciones"]:
+        r["cumplimiento"] = cumplimiento_recomendacion(r["id"])
+    x["cumplimiento"] = resumen_cumplimiento(x["lista_recomendaciones"])
     return x
+
+
+CUMPLIMIENTO = {"cumplida": "Cumplida", "en_curso": "En curso", "pendiente": "Pendiente", "sin_seguimiento": "Sin seguimiento"}
+
+
+def cumplimiento_recomendacion(rid: int) -> str:
+    """Estado de una recomendación según las acciones que la atienden (las canceladas no cuentan): sin acción, no tiene
+    seguimiento; con todas cumplidas, está cumplida; con alguna cumplida o en curso, en curso; si no, pendiente."""
+    estados = [f["estado"] for f in get_db().q(
+        "SELECT estado FROM accion_mejora WHERE recomendacion_id = ? AND estado != 'cancelada'", [rid])]
+    if not estados:
+        return "sin_seguimiento"
+    if all(e == "cumplida" for e in estados):
+        return "cumplida"
+    return "en_curso" if any(e in ("cumplida", "en_curso") for e in estados) else "pendiente"
+
+
+def resumen_cumplimiento(recomendaciones: list[dict]) -> dict:
+    """Conteo por estado y el % de recomendaciones cumplidas (informe de cumplimiento de una evaluación anterior)."""
+    cuenta = {k: sum(r["cumplimiento"] == k for r in recomendaciones) for k in CUMPLIMIENTO}
+    n = len(recomendaciones)
+    return {**cuenta, "n": n, "pct": round(100 * cuenta["cumplida"] / n, 1) if n else None}
 
 
 def recomendaciones_del_marco(mid: int) -> list[dict]:

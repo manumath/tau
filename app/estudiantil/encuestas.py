@@ -20,7 +20,8 @@ TIPOS = {"satisfaccion": "Satisfacción estudiantil", "clima": "Clima y conviven
          "perfil_egreso": "Logro del perfil de egreso", "docentes": "Opinión de los académicos",
          "empleadores": "Encuesta a empleadores", "otra": "Otra"}
 PUBLICOS = {"estudiantes": "Estudiantes que cursan", "egresados": "Egresados y titulados",
-            "docentes": "Académicos de la Carrera", "empleadores": "Empleadores registrados"}
+            "docentes": "Académicos de la Carrera", "empleadores": "Empleadores registrados",
+            "administrativos": "Personal administrativo"}
 CON_COHORTE = ("estudiantes", "egresados")   # públicos que se filtran por año de ingreso
 TIPOS_PREGUNTA = {"escala": "Escala de 1 a 5", "si_no": "Sí o no", "opcion": "Una opción", "multiple": "Varias opciones",
                   "texto": "Texto libre"}
@@ -204,6 +205,9 @@ def destinatarios(e: dict) -> tuple[list[dict], int]:
     elif e["publico"] == "empleadores":
         filas = get_db().q("""SELECT pe.id AS externo_id, pe.email, NULL AS grupo FROM empleador m
                               JOIN persona_externa pe ON pe.id = m.externo_id WHERE m.activo = 1 ORDER BY pe.id""")
+    elif e["publico"] == "administrativos":
+        filas = get_db().q("""SELECT pe.id AS externo_id, pe.email, NULL AS grupo FROM administrativo a
+                              JOIN persona_externa pe ON pe.id = a.externo_id WHERE a.activo = 1 ORDER BY pe.id""")
     else:
         return _estudiantes(e)
     con_correo = [f for f in filas if (f["email"] or "").strip()]

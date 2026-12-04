@@ -118,6 +118,7 @@ ACCIONES = {
     "registrar_capacitacion": {"direccion_carrera", "gestion_datos"},
     "registrar_convenios": {"direccion_carrera"},
     # Normativa y sesiones (PLAN §75, etapa 3): las registran quienes registran evidencias; las ven quienes las ven.
+    "registrar_administrativos": {"direccion_carrera", "gestion_datos"},
     "registrar_normativa": {"direccion_carrera", "comision_calidad"},
     "registrar_impacto_proyectos": {"direccion_carrera", "direccion_instituto"},
     # IA con criterio humano (PLAN §59): la Dirección de Carrera aprueba la política, activa las funciones y designa a sus
