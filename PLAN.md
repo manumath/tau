@@ -4810,3 +4810,14 @@ responder; indicador D3.3.c `reclamos_atendidos`. Decisiones tomadas al implemen
 personal (docentes e investigadores) envían, porque el personal administrativo no tiene cuenta; los atienden la Dirección de
 Carrera y la Coordinación académica; las notas internas solo las ven quienes atienden; el buzón anónimo de estudiantes no
 cambia.
+
+### Etapa 11 (hecha, 3-dic-2026): fondos externos y asistentes de investigación
+Migración 0010: `fondo_externo` y `asistente_investigacion`; lógica en `app/investigacion/fondos.py` y pantallas
+`/investigacion/fondos` (los propios), `/investigacion/fondos/todos` y `/investigacion/asistentes` (módulo `investigacion`,
+acción `ver_fondos` para la Dirección del Instituto, la Dirección de Carrera y la Comisión de calidad). El estado de cada
+postulación a un fondo externo (preparación, presentada, aprobada, rechazada, retirada) lo lleva su responsable; al seleccionar a
+un estudiante en una ayudantía ligada a un proyecto (Oportunidades) nace su registro como asistente, que desaparece si la
+decisión cambia y el responsable da por terminado. Indicadores D5.1.d `fondos_aprobados` (aprobadas sobre resueltas del año) y
+D3.5.c `asistentes_investigacion`. Decisiones tomadas al implementarla (por confirmar): el fondo es siempre de un responsable
+(sin equipo); la tasa de éxito cuenta solo postulaciones con resultado; el asistente no guarda horas ni beca; los nombres de los
+asistentes los ven solo el responsable del proyecto y las direcciones, los informes usan el número.

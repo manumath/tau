@@ -527,6 +527,23 @@ def _reclamos_atendidos(c, a):
     return Resultado(_pct(resp, n), n, f"{resp} de {n} reclamos y sugerencias de {a} tienen respuesta{plazo}.")
 
 
+def _fondos_aprobados(c, a):
+    """Postulaciones a fondos externos presentadas en el año que resultaron aprobadas, sobre las ya resueltas."""
+    from app.investigacion import fondos
+    r = fondos.resumen(a)
+    if not r["resueltas"]:
+        return Resultado(None, 0, f"Ninguna postulación a fondos externos presentada en {a} tiene resultado.")
+    return Resultado(_pct(r["aprobadas"], r["resueltas"]), r["resueltas"],
+                     f"{r['aprobadas']} de {r['resueltas']} postulaciones a fondos externos de {a} con resultado fueron aprobadas.")
+
+
+def _asistentes_investigacion(c, a):
+    """Estudiantes que fueron asistentes de investigación en algún proyecto durante el año."""
+    n = get_db().q("""SELECT COUNT(DISTINCT externo_id) AS n FROM asistente_investigacion
+                      WHERE substr(desde, 1, 4) <= ? AND (hasta IS NULL OR substr(hasta, 1, 4) >= ?)""", [str(a), str(a)])[0]["n"]
+    return Resultado(n, n, f"{n} estudiantes fueron asistentes de investigación en {a}.")
+
+
 def _avance_contenidos(c, a):
     """Paralelos de los semestres I y II del año con informe de avance de contenidos del docente titular (voluntario)."""
     hechos, n = avance.paralelos_con_informe(a)
@@ -677,6 +694,8 @@ CALCULOS = {
     "reincorporaciones": Calculo(_reincorporaciones),
     "asignaturas_con_perfil": Calculo(_asignaturas_con_perfil),
     "avance_contenidos": Calculo(_avance_contenidos),
+    "fondos_aprobados": Calculo(_fondos_aprobados),
+    "asistentes_investigacion": Calculo(_asistentes_investigacion),
     "reclamos_atendidos": Calculo(_reclamos_atendidos),
     "mujeres_cuerpo_academico": Calculo(_mujeres_cuerpo),
     "mujeres_proyectos": Calculo(_mujeres_proyectos),
@@ -702,7 +721,7 @@ FUENTES = {
                        "retencion_primer_anio", "desercion", "brecha_desercion_genero", "actividad_estudiantil",
                        "titulacion_oportuna", "tiempo_titulacion", "movilidad_estudiantes", "reincorporaciones"),
     ("tutoria_apoyo",): ("cobertura_tutoria",),
-    ("investigacion",): ("variacion_estudiantes_en_proyectos", "proyectos_vigentes", "pct_con_proyecto",
+    ("investigacion",): ("fondos_aprobados", "asistentes_investigacion", "variacion_estudiantes_en_proyectos", "proyectos_vigentes", "pct_con_proyecto",
                          "articulos_indexados", "variacion_indexados", "indexados_por_jce", "citas", "tesis_defendidas",
                          "productos_con_estudiantes", "variacion_propiedad_intelectual", "transferencia",
                          "proyectos_interaccion_social", "variacion_transferencia_divulgacion", "servicios",

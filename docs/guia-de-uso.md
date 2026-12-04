@@ -1668,6 +1668,16 @@ de la Carrera**: por paralelo, quién es titular, el porcentaje informado y los 
 - **Académicos de tiempo horario.** El indicador «Académicos de tiempo horario con proyecto vigente» toma a quienes tienen
   hasta 64 h/mes de carga contratada (menos de medio tiempo) y mide cuántos participan en un proyecto vigente.
 
+### Fondos externos y asistentes de investigación
+
+En **Investigación → Fondos externos** (`/investigacion/fondos`) registre sus postulaciones a fondos de entidades ajenas a la
+universidad: título, entidad, convocatoria, monto, fechas y estado (en preparación, presentada, aprobada, rechazada o retirada);
+puede ligarla a uno de sus proyectos. Solo usted y las direcciones la ven. La Dirección del Instituto, la Dirección de Carrera
+y la Comisión de calidad ven todas en **Todas las postulaciones**, y con ellas se calcula la tasa de éxito. Cuando selecciona a un
+estudiante en una **ayudantía de investigación** ligada a su proyecto (Servicios → Oportunidades), el estudiante queda
+registrado como asistente: lo ve en **Asistentes de investigación** y lo da por terminado cuando acaba su participación. Si
+cambia la decisión, el registro se quita.
+
 ### Reclamos y sugerencias
 
 En **Servicios → Reclamos y sugerencias** (`/servicios/reclamos`) cualquier docente o investigador envía un reclamo o una

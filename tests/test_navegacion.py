@@ -21,7 +21,7 @@ def test_cada_rol_ve_sus_grupos(app):
     emmy = _grupos(_auth("inv@test.cl"))
     # «Mis pendientes» y «Mi calendario» son de toda la persona y van bajo «Inicio», una sola vez (PLAN §73).
     assert emmy[None] == ["inicio", "pendientes", "calendario"]
-    assert emmy["Investigación"] == ["actividades", "productos", "proyectos", "investigadores", "inv-acceso",
+    assert emmy["Investigación"] == ["actividades", "productos", "proyectos", "investigadores", "inv-acceso", "inv-fondos",
                                      "inv-colaboraciones"]
     assert "Administración" not in emmy and "Estudiantes" not in emmy        # ni cuentas ni seguimiento estudiantil
     admin = _grupos(_auth("admin@test.cl"))   # Administración del sistema y Dirección del Instituto

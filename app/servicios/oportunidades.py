@@ -228,5 +228,8 @@ def decidir(pid: int, estado: str, nota: str, auth: dict) -> list[str]:
                          "WHERE id = ?", [estado, nota or None, auth["id"], pid])
         notificaciones.avisar(estudiantes.usuario_de(f[0]["externo_id"]), f"{ESTADOS_POSTULACION[estado]}: {o['titulo']}",
                               nota or f"Su postulación quedó «{ESTADOS_POSTULACION[estado].lower()}».", "/estudiante/oportunidades")
+        if o["tipo"] == "ayudantia":
+            from app.investigacion import fondos
+            fondos.sincronizar_decision(pid, estado, o["proyecto_id"], f[0]["externo_id"], auth["id"])
         auditar(auth["id"], "decidir_postulacion_oportunidad", "oportunidad", o["id"], f"{o['titulo']}: {estado}")
     return []

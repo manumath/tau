@@ -23,7 +23,10 @@ def menu(auth):
     if auth["es_investigador"]:
         items += [*agenda_en_el_menu(),
                   (G, 70, item("inv-acceso", "Acceso abierto", "/investigacion/acceso-abierto", "lock-open")),
+                  (G, 75, item("inv-fondos", "Fondos externos", "/investigacion/fondos", "landmark")),
                   (G, 80, item("inv-colaboraciones", "Mis colaboraciones", "/investigacion/coautores", "network"))]
+    if puede("ver_fondos") and not auth["es_investigador"]:
+        items.append((G, 75, item("inv-fondos-todos", "Fondos externos", "/investigacion/fondos/todos", "landmark")))
     if puede("decidir_propuestas"):
         items.append((G, 90, item("propuestas", "Propuestas", "/admin/propuestas", "landmark",
                                   contador("badge-propuestas", "/admin/propuestas/contador"))))

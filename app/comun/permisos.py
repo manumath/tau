@@ -89,6 +89,7 @@ ACCIONES = {
     "ver_avance_contenidos": {"direccion_carrera", "coordinacion_academica", "comision_calidad"},   # informes de avance por paralelo (PLAN §75)
     # Lectura
     "ver_todos_los_proyectos": {"direccion_instituto", "comision_calidad"},
+    "ver_fondos": {"direccion_instituto", "direccion_carrera", "comision_calidad"},   # fondos externos y asistentes (PLAN §75)
     "ver_propuestas": {"direccion_instituto", "comision_calidad"},
     "ver_evidencias": {"direccion_instituto", "comision_calidad"},
     "ver_cv_ajeno": {"direccion_instituto", "direccion_carrera", "comision_calidad"},
