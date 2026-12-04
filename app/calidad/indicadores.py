@@ -544,6 +544,15 @@ def _asistentes_investigacion(c, a):
     return Resultado(n, n, f"{n} estudiantes fueron asistentes de investigación en {a}.")
 
 
+def _casos_con_atencion(c, a):
+    """Casos de apoyo estudiantil abiertos en el año que recibieron al menos una atención registrada (solo cifras)."""
+    from app.estudiantil import apoyo
+    con, n = apoyo.con_atencion(a)
+    if not n:
+        return Resultado(None, 0, f"No se abrieron casos de apoyo en {a}.")
+    return Resultado(_pct(con, n), n, f"{con} de {n} casos de apoyo abiertos en {a} tienen al menos una atención registrada.")
+
+
 def _avance_contenidos(c, a):
     """Paralelos de los semestres I y II del año con informe de avance de contenidos del docente titular (voluntario)."""
     hechos, n = avance.paralelos_con_informe(a)
@@ -694,6 +703,7 @@ CALCULOS = {
     "reincorporaciones": Calculo(_reincorporaciones),
     "asignaturas_con_perfil": Calculo(_asignaturas_con_perfil),
     "avance_contenidos": Calculo(_avance_contenidos),
+    "casos_con_atencion": Calculo(_casos_con_atencion),
     "fondos_aprobados": Calculo(_fondos_aprobados),
     "asistentes_investigacion": Calculo(_asistentes_investigacion),
     "reclamos_atendidos": Calculo(_reclamos_atendidos),
@@ -720,7 +730,7 @@ FUENTES = {
     ("estudiantes",): ("ingresantes", "ingresantes_mujeres", "cobertura_vacantes", "postulantes_por_vacante",
                        "retencion_primer_anio", "desercion", "brecha_desercion_genero", "actividad_estudiantil",
                        "titulacion_oportuna", "tiempo_titulacion", "movilidad_estudiantes", "reincorporaciones"),
-    ("tutoria_apoyo",): ("cobertura_tutoria",),
+    ("tutoria_apoyo",): ("cobertura_tutoria", "casos_con_atencion"),
     ("investigacion",): ("fondos_aprobados", "asistentes_investigacion", "variacion_estudiantes_en_proyectos", "proyectos_vigentes", "pct_con_proyecto",
                          "articulos_indexados", "variacion_indexados", "indexados_por_jce", "citas", "tesis_defendidas",
                          "productos_con_estudiantes", "variacion_propiedad_intelectual", "transferencia",

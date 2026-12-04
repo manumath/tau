@@ -72,10 +72,12 @@ TRATAMIENTOS: dict[str, Tratamiento] = {
     "apoyo": Tratamiento(
         "Apoyo estudiantil y tutoría",
         "Las señales de apoyo se calculan al momento y no se guardan. Un caso de apoyo guarda el motivo y su seguimiento; "
-        "las notas de las reuniones de tutoría guardan lo que escribe su tutor.",
+        "las notas de las reuniones de tutoría guardan lo que escribe su tutor; las atenciones de un caso guardan la fecha, quién "
+        "atendió y un resumen.",
         "Acompañarle a tiempo durante la carrera.",
-        "Las señales, solo usted. Los casos, la Dirección de Carrera. Las notas de tutoría, su tutor y la Dirección de "
-        "Carrera (cada consulta queda registrada); nunca van a informes ni a exportaciones.",
+        "Las señales, solo usted. Los casos, la Dirección de Carrera. Las notas de tutoría y el resumen de cada atención, su "
+        "tutor y la Dirección de Carrera (cada consulta queda registrada); nunca van a informes ni a exportaciones. De las "
+        "atenciones, usted ve la fecha, el tipo y quién atendió.",
         "Un caso vence a los seis meses si no se renueva.",
         "Las señales solo las ve usted; las notas de tutoría, su tutor y la Dirección de Carrera."),
     "auxiliaturas": Tratamiento(

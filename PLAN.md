@@ -4821,3 +4821,12 @@ decisión cambia y el responsable da por terminado. Indicadores D5.1.d `fondos_a
 D3.5.c `asistentes_investigacion`. Decisiones tomadas al implementarla (por confirmar): el fondo es siempre de un responsable
 (sin equipo); la tasa de éxito cuenta solo postulaciones con resultado; el asistente no guarda horas ni beca; los nombres de los
 asistentes los ven solo el responsable del proyecto y las direcciones, los informes usan el número.
+
+### Etapa 12 (hecha, 3-dic-2026): atenciones de apoyo
+Migración 0011: `atencion_apoyo`; lógica en `app/estudiantil/apoyo.py` (`registrar_atencion`, `atenciones`, `con_atencion`) y
+tarjeta «Atenciones» en `/apoyo/{id}`. Cada atención (de un auxiliar, del Curso de Temporada, del tutor u otra) la registra quien
+atiende el caso, con fecha, minutos, nombre de quien atendió y un resumen **confidencial** (solo quien atiende el caso). El
+estudiante ve la fecha, el tipo y quién atendió; los informes, solo el indicador D3.3.d `casos_con_atencion`. Atiende las
+actividades 4.2 y 4.7. Decisiones tomadas al implementarla (por confirmar): las auxiliares no tienen cuenta de personal, así
+que el tutor o la Dirección registran lo que ellas hicieron (con su nombre en «quién atendió»); registrar y eliminar quedan
+en auditoría, pero consultar el resumen no (el caso ya lo ven el tutor y la Dirección); solo se registra en casos no cerrados.

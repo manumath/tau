@@ -26,6 +26,10 @@ def _caso(c):
         P(f"Derivado a: {apoyo.DERIVACIONES[c['derivacion']]}.", cls="text-sm") if c["derivacion"] != "ninguna" else "",
         P(f"Vence el {formato.fecha(c['vence_el'])} si nadie lo renueva." if not c["vencido"] else
           "Este caso venció: si todavía necesita apoyo, abra uno nuevo.", cls=TextPresets.muted_sm) if activo else "",
+        Div(P("Atenciones que recibió", cls="text-sm font-medium mt-3"),
+            Ul(*[Li(Span(formato.fecha(a["fecha"]), cls="text-sm"), Span(apoyo.TIPOS_ATENCION[a["tipo"]], cls="text-sm"),
+                    Span(a["atendido_por"] or "", cls=TextPresets.muted_sm), cls="flex flex-wrap gap-2 py-1")
+                for a in apoyo.atenciones(c["id"], con_resumen=False)], cls="divide-y divide-border")) if apoyo.atenciones(c["id"], False) else "",
         Ul(*[Li(Span(f"{m['nombres']} {m['apellidos']}", cls="text-xs font-semibold"),
                 Span(f" · {formato.fecha_hora(m['creado_en'])}", cls=TextPresets.muted_sm), P(m["texto"], cls="text-sm whitespace-pre-line"),
                 cls="py-2") for m in msgs], cls="divide-y divide-border mt-2") if msgs else "",

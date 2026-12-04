@@ -71,6 +71,27 @@ def get(auth, cid: int):
              fh.Form(campo("Responder al estudiante", fh.Textarea("", name="texto", rows=3, maxlength="2000", cls="uk-textarea")),
                      Button("Enviar", type="submit", cls=(ButtonT.primary, ButtonT.sm)), method="post",
                      action=f"{BASE}/{cid}/mensaje", cls="space-y-2 mt-3") if abierto else "", cls="mt-4"),
+        Card(H3("Atenciones", cls="text-base font-semibold mb-1"),
+             P("El resumen es confidencial: lo ven solo quienes atienden este caso. El estudiante ve la fecha, el tipo y quién "
+               "atendió.", cls=(TextPresets.muted_sm, "mb-2")),
+             Ul(*[Li(Span(formato.fecha(a["fecha"]), cls="text-sm font-medium"), insignia(apoyo.TIPOS_ATENCION[a["tipo"]], "azul"),
+                     Span(" · ".join(x for x in (a["atendido_por"], f"{a['minutos']} min" if a["minutos"] else "") if x),
+                          cls=TextPresets.muted_sm),
+                     P(a["resumen"], cls="text-sm whitespace-pre-line w-full") if a["resumen"] else "",
+                     fh.Form(Button("Eliminar", type="submit", cls=(ButtonT.ghost, ButtonT.sm, "text-destructive")), method="post",
+                             action=f"{BASE}/{cid}/atencion/{a['id']}/eliminar") if a["registrado_por"] == auth["id"]
+                     or permisos.puede(auth, "gestionar_apoyo") else "",
+                     cls="flex flex-wrap items-center gap-2 py-2") for a in apoyo.atenciones(cid)], cls="divide-y divide-border")
+             if apoyo.atenciones(cid) else P("Aún no hay atenciones registradas.", cls=TextPresets.muted_sm),
+             fh.Form(Div(campo("Atendió", Select(*[Option(t, value=k) for k, t in apoyo.TIPOS_ATENCION.items()], name="tipo",
+                                                 cls="uk-select")),
+                         campo("Fecha", fh.Input(name="fecha", type="date", required=True, cls="uk-input")),
+                         campo("Minutos", fh.Input(name="minutos", inputmode="numeric", cls="uk-input")),
+                         campo("Nombre de quien atendió", fh.Input(name="atendido_por", maxlength="120", cls="uk-input")),
+                         cls="grid grid-cols-1 sm:grid-cols-4 gap-3"),
+                     campo("Resumen (confidencial)", fh.Textarea("", name="resumen", rows=2, maxlength="2000", cls="uk-textarea")),
+                     Button("Registrar atención", type="submit", cls=(ButtonT.default, ButtonT.sm)), method="post",
+                     action=f"{BASE}/{cid}/atencion", cls="space-y-2 mt-3") if abierto else "", cls="mt-4"),
         Card(H3("Seguimiento", cls="text-base font-semibold mb-2"),
              fh.Form(campo("Derivación", Select(*[Option(t, value=k, selected=k == c["derivacion"])
                                                   for k, t in apoyo.DERIVACIONES.items()], name="derivacion", cls="uk-select")),
@@ -104,6 +125,27 @@ def post(auth, sess, cid: int, estado: str, derivacion: str = ""):
         return error
     errores = apoyo.cambiar_estado(cid, estado, auth, derivacion)
     add_toast(sess, errores[0] if errores else "Guardado.", "error" if errores else "success")
+    return Redirect(f"{BASE}/{cid}")
+
+
+@rt(f"{BASE}/{{cid}}/atencion")
+def post(auth, sess, cid: int, tipo: str = "", fecha: str = "", minutos: str = "", atendido_por: str = "", resumen: str = ""):
+    c, error = _atender(auth, cid)
+    if error:
+        return error
+    errores = apoyo.registrar_atencion(cid, dict(tipo=tipo, fecha=fecha, minutos=minutos, atendido_por=atendido_por,
+                                                 resumen=resumen), auth)
+    add_toast(sess, errores[0] if errores else "Atención registrada.", "error" if errores else "success")
+    return Redirect(f"{BASE}/{cid}")
+
+
+@rt(f"{BASE}/{{cid}}/atencion/{{aid}}/eliminar")
+def post(auth, sess, cid: int, aid: int):
+    c, error = _atender(auth, cid)
+    if error:
+        return error
+    errores = apoyo.eliminar_atencion(aid, auth)
+    add_toast(sess, errores[0] if errores else "Atención eliminada.", "error" if errores else "success")
     return Redirect(f"{BASE}/{cid}")
 
 

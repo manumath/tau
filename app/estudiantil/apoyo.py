@@ -17,6 +17,7 @@ ESTADOS = {"abierto": "Abierto", "en_seguimiento": "En seguimiento", "cerrado": 
 ORIGENES = {"estudiante": "Lo pidió el estudiante", "tutor": "Lo abrió su tutor(a)", "direccion": "Lo abrió la Dirección de Carrera"}
 VIGENCIA = timedelta(days=180)            # un semestre
 MESES_SIN_REUNION = 6
+TIPOS_ATENCION = {"auxiliar": "Auxiliar de la materia", "curso_temporada": "Curso de Temporada", "tutor": "Tutor(a)", "otra": "Otra"}
 
 
 def senales(externo_id: int, hoy: date | None = None) -> list[dict]:
@@ -181,3 +182,70 @@ def cerrar_por_el_estudiante(cid: int, externo_id: int) -> list[str]:
         return ["No hay un caso para cerrar."]
     get_db().execute(f"UPDATE caso_apoyo SET estado = 'cerrado', cerrado_en = {AHORA}, actualizado_en = {AHORA} WHERE id = ?", [cid])
     return []
+
+
+# --- Atenciones (PLAN §75, etapa 12) --------------------------------------------------------------------------------------------
+# Lo que recibió el estudiante en un caso: auxiliar, Curso de Temporada, tutor. El resumen es confidencial (solo quien atiende
+# el caso); el estudiante ve la fecha, el tipo y quién atendió; los informes, solo el número de casos con alguna atención.
+
+def atenciones(cid: int, con_resumen: bool = True) -> list[dict]:
+    filas = get_db().q("""SELECT a.*, u.nombres, u.apellidos FROM atencion_apoyo a JOIN usuario u ON u.id = a.registrado_por
+                          WHERE a.caso_id = ? ORDER BY a.fecha DESC, a.id DESC""", [cid])
+    if not con_resumen:
+        for f in filas:
+            f["resumen"] = None
+    return filas
+
+
+def registrar_atencion(cid: int, d: dict, auth: dict) -> list[str]:
+    c = obtener(cid)
+    if not c or not puede_atender(auth, c):
+        return ["No puede registrar atenciones en ese caso."]
+    if c["estado"] == "cerrado":
+        return ["Ese caso está cerrado."]
+    errores = []
+    tipo = d.get("tipo") or ""
+    if tipo not in TIPOS_ATENCION:
+        errores.append("Elija quién atendió.")
+    fecha = (d.get("fecha") or "").strip()
+    try:
+        if date.fromisoformat(fecha) > date.today():
+            errores.append("La fecha no puede ser futura.")
+    except ValueError:
+        errores.append("Indique la fecha de la atención.")
+    m = str(d.get("minutos") or "").strip()
+    minutos = None
+    if m:
+        if m.isdigit() and 0 < int(m) <= 600:
+            minutos = int(m)
+        else:
+            errores.append("La duración es un número de minutos (hasta 600).")
+    resumen = (d.get("resumen") or "").strip()
+    if len(resumen) > 2000:
+        errores.append("El resumen admite hasta 2.000 caracteres.")
+    if errores:
+        return errores
+    with transaccion():
+        aid = get_db().t.atencion_apoyo.insert(caso_id=cid, tipo=tipo, fecha=fecha, minutos=minutos, resumen=resumen or None,
+                                               atendido_por=(d.get("atendido_por") or "").strip()[:120] or None,
+                                               registrado_por=auth["id"])["id"]
+        get_db().execute(f"UPDATE caso_apoyo SET actualizado_en = {AHORA} WHERE id = ?", [cid])
+        auditar(auth["id"], "registrar_atencion_apoyo", "persona_externa", c["externo_id"], f"{TIPOS_ATENCION[tipo]} {fecha}")
+    return [] if aid else ["No se pudo registrar."]
+
+
+def eliminar_atencion(aid: int, auth: dict) -> list[str]:
+    f = get_db().q("SELECT * FROM atencion_apoyo WHERE id = ?", [aid])
+    c = obtener(f[0]["caso_id"]) if f else None
+    if not f or not c or not (f[0]["registrado_por"] == auth["id"] or permisos.puede(auth, "gestionar_apoyo")):
+        return ["No puede eliminar esa atención."]
+    get_db().execute("DELETE FROM atencion_apoyo WHERE id = ?", [aid])
+    auditar(auth["id"], "eliminar_atencion_apoyo", "persona_externa", c["externo_id"], f[0]["fecha"])
+    return []
+
+
+def con_atencion(anio: int) -> tuple[int, int]:
+    """(casos con al menos una atención, casos) de los casos de apoyo abiertos en el año. Solo cifras."""
+    f = get_db().q("""SELECT COUNT(*) AS n, COALESCE(SUM(EXISTS (SELECT 1 FROM atencion_apoyo a WHERE a.caso_id = c.id)), 0) AS con
+                      FROM caso_apoyo c WHERE substr(c.creado_en, 1, 4) = ?""", [str(anio)])[0]
+    return f["con"], f["n"]

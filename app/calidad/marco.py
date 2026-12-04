@@ -80,6 +80,7 @@ FUENTES_AUTOMATICAS = {
     "reclamos_atendidos": "Reclamos y sugerencias del personal con respuesta",
     "fondos_aprobados": "Postulaciones a fondos externos aprobadas",
     "asistentes_investigacion": "Estudiantes asistentes de investigación",
+    "casos_con_atencion": "Casos de apoyo con atención registrada",
     "avance_contenidos": "Paralelos con informe de avance de contenidos",
     "asignaturas_con_perfil": "Asignaturas vinculadas al perfil de egreso",
     "reincorporaciones": "Estudiantes reincorporados en el año",

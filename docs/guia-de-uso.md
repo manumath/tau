@@ -925,6 +925,11 @@ psicológico…), se pasa a «en seguimiento», se **renueva seis meses** o se c
 apoyo** desde la ficha de tutoría de un tutorado, explicando por qué: el estudiante recibe un aviso y ve quién lo abrió. Las notas
 confidenciales de las reuniones de tutoría nunca pasan a estos casos.
 
+**Atenciones** (dentro de cada caso): quien atiende el caso registra lo que el estudiante recibió: la atención de un auxiliar,
+del Curso de Temporada, de su tutor u otra, con la fecha, los minutos, quién atendió y un resumen. El resumen es confidencial:
+solo lo ve quien atiende el caso. El estudiante ve la fecha, el tipo y quién lo atendió. El indicador «Casos de apoyo con atención
+registrada» usa solo el número.
+
 **Orientación y buzón** (Mi carrera): **Orientación** reúne los **servicios de apoyo** de la Carrera y la Facultad (bienestar, apoyo
 psicológico, salud, ayuda económica…, con su contacto y horario) y las **preguntas frecuentes** por categoría. El **buzón** recibe
 consultas, reclamos y sugerencias. Enviadas «con mi nombre», la respuesta llega al estudiante en el mismo buzón y en sus avisos. Enviadas
