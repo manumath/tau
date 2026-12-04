@@ -280,6 +280,8 @@ def get(auth, pid: int):
           cls="inline-flex items-center gap-1 text-sm text-primary hover:underline mb-4"),
         H2(f"{p['programa']}"),
         Div(estado_insignia(p), *_acciones_borrador(p, auth), *acciones_estado(p, auth),
+            A(UkIcon("target", height=14, width=14), "Competencias", href=f"{BASE}/{pid}/competencias",
+              cls="uk-btn uk-btn-default uk-btn-small inline-flex items-center gap-1"),
             *([A(UkIcon("arrow-left-right", height=14, width=14), "Equivalencias", href=f"{BASE}/{pid}/equivalencias",
                  cls="uk-btn uk-btn-default uk-btn-small inline-flex items-center gap-1")]
               if p["estado"] == "elaboracion" and planes.puede_elaborar(auth) else []),

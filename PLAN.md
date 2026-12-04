@@ -4755,3 +4755,12 @@ y el reincorporado deja de contar como desertor por sí solo. Indicador automát
 académico, las demás → no académico) y el CSV es la única vía de carga (no hay botón por estudiante, porque TAU no es el
 sistema de registro); el indicador cuenta personas reincorporadas en el año sobre quienes interrumpieron (retirados o
 congelados hoy más quienes ya volvieron).
+
+### Etapa 6 (hecha, 3-dic-2026): perfil de egreso y competencias por plan
+Migración 0005: `plan_estudios.perfil_egreso`, `competencia` y `competencia_asignatura` (nivel inicial, intermedio o logrado).
+Lógica en `app/academico/competencias.py` y pantalla `/docencia/planes/{id}/competencias` (módulo `planes`; se llega desde la
+ficha del plan). La matriz se lee solo con las asignaturas del plan (el catálogo es común). Indicador automático D2.1.a
+`asignaturas_con_perfil` (antes manual). Atiende las actividades 6.1 y 6.3. Decisiones tomadas al implementarla (por
+confirmar): se edita en cualquier plan no cerrado (también el vigente, por la revisión curricular) con `elaborar_planes`, y
+lo lee quien ve el plan; el indicador cuenta solo planes vigentes de licenciatura que ya tienen competencias; el nivel «logrado»
+define si una competencia queda cubierta (aviso «sin nivel logrado»).

@@ -653,6 +653,14 @@ del plan son propias de la mención, obligatorias u optativas; una asignatura pu
 de ninguna mención es el tronco común. La lista de verificación exige que cada mención tenga asignaturas y cumpla sus
 mínimos. Un plan nuevo copiado de otro trae sus menciones.
 
+**Perfil de egreso y competencias.** En la ficha de un plan, **Competencias** muestra el perfil de egreso, la lista de
+competencias (con su código, enunciado y tipo, general o específica) y la **matriz competencia × asignatura**: en cada
+celda se elige el nivel en que la asignatura desarrolla la competencia (inicial, intermedio o logrado) y se guarda al
+instante. Arriba de la matriz se ve cuántas asignaturas están vinculadas y qué competencias quedaron sin asignatura o sin
+una que las lleve al nivel logrado. La Dirección de Carrera y la Coordinación académica lo editan en cualquier plan que no
+esté cerrado (también en uno vigente, para la revisión curricular); los demás lo leen. El indicador «Asignaturas
+vinculadas al perfil de egreso» sale de esta matriz, con los planes vigentes de licenciatura que ya tienen sus competencias.
+
 **Equivalencias con el plan anterior.** En la ficha de un borrador, **Equivalencias** compara su malla con la del plan que
 reemplaza (se puede elegir otro, por ejemplo cuando dos licenciaturas pasan a una: se compara con cada una). Cada
 asignatura del plan anterior queda *igual* (la misma sigla está en el plan nuevo, sin hacer nada), *equivalente* (se

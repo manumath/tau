@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from datetime import date
 from functools import cached_property
 
-from app.academico import gestiones
+from app.academico import competencias, gestiones
 from app.calidad import cuerpo_academico, marco, normativa
 from app.informes import anexo, calidad_datos, informes
 from app.informes import estudiantes as ind_estudiantes
@@ -476,6 +476,16 @@ def _movilidad_estudiantes(c, a):
     return Resultado(n, None, f"{n} estudiantes con una movilidad o intercambio verificado que empezó en el año.")
 
 
+def _asignaturas_con_perfil(c, a):
+    """Asignaturas de los planes vigentes de licenciatura vinculadas a alguna competencia del perfil de egreso (PLAN §75,
+    etapa 6). Los planes que aún no definen sus competencias no entran."""
+    v, n = competencias.asignaturas_con_perfil()
+    if not n:
+        return Resultado(None, 0, "Ningún plan vigente tiene aún su lista de competencias.")
+    return Resultado(_pct(v, n), n, f"{v} de {n} asignaturas de los planes vigentes con competencias están vinculadas "
+                                    "a alguna competencia del perfil de egreso.")
+
+
 def _reincorporaciones(c, a):
     """Estudiantes que se reincorporaron en el año frente a los que interrumpieron sus estudios (retirados o congelados
     hoy más quienes ya volvieron; PLAN §75, etapa 5)."""
@@ -606,6 +616,7 @@ CALCULOS = {
     "sesiones_con_representacion": Calculo(_sesiones_con_representacion),
     "titulados_localizados": Calculo(_titulados_localizados),
     "reincorporaciones": Calculo(_reincorporaciones),
+    "asignaturas_con_perfil": Calculo(_asignaturas_con_perfil),
     "personal_capacitado": Calculo(_personal_capacitado),
     "personal_capacitado_ia": Calculo(_personal_capacitado_ia),
     "convenios_activos": Calculo(_convenios_activos),
@@ -619,7 +630,7 @@ CALCULOS = {
 # calidad (`DE_LA_PLATAFORMA`); `tests/test_modulos.py` exige que todo cálculo esté en una de las dos listas.
 FUENTES = {
     ("oferta",): ("paralelos_con_docente", "inscritos_por_paralelo", "inscripciones_por_jce"),
-    ("planes",): ("antiguedad_plan", "observaciones_plan"),
+    ("planes",): ("antiguedad_plan", "observaciones_plan", "asignaturas_con_perfil"),
     ("informes",): ("revisiones_calidad_datos",),
     ("estudiantes",): ("ingresantes", "ingresantes_mujeres", "cobertura_vacantes", "postulantes_por_vacante",
                        "retencion_primer_anio", "desercion", "brecha_desercion_genero", "actividad_estudiantil",

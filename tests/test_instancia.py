@@ -36,7 +36,7 @@ def test_el_esquema_base_no_trae_datos_de_ninguna_unidad(tmp_path):
     # El esquema base y lo agregado después: ninguna migración trae datos de una unidad (PLAN §74).
     assert sorted(p.name for p in config.MIGRACIONES.glob("0*")) == [
         "0001-esquema.sql", "0002-normativa-y-sesiones.sql", "0003-personal-administrativo.sql",
-            "0004-reincorporaciones.sql"]
+            "0004-reincorporaciones.sql", "0005-competencias.sql"]
 
 
 def test_instalar_la_instancia_de_ejemplo_y_usar_el_sistema(tmp_path):
