@@ -61,7 +61,7 @@ def _lista(filas, con_responsable=False):
 @rt(BASE)
 def get(auth):
     if not fondos.puede_registrar(auth):
-        return _403()
+        return Redirect(f"{BASE}/todos") if fondos.puede_ver_todo(auth) else _403()
     return pagina(
         "Fondos externos", H2("Fondos externos"),
         P("Registre sus postulaciones a fondos de entidades ajenas a la universidad y su resultado. Solo usted y las direcciones "
