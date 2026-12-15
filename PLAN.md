@@ -4930,7 +4930,7 @@ Aplica las decisiones 4 a 7. Rutas en `docs/api-publica.md`, sección «Institut
   proyectos **institucionales** vigentes y finalizados (no los individuales, que son de cada investigador, ni los que están en
   formulación), con la fuente de financiamiento y sin el monto. Participantes: los de `proyecto_participante` con cuenta
   y los externos de otras instituciones, con nombre, rol e institución; los estudiantes, solo los asistentes de
-  `asistente_investigacion`. Decisiones del agente, a confirmar: (a) cuenta como estudiante —y no sale salvo como
+  `asistente_investigacion`. Decisiones del agente, confirmadas por el usuario el 15-dic-2026: (a) cuenta como estudiante —y no sale salvo como
   asistente— toda persona externa con un periodo de estudios que no terminó en titulación, y nunca sale el rol «tesista»;
   (b) salen también los participantes que ya dejaron el proyecto, marcados `vigente: false`; (c) salen las
   instituciones contraparte.
