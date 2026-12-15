@@ -1,0 +1,120 @@
+# API pública de TAU
+
+TAU entrega por `/api/v1/*` la información que la Carrera y el Instituto publican. La consume la web en Astro (PLAN §76).
+
+- **Solo lectura y sin sesión.** No hay claves ni cuentas. Todo lo que sale aquí es público por decisión de la Dirección.
+- **Formato:** JSON en UTF-8. Las claves van sin tildes y los textos, tal como se ven en TAU.
+- **Cabeceras:** `Access-Control-Allow-Origin: *` y `Cache-Control: public, max-age=300` (cinco minutos).
+- **Errores:** `404` con `{"error": "no encontrado"}` cuando lo pedido no existe o no se publica. Lo mismo ocurre con
+  toda una sección si la Administración apaga el módulo del que sale.
+- **Campos vacíos:** un dato que TAU no tiene llega como `null` (texto o número) o `[]` (lista). La web debe omitirlo, nunca
+  mostrar «null».
+- **Direcciones:** los campos `url` dan la dirección completa de otra respuesta, según `TAU_URL` del servidor.
+- **Estabilidad:** dentro de `v1` solo se **agregan** campos; nunca se quitan ni cambian de sentido. Un cambio incompatible
+  sería `v2`.
+
+## Cómo la usa Astro
+
+La web pide los datos **al construirse**, no en cada visita, y genera páginas estáticas. Si TAU no responde, la web sigue
+funcionando con la última construcción. Para que un cambio en TAU llegue a la web, se reconstruye el sitio (por ejemplo,
+cada hora).
+
+```astro
+---
+// src/pages/plan/[id].astro
+const TAU = import.meta.env.TAU_URL;          // p. ej., https://tau.ejemplo.edu.bo
+
+export async function getStaticPaths() {
+  const planes = await fetch(`${TAU}/api/v1/planes`).then(r => r.json());
+  return planes.map(p => ({ params: { id: String(p.id) } }));
+}
+
+const plan = await fetch(`${TAU}/api/v1/planes/${Astro.params.id}`).then(r => r.json());
+---
+<h1>{plan.programa} · {plan.plan}</h1>
+{plan.perfil_de_egreso && <p>{plan.perfil_de_egreso}</p>}
+{plan.semestres.map(s => (
+  <section>
+    <h2>{s.nombre}</h2>
+    <ul>{s.asignaturas.map(a => <li>{a.sigla ?? ""} {a.nombre} · {a.horas_semestre ?? a.creditos}</li>)}</ul>
+  </section>
+))}
+```
+
+## Plan de estudios
+
+Salen solo los planes **vigentes** y **en proceso de cierre**. Un plan en elaboración o cerrado responde 404, igual que una
+asignatura que no está en ninguno de ellos.
+
+### `GET /api/v1/planes`
+
+Lista de planes, del más reciente al más antiguo. Cada elemento:
+
+| Campo | Significado |
+|---|---|
+| `id` | Número del plan en TAU |
+| `programa`, `nivel`, `nivel_texto` | «Licenciatura en Matemática», `licenciatura`, «Licenciatura» (`maestria`, `doctorado`, `especialidad`, `diplomado`) |
+| `titulo` | Título que otorga, si está cargado |
+| `plan`, `resolucion` | «Plan 2017», «HCU 041/2017» |
+| `vigente_desde`, `ultimo_ingreso` | Año en que rige y año del último ingreso (`null` mientras admite ingresos) |
+| `estado`, `estado_texto` | `vigente` o `cierre`; «Vigente» o «En proceso de cierre» |
+| `asignaturas` | Cuántas asignaturas tiene |
+| `url` | Dirección de su ficha completa |
+
+### `GET /api/v1/planes/{id}`
+
+Los mismos campos de la lista (sin `asignaturas`) y además:
+
+| Campo | Significado |
+|---|---|
+| `sistema` | `horas` (horas semanales × semanas del semestre) o `creditos` |
+| `semanas_por_semestre`, `horas_por_credito`, `duracion_semestres`, `nota_minima` | Datos del documento del plan |
+| `perfil_de_egreso` | Texto del perfil de egreso |
+| `ciclos` | `[{nombre, desde, hasta}]`: semestres de cada ciclo (básico, intermedio…) |
+| `competencias` | `[{codigo, tipo, tipo_texto, enunciado}]`; `tipo` es `general` o `especifica` |
+| `menciones` | `[{nombre, descripcion, semestre_eleccion, minimo_asignaturas, minimo, unidad_minimo, asignaturas: [{sigla, nombre, obligatoria}]}]` |
+| `semestres` | `[{semestre, nombre, ciclo, asignaturas: [asignatura]}]`, en orden; `nombre` es «Primer semestre», etc. |
+| `electivas` | `[{grupo, nombre, asignaturas: [asignatura]}]`: las listas entre las que se elige (`electiva_a` → «Electivas A») |
+| `otras_asignaturas` | Las que no tienen semestre ni son de una lista de electivas (de ordinario, vacía) |
+| `totales` | Por horas: `{horas_teoria, horas_practica, horas_laboratorio, horas_total}`; por créditos: `{creditos}` |
+
+Cada **asignatura** de `semestres` y `electivas`:
+
+| Campo | Significado |
+|---|---|
+| `sigla`, `nombre` | «MAT-111», «Álgebra I» |
+| `tipo`, `tipo_texto` | `obligatoria`, `trabajo_final`, `electiva`, `electiva_a`, `electiva_b`… y su texto |
+| `casilla_electiva` | `true` si es un lugar de la malla donde va «una electiva A» (sin sigla ni `url`) |
+| `semestre`, `ciclo` | Dónde está en la malla (`null` en las listas de electivas) |
+| `horas_semanales` | `{teoria, practica, laboratorio, total}` |
+| `horas_semestre` | Total del semestre (horas semanales × semanas); `null` en un plan por créditos |
+| `creditos` | Créditos, en un plan por créditos |
+| `requisitos` | Siglas que exige, o «Egresado» |
+| `linea_formativa` | «Álgebra», «Análisis»… |
+| `competencias` | `[{codigo, nivel}]`; `nivel` es `inicial`, `intermedio` o `logrado` |
+| `programa_publicado` | Si tiene programa analítico publicado |
+| `url` | Dirección de su ficha (`/api/v1/asignaturas/{sigla}`) |
+
+### `GET /api/v1/asignaturas/{sigla}`
+
+La sigla se acepta en mayúsculas o minúsculas.
+
+| Campo | Significado |
+|---|---|
+| `sigla`, `nombre`, `departamento`, `linea_formativa` | Datos del catálogo |
+| `de_la_carrera` | `false` si la dicta otra unidad (Física, Informática…) |
+| `planes` | En qué planes publicados está y cómo: `[{plan: {id, programa, plan, estado, url}, tipo, tipo_texto, semestre, ciclo, horas_semanales, horas_semestre, creditos, requisitos, competencias: [{codigo, nivel, enunciado}]}]` |
+| `programa` | El programa analítico publicado más reciente, o `null`: `{gestion, version, publicado_en, objetivos, contenido: [unidades], metodologia, evaluacion, bibliografia: [referencias]}` |
+
+El programa no lleva el nombre de quien lo escribió (decisión del 14-dic-2026). No salen los borradores, los apuntes ni los
+exámenes pasados.
+
+## Investigación
+
+Salen solo los investigadores que activaron «Perfil público».
+
+| Ruta | Contenido |
+|---|---|
+| `GET /api/v1/investigadores?q=` | `[{id, nombres, apellidos, grado, cargo, unidad, url}]` |
+| `GET /api/v1/investigadores/{id}` | Lo anterior más `resumen`, `identificadores`, `areas_msc`, `lineas_investigacion`, `foto` y `productos` |
+| `GET /api/v1/productos?anio=` | Productos aceptados o publicados con algún autor de perfil público |

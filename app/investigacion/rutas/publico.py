@@ -5,12 +5,13 @@ se muestran nombre, grado, cargo, unidad, líneas de investigación vigentes, á
 aceptados o publicados (sin presentaciones). Nunca: correo, actividades, proyectos, adjuntos ni
 productos en curso.
 """
-from fasthtml.common import (A, APIRouter, Div, FileResponse, Form, Input, JSONResponse,
+from fasthtml.common import (A, APIRouter, Div, FileResponse, Form, Input,
                              Li, P, Response, Span, Ul)
 from monsterui.all import H2, Card, Grid, TextPresets, UkIcon
 
 from app.ia.rutas.panel import marca_si
 from app.comun import config, fotos
+from app.comun.api import json_publico, no_encontrado
 from app.comun.componentes.publica import pagina_publica
 from app.investigacion import acceso_abierto, lineas, perfiles, productos
 from app.investigacion.componentes.lineas import insignias_lineas
@@ -145,13 +146,6 @@ def get(uid: int):
 
 # --- API JSON de solo lectura -------------------------------------------------------------------------------
 
-CABECERAS_API = {"Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=300"}
-
-
-def _json(datos, status=200):
-    return JSONResponse(datos, status_code=status, headers=CABECERAS_API)
-
-
 def _investigador_json(p, completo=False):
     d = {"id": p["id"], "nombres": p["nombres"], "apellidos": p["apellidos"], "grado": p.get("grado"),
          "cargo": p.get("cargo"), "unidad": p.get("unidad"),
@@ -181,17 +175,17 @@ def _producto_json(p, publicos):
 
 @rt("/api/v1/investigadores")
 def get(q: str = ""):
-    return _json([_investigador_json(i) for i in perfiles.directorio(q, solo_publicos=True)])
+    return json_publico([_investigador_json(i) for i in perfiles.directorio(q, solo_publicos=True)])
 
 
 @rt("/api/v1/investigadores/{uid}")
 def get(uid: int):
     p = perfil_publico(uid)
     if not p:
-        return _json({"error": "no encontrado"}, 404)
+        return no_encontrado()
     publicos = ids_publicos()
-    return _json({**_investigador_json(p, completo=True),
-                  "productos": [_producto_json(x, publicos) for x in productos_publicos(uid)]})
+    return json_publico({**_investigador_json(p, completo=True),
+                         "productos": [_producto_json(x, publicos) for x in productos_publicos(uid)]})
 
 
 @rt("/api/v1/productos")
@@ -199,7 +193,7 @@ def get(anio: str = ""):
     """Productos aceptados o publicados con al menos un autor de perfil público."""
     publicos = ids_publicos()
     if not publicos:
-        return _json([])
+        return json_publico([])
     marcas = ",".join("?" * len(publicos))
     filtro, params = ("AND p.anio = ?", [int(anio)]) if anio.isdigit() else ("", [])
     filas = get_db().q(
@@ -207,4 +201,4 @@ def get(anio: str = ""):
             WHERE pa.investigador_id IN ({marcas}) AND {FILTRO_PUBLICO}
             {filtro} ORDER BY p.anio DESC, p.id DESC""", [*publicos, *params])
     lista = acceso_abierto.con_acceso(productos.sin_preprints_publicados(productos.obtener_varios(f["id"] for f in filas)))
-    return _json([_producto_json(p, publicos) for p in lista])
+    return json_publico([_producto_json(p, publicos) for p in lista])

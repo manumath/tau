@@ -187,7 +187,8 @@ una materia de la oferta el selector lo marca «(la prefiere)» o «(indicó que
 escribe el programa (objetivos y contenido son obligatorios; metodología, evaluación y bibliografía, no) y lo guarda como borrador o
 lo publica. Cada publicación es una **versión** que ya no se edita: para cambiar algo, «Partir del último programa publicado» crea un
 borrador con lo anterior y se publica otra versión. Sus estudiantes ven el programa vigente desde «Mi plan de estudios», con el
-enlace «Ver el programa». La Dirección de Carrera y la Coordinación académica ven en **Cobertura de la oferta** qué asignaturas ya
+enlace «Ver el programa». El programa publicado más reciente aparece también en la **página web de la Carrera**, sin su nombre
+(los borradores no). La Dirección de Carrera y la Coordinación académica ven en **Cobertura de la oferta** qué asignaturas ya
 tienen programa; «Mis pendientes» le recuerda publicarlo.
 
 ### Listas de mis cursos
@@ -615,6 +616,10 @@ HCU 041/2017). Cada plan tiene un **estado**: *en elaboración* (borrador: solo 
 Coordinación académica, y no aparece en la oferta, en las cohortes ni en la búsqueda), *vigente*, *en proceso de cierre*
 (ya no admite nuevos ingresos, pero sigue en la oferta mientras egresan los últimos) y *cerrado* (solo historial).
 Cada programa tiene a lo sumo un plan vigente. Arriba de la lista hay filtros por estado.
+
+Los planes **vigentes** y **en proceso de cierre** se publican en la **página web de la Carrera**, que los toma de TAU: lo que se
+complete aquí (perfil de egreso, competencias, menciones, horas, requisitos) aparece allí sin copiarlo a mano. Un plan en
+elaboración o cerrado no se publica.
 
 **Elaborar una reforma** (Dirección de Carrera y Coordinación académica). En «Planes de estudio», **Nueva reforma
 curricular** abre un asistente de una sola pantalla:

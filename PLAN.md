@@ -4830,3 +4830,26 @@ estudiante ve la fecha, el tipo y quién atendió; los informes, solo el indicad
 actividades 4.2 y 4.7. Decisiones tomadas al implementarla (por confirmar): las auxiliares no tienen cuenta de personal, así
 que el tutor o la Dirección registran lo que ellas hicieron (con su nombre en «quién atendió»); registrar y eliminar quedan
 en auditoría, pero consultar el resumen no (el caso ya lo ven el tutor y la Dirección); solo se registra en casos no cerrados.
+
+## 76. La web de la Carrera y del Instituto consume TAU (en curso, 14-dic-2026)
+
+La web pública de la CMAT y el IIMAT se migra de WordPress *headless* a Astro y debe tomar de TAU la información que hoy se
+copia a mano. TAU la entrega por su **API pública de solo lectura** (`/api/v1/*`, sin sesión, `Access-Control-Allow-Origin: *`).
+Astro la consulta **al construir el sitio** (cada cierto tiempo) y no en cada visita: la web sigue en pie aunque TAU no
+responda. Se habilita por secciones: plan de estudios, perfiles de docentes, Instituto (proyectos, actividades, producción).
+El formato de cada respuesta está en `docs/api-publica.md`.
+
+### Etapa 1 (hecha, 14-dic-2026): plan de estudios
+`GET /api/v1/planes`, `/api/v1/planes/{id}` y `/api/v1/asignaturas/{sigla}`; lógica en `app/academico/publico.py`, rutas en
+`app/academico/rutas/api_planes.py` (módulo `planes`: apagado, la API responde 404). La respuesta de `/api/v1/*` se arma con
+`app/comun/api.py`, común a la de investigación. Decisiones del usuario (14-dic-2026):
+- Salen los planes **vigentes** y **en proceso de cierre** (marcados así); nunca un borrador ni un plan cerrado. Una asignatura
+  sale solo si está en alguno de ellos.
+- Del plan: datos, título, resolución, perfil de egreso, ciclos, competencias (con su nivel en cada asignatura), menciones,
+  malla por semestre con horas semanales y del semestre (o créditos) y requisitos, listas de electivas y totales del documento.
+- De la asignatura: su **programa analítico publicado más reciente**, sin el nombre de quien lo escribió, y solo con el
+  módulo de oferta activo. Los borradores no salen.
+- No salen los recursos (apuntes, exámenes pasados) ni quién dicta cada materia (irá con los perfiles de docentes).
+
+Al construirla se vio que el plan cargado de la instancia no trae título, perfil de egreso, competencias ni menciones: la
+Dirección de Carrera los completa en TAU y desde entonces salen solos en la web.

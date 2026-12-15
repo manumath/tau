@@ -203,6 +203,9 @@ las acciones (por hash) están fijadas ahí; al cambiarlas, ver `docs/mantenimie
 - **Privacidad (PLAN §72, etapa 8):** un formulario nuevo que pida datos personales lleva `layout.aviso_privacidad(clave)` sobre
   el botón de enviar y su módulo va en `privacidad.FORMULARIOS`. Si cambia quién ve un dato o cuánto se conserva, cambie el
   texto en `app/comun/privacidad.py` en el mismo commit: de ahí salen el aviso y la página `/publico/privacidad`.
+- **API pública (PLAN §76):** la web de la Carrera y del Instituto (Astro) consume `/api/v1/*`. Responda con
+  `app/comun/api.json_publico` y documente cada campo en `docs/api-publica.md`; dentro de `v1` solo se agregan campos. Lo que
+  no es público en TAU (borradores, datos personales, autores de programas) no sale por aquí.
 - **Ningún GET escribe** (salvo el registro que la regla pide) y las listas largas van de 50 en 50 (`registros.cargar_mas`);
   `scripts/medir.py --escrituras` y `--inflar` lo revisan (`docs/mantenimiento.md` §5.11).
 

@@ -441,8 +441,12 @@ marcó como públicos en el marco de calidad (solo años cerrados, sin cifras co
 | `GET /api/v1/investigadores` | Lista JSON de perfiles públicos (`?q=` para buscar) |
 | `GET /api/v1/investigadores/{id}` | Perfil público con sus productos |
 | `GET /api/v1/productos` | Productos aceptados o publicados con algún autor de perfil público (`?anio=`) |
+| `GET /api/v1/planes` | Planes de estudio vigentes y en proceso de cierre |
+| `GET /api/v1/planes/{id}` | Plan completo: perfil de egreso, competencias, menciones, malla por semestre, electivas y totales |
+| `GET /api/v1/asignaturas/{sigla}` | Asignatura en los planes publicados, con su programa analítico publicado |
 
-La API responde con `Access-Control-Allow-Origin: *`, así la web del instituto puede consumirla.
+La API responde con `Access-Control-Allow-Origin: *`, así la web de la Carrera y del Instituto puede consumirla (PLAN §76). El
+formato de cada respuesta está en [docs/api-publica.md](docs/api-publica.md); las respuestas se arman con `app/comun/api.py`.
 
 ## Repositorio
 
