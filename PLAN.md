@@ -4880,7 +4880,7 @@ las decisiones 1 a 3:
 - Las tesis dirigidas (`estudiantes.tesis_dirigidas`, en `app/comun` porque juntan dos módulos) salen de los productos «Tesis
   dirigida» publicados (módulo de investigación) y de los trámites de grado defendidos de los que fue tutor (módulo de
   proyectos de grado); el nivel es el del periodo de estudios del tesista, y un trámite con el mismo título que un producto
-  no se repite. Decisión del agente, a confirmar: salen para **todo** docente, active o no su perfil público, porque dirigir
+  no se repite. Decisión del agente, confirmada por el usuario el 15-dic-2026: salen para **todo** docente, active o no su perfil público, porque dirigir
   tesis es una función académica y no un dato personal.
 - Lo personal sigue en `/api/v1/investigadores/{id}`; la ficha del docente da el enlace (`perfil_investigador`) solo si la
   persona activó su perfil público.
