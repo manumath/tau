@@ -72,6 +72,10 @@ def _form(auth, o=None, errores=()):
                                                          selected=o.get("empleador_id") == e["id"])
                                                   for e in empleadores.listar(activos=True)], name="empleador_id",
                          cls="uk-select")), cls="grid grid-cols-1 sm:grid-cols-2 gap-3"),
+        Div(fh.Label(fh.Input(type="checkbox", name="web", value="1", checked=bool(o.get("web")), cls="uk-checkbox"),
+                     " Publicar también en la web de la Carrera y del Instituto", cls="flex items-center gap-2 text-sm"),
+            P("Mientras esté publicada y abierta saldrán el tipo, el título, la descripción, los requisitos, quién la ofrece, "
+              "las plazas, el cierre y el enlace. El contacto y las postulaciones no salen.", cls=TextPresets.muted_sm)),
         Div(Button("Guardar", type="submit", cls=ButtonT.primary), A("Cancelar", href=BASE, cls="uk-btn uk-btn-ghost"),
             cls="flex gap-2"), method="post", action=BASE if es_nueva else f"{BASE}/{o['id']}", cls="space-y-3")
 

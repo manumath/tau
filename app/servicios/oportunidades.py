@@ -98,7 +98,8 @@ def validar(d: dict, auth: dict) -> tuple[dict, list[str]]:
              "requisitos": (d.get("requisitos") or "").strip() or None,
              "organizacion": (d.get("organizacion") or "").strip() or None, "empleador_id": empleador_id,
              "proyecto_id": proyecto_id, "plazas": int(plazas) if plazas.isdigit() else None, "cierre": cierre or None,
-             "enlace": enlace or None, "contacto": (d.get("contacto") or "").strip() or None, "para": para}, errores)
+             "enlace": enlace or None, "contacto": (d.get("contacto") or "").strip() or None, "para": para,
+             "web": 1 if str(d.get("web") or "") in ("1", "on") else 0}, errores)
 
 
 def crear(d: dict, auth: dict) -> tuple[int | None, list[str]]:
@@ -139,6 +140,15 @@ def cambiar_estado(oid: int, estado: str, auth: dict) -> list[str]:
         return ["Ese cambio de estado no corresponde."]
     auditar(auth["id"], f"{'publicar' if estado == 'publicada' else 'cerrar'}_oportunidad", "oportunidad", oid, o["titulo"])
     return []
+
+
+def en_la_web(oid: int | None = None) -> list[dict]:
+    """Las oportunidades publicadas, abiertas y marcadas «Publicar en la web» (PLAN §76, etapa 11), por fecha de cierre
+    (las sin cierre al final). Nunca el contacto ni las postulaciones."""
+    filas = get_db().q("""SELECT o.*, p.nombre AS proyecto FROM oportunidad o LEFT JOIN proyecto p ON p.id = o.proyecto_id
+                          WHERE o.web = 1 AND o.estado = 'publicada' AND (:o IS NULL OR o.id = :o)
+                          ORDER BY o.cierre IS NULL, o.cierre, o.id DESC""", {"o": oid})
+    return [o for o in filas if abierta(o)]
 
 
 # --- Estudiantes y egresados ----------------------------------------------------------------------------------------------

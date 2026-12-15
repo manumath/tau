@@ -36,7 +36,7 @@ MODULOS = (
     Modulo(
         "oportunidades", "Oportunidades y biblioteca",
         "Becas, movilidad, pasantías y empleo para estudiantes, y la biblioteca de recursos.",
-        area="Servicios", requiere=("estudiantes",), rutas=(_R + "oportunidades", _R + "recursos"),
+        area="Servicios", requiere=("estudiantes",), rutas=(_R + "oportunidades", _R + "recursos", _R + "api_oportunidades"),
         acciones=("gestionar_oportunidades", "gestionar_recursos"),
         aportes={"menu": aportes.menu_oportunidades, "menu_estudiante": aportes.portal_oportunidades,
                  "eventos": aportes.eventos_oportunidades, "en_curso": aportes.en_curso_oportunidades},

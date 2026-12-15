@@ -4980,3 +4980,11 @@ Migración **0015**: `norma.web`, casilla «Publicar en la web» en el registro 
 primero, con su documento: si la evidencia es un archivo, lo sirve `GET /api/v1/normativa/{id}/documento` solo mientras la
 norma esté marcada; si es un enlace, el enlace. Nunca la nota. Decisión del agente, a confirmar: publicar un documento
 marcado publica también su archivo (un reglamento sin texto sirve de poco en la web).
+
+### Etapa 11 (hecha, 15-dic-2026): oportunidades en la web
+Migración **0016**: `oportunidad.web`, casilla «Publicar también en la web» en el formulario (sin marcar por defecto).
+`GET /api/v1/oportunidades` (`app/servicios/rutas/api_oportunidades.py`, módulo `oportunidades`): las marcadas, publicadas y
+abiertas, con la dirección de TAU para postular. Decisión del agente, a confirmar: no sale el **contacto** (puede ser el
+correo de una persona); quien quiera más información sigue el enlace o postula en TAU.
+Con las etapas 8 a 11, la web tiene lo básico de una carrera universitaria; quedan fuera los horarios y aulas de las
+materias, que TAU no registra.

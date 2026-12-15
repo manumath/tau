@@ -896,6 +896,9 @@ contacto); **Publicar** la muestra a los estudiantes y **Cerrar las postulacione
 empleador registrado (no hay cuentas de empleadores: la Carrera recibe la oferta por fuera y la publica). Las **ayudantías de
 investigación** las publica el **responsable de un proyecto** (le aparece «Oportunidades» en el menú, solo con las suyas). En cada
 oportunidad se ven las postulaciones, con el RU y el correo, y se decide con un comentario: la persona recibe el aviso.
+Marque **«Publicar también en la web»** para que, mientras esté publicada y abierta, salga en la página web de la Carrera y
+del Instituto (tipo, título, descripción, requisitos, quién la ofrece, plazas, cierre y enlace, con un botón que lleva a
+postular en el sistema). El contacto y las postulaciones no salen; se quita de la web editándola sin la casilla o al cerrarla.
 
 **Temas de grado** (Servicios): un banco de temas de trabajos de grado. El estudiante busca por título, línea de investigación
 o modalidad, lee la descripción y los conocimientos previos, y **le pide al docente ser su tutor(a)** en ese tema, con un mensaje. El

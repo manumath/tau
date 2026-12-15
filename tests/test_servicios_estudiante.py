@@ -826,3 +826,26 @@ def test_pantallas_de_biblioteca(client, sofia):
     client.post("/logout")
     _ingresar(client, "sofia@correo.bo", __import__("app.comun.correo", fromlist=["ENVIADOS"]).ENVIADOS)
     assert client.get(f"/estudiante/biblioteca/{rid}/archivo/{aid}").status_code == 404           # retirado
+
+
+def test_oportunidades_en_la_web(client, sofia):
+    """`/api/v1/oportunidades` (PLAN §76, etapa 11): solo las marcadas, publicadas y abiertas; nunca el contacto."""
+    from app.servicios import oportunidades as op
+    admin = {**usuarios.por_email("admin@test.cl")}
+    permisos.asignar(admin["id"], "direccion_carrera", unidades.carrera())
+    web, _ = op.crear(_datos(titulo="Beca en la web", web="1", contacto="becas@ejemplo.org", enlace="https://ejemplo.org"), admin)
+    interna, _ = op.crear(_datos(titulo="Solo interna"), admin)
+    vencida, _ = op.crear(_datos(titulo="Vencida", web="1"), admin)
+    assert client.get("/api/v1/oportunidades").json() == []                 # borradores
+    for oid in (web, interna, vencida):
+        assert op.cambiar_estado(oid, "publicada", admin) == []
+    get_db().execute("UPDATE oportunidad SET cierre = '2000-01-01' WHERE id = ?", [vencida])
+    lista = client.get("/api/v1/oportunidades").json()
+    assert [(o["titulo"], o["tipo"], o["para"]) for o in lista] == [("Beca en la web", "Beca", "Estudiantes")]
+    assert lista[0]["postular"].endswith(f"/estudiante/oportunidades/{web}") and lista[0]["enlace"] == "https://ejemplo.org"
+    assert "becas@ejemplo.org" not in client.get("/api/v1/oportunidades").text
+    assert client.get(f"/api/v1/oportunidades/{interna}").status_code == 404
+    assert client.get("/api/v1/oportunidades?tipo=pasantia").json() == []
+    # Se quita de la web al editarla sin la casilla; cerrada, tampoco sale.
+    assert op.actualizar(web, _datos(titulo="Beca en la web"), admin) == []
+    assert client.get("/api/v1/oportunidades").json() == []

@@ -310,3 +310,23 @@ documento}]`:
 | `documento` | Enlace al documento: el archivo, que se descarga de `GET /api/v1/normativa/{id}/documento`, o el enlace registrado; `null` si no tiene |
 
 Nunca sale la nota interna ni quién lo registró.
+
+## Oportunidades
+
+### `GET /api/v1/oportunidades?tipo=`
+
+Becas, movilidad, pasantías, ayudantías de investigación y empleo que quien publica marcó **«Publicar en la web»**
+(ninguna por defecto), mientras estén publicadas y **abiertas** (sin cierre o con el cierre por delante), por fecha de cierre.
+`tipo` filtra por `beca`, `movilidad`, `pasantia`, `ayudantia` o `empleo`. `GET /api/v1/oportunidades/{id}` da una.
+
+| Campo | Contenido |
+|---|---|
+| `tipo`, `titulo`, `descripcion`, `requisitos` | `tipo` es «Beca», «Movilidad», «Pasantía», «Ayudantía de investigación» o «Empleo» |
+| `organizacion`, `proyecto` | Quién la ofrece y, en una ayudantía, el proyecto |
+| `plazas`, `cierre` | Número (o `null`) y fecha de cierre `AAAA-MM-DD` (o `null`: abierta hasta que se cierre) |
+| `para` | «Estudiantes», «Egresados» o «Estudiantes y egresados» |
+| `enlace` | Enlace externo con más información (o `null`) |
+| `publicada_en` | `AAAA-MM-DD` |
+| `postular` | Dirección de TAU donde se postula, con la cuenta |
+
+Nunca sale el contacto ni las postulaciones.
