@@ -137,8 +137,9 @@ TRATAMIENTOS: dict[str, Tratamiento] = {
     "web": Tratamiento(
         "Docentes y trabajos de grado en la web",
         "De cada docente con vínculo vigente con la Carrera: nombres, cargo, grados académicos, las materias que dicta en la "
-        "gestión en curso y las tesis y proyectos de grado defendidos que dirigió. De cada uno de esos trabajos: título, año, "
-        "nivel y nombre de quien lo defendió.",
+        "gestión en curso y las tesis y proyectos de grado defendidos que dirigió. De cada uno de esos trabajos (también en "
+        "el repositorio de trabajos de grado de la web): título, año, nivel, programa, nombre de quien lo defendió y de "
+        "quienes lo dirigieron, y el resumen y el enlace al documento si quien lo dirigió los registró.",
         "Informar a estudiantes, postulantes y público sobre el cuerpo docente y los trabajos de grado de la Carrera.",
         "Cualquier persona, en la web de la Carrera y del Instituto y en los datos abiertos. Nunca salen el correo, la "
         "categoría ni la carga del docente, la fecha de nacimiento ni un trabajo que no se haya defendido.",

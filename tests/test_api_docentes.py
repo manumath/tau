@@ -122,3 +122,27 @@ def test_con_modulos_apagados(client):
     assert d["gestion"] is None and d["materias"] == [] and d["tesis_dirigidas"] == []
     _apagar("planes")
     assert client.get("/api/v1/docentes").status_code == 404
+
+
+def test_repositorio_de_trabajos_de_grado(client):
+    """`/api/v1/trabajos-grado` (PLAN §76, etapa 8): todos los defendidos, con sus directores; nunca uno en curso."""
+    ada = _persona("ada.repo@test.cl", "Ada", "Lovelace")
+    get_db().execute("UPDATE investigador SET perfil_publico = 1 WHERE usuario_id = ?", [ada])
+    externo = get_db().t.persona_externa.insert(nombres="Pablo", apellidos="Codirector")["id"]
+    juan, maria = _tesista("Juan", "licenciatura", 2019, 2025), _tesista("María", "maestria", 2022, 2024)
+    _tesis(ada, juan, "Grafos aleatorios", 2025)
+    get_db().t.producto_autor.insert(producto_id=get_db().q("SELECT id FROM producto WHERE titulo = 'Grafos aleatorios'")[0]["id"],
+                                     orden=3, externo_id=externo)
+    _tesis(ada, maria, "Grupos de Lie", 2024, tipo=estudiantes.TIPO_TESIS_MAESTRIA, medio="Maestría en Matemática")
+    _tesis(ada, juan, "En curso", 2026, estado="en_preparacion")
+    todos = client.get("/api/v1/trabajos-grado").json()
+    assert [(t["titulo"], t["nivel"], t["tesista"]) for t in todos] == [
+        ("Grafos aleatorios", "Licenciatura", "Juan Tesista"), ("Grupos de Lie", "Maestría", "María Tesista")]
+    assert todos[0]["directores"] == [
+        {"nombres": "Ada", "apellidos": "Lovelace", "perfil_investigador": f"/api/v1/investigadores/{ada}"},
+        {"nombres": "Pablo", "apellidos": "Codirector", "perfil_investigador": None}]
+    assert [t["titulo"] for t in client.get("/api/v1/trabajos-grado?nivel=maestria").json()] == ["Grupos de Lie"]
+    assert [t["titulo"] for t in client.get("/api/v1/trabajos-grado?anio=2025").json()] == ["Grafos aleatorios"]
+    assert "no-publicar@test.cl" not in client.get("/api/v1/trabajos-grado").text
+    _apagar("investigacion")
+    assert client.get("/api/v1/trabajos-grado").status_code == 404

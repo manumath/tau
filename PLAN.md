@@ -4961,3 +4961,10 @@ Decisión del usuario (15-dic-2026): se publican los indicadores públicos. `GET
 `app/calidad/rutas/publico.py`, junto a la página `/publico/indicadores`) entrega exactamente lo que ya mostraba esa
 página (PLAN §57, etapa 9): los indicadores marcados como públicos, solo en los años cerrados, sin detalle, fuente ni notas,
 y con la cifra oculta si su base es menor que 5. Con esta etapa la web tiene todas las secciones previstas en el §76.
+
+### Etapa 8 (hecha, 15-dic-2026): repositorio de trabajos de grado
+El usuario pidió (15-dic-2026) completar lo básico de una web universitaria: repositorio de trabajos de grado, calendario
+académico, normativa y oportunidades, paso por paso. `GET /api/v1/trabajos-grado` (`app/investigacion/trabajos_publico.py`,
+módulo `investigacion`): los trabajos defendidos de la misma fuente que la ficha de cada docente (decisión 1), con sus
+directores y, si se registraron, el resumen y el enlace al documento. Decisión del agente, a confirmar: el resumen y el
+enlace salen porque los registra quien dirige el trabajo para difundirlo.

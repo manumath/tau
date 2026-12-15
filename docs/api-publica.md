@@ -260,3 +260,19 @@ Dirección de Carrera marcó como públicos, con sus cifras en los años que ya 
 | `cifras` | `[{anio, valor, n, meta, estado, oculta}]`, una por año de `anios`. `n` es la base (cuántos estudiantes, respuestas…). `estado` es «Cumple la meta», «No cumple la meta», «Sin meta», «Informativo» o «Sin dato». Con `oculta: true` la cifra se calculó sobre menos de `min_base` personas o casos y no se publica (`valor` y `n` son `null`): la web debe decir «n < 5», no «sin dato» |
 
 Nunca sale el detalle de una cifra, su fuente ni sus notas.
+
+## Trabajos de grado
+
+### `GET /api/v1/trabajos-grado?anio=&nivel=`
+
+Repositorio de los trabajos **defendidos**: los productos «Trabajo de Grado dirigido» y «Tesis de Maestría dirigida»
+publicados en TAU, del más reciente al más antiguo. `anio` filtra por año de defensa y `nivel` por `licenciatura` o
+`maestria`. Un trabajo en curso no sale nunca.
+
+| Campo | Contenido |
+|---|---|
+| `id`, `titulo`, `anio` | Identificador en TAU, título y año de defensa |
+| `nivel`, `programa` | «Licenciatura» o «Maestría», y el programa que registró quien lo dirigió |
+| `tesista` | Nombre de quien lo defendió |
+| `directores` | `[{nombres, apellidos, perfil_investigador}]`: tutor y cotutores, en el orden registrado |
+| `resumen`, `url` | Resumen y enlace al documento (p. ej. en el repositorio de la universidad), si se registraron |
