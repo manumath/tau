@@ -146,3 +146,21 @@ def test_repositorio_de_trabajos_de_grado(client):
     assert "no-publicar@test.cl" not in client.get("/api/v1/trabajos-grado").text
     _apagar("investigacion")
     assert client.get("/api/v1/trabajos-grado").status_code == 404
+
+
+def test_calendario_academico(client):
+    """`/api/v1/calendario` (PLAN §76, etapa 9): fechas de las gestiones; las que están en planificación, provisionales."""
+    anio = date.today().year + 40
+    db = get_db()
+    for tipo, ini, fin, estado in (("I", f"{anio}-02-01", f"{anio}-06-30", "concluida"),
+                                   ("II", f"{anio}-08-01", f"{anio}-12-31", "activa"),
+                                   ("VER", f"{anio + 1}-01-02", f"{anio + 1}-01-31", "planificacion")):
+        db.t.gestion_academica.insert(anio=anio, tipo=tipo, fecha_inicio=ini, fecha_fin=fin, estado=estado)
+    r = client.get(f"/api/v1/calendario?anio={anio}")
+    assert r.status_code == 200
+    assert [(g["codigo"], g["estado"], g["provisional"]) for g in r.json()] == [
+        (f"I-{anio}", "Concluida", False), (f"II-{anio}", "En curso", False), (f"VER-{anio}", "En planificación", True)]
+    assert r.json()[2]["nombre"] == f"Curso de verano {anio} (enero de {anio + 1})"
+    assert client.get("/api/v1/calendario").status_code == 200
+    _apagar("oferta")
+    assert client.get("/api/v1/calendario").status_code == 404

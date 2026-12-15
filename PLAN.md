@@ -4968,3 +4968,8 @@ académico, normativa y oportunidades, paso por paso. `GET /api/v1/trabajos-grad
 módulo `investigacion`): los trabajos defendidos de la misma fuente que la ficha de cada docente (decisión 1), con sus
 directores y, si se registraron, el resumen y el enlace al documento. Decisión del agente, a confirmar: el resumen y el
 enlace salen porque los registra quien dirige el trabajo para difundirlo.
+
+### Etapa 9 (hecha, 15-dic-2026): calendario académico
+`GET /api/v1/calendario` (`app/academico/rutas/api_calendario.py`, módulo `oferta`): las gestiones del año en curso y del
+siguiente (o de `?anio=`) con sus fechas y su estado; las que están en planificación salen marcadas `provisional`. TAU no
+guarda otras fechas del calendario (inscripciones, exámenes): si la web las necesita, pide una decisión nueva.

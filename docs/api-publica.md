@@ -276,3 +276,18 @@ publicados en TAU, del más reciente al más antiguo. `anio` filtra por año de 
 | `tesista` | Nombre de quien lo defendió |
 | `directores` | `[{nombres, apellidos, perfil_investigador}]`: tutor y cotutores, en el orden registrado |
 | `resumen`, `url` | Resumen y enlace al documento (p. ej. en el repositorio de la universidad), si se registraron |
+
+## Calendario académico
+
+### `GET /api/v1/calendario?anio=`
+
+Las gestiones con sus fechas, por fecha de inicio. Por omisión, las del año en curso y del siguiente; `anio` da las de un
+año. `[{codigo, nombre, anio, tipo, fecha_inicio, fecha_fin, estado, provisional}]`:
+
+| Campo | Contenido |
+|---|---|
+| `codigo`, `nombre` | «II-2026» y «Segundo semestre 2026»; el verano dice «Curso de verano 2026 (enero de 2027)» |
+| `tipo` | `I`, `INV`, `II` o `VER` |
+| `fecha_inicio`, `fecha_fin` | `AAAA-MM-DD` |
+| `estado` | «En planificación», «En curso» o «Concluida» |
+| `provisional` | `true` mientras la gestión está en planificación: sus fechas pueden cambiar y la web debe decirlo |
