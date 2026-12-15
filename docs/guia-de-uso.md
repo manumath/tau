@@ -1391,7 +1391,10 @@ pestañas.
   ejemplo, 443/2025), la fecha, el título, el estado (**vigente** o **derogada**) y, si quiere, el archivo (una evidencia del
   repositorio: súbala antes en **Evidencias**), la fecha en que se **cotejó** con el documento y una nota. El resumen de arriba
   dice cuántos documentos hay, cuántos están vigentes, con archivo y cotejados; así las citas del informe se verifican en un
-  solo lugar. Se busca por título o número y se filtra por órgano y estado.
+  solo lugar. Se busca por título o número y se filtra por órgano y estado. Marque **«Publicar en la web»** para que el
+  documento salga en la página web de la Carrera y del Instituto, con su tipo, número, título, órgano, fecha, estado y el
+  archivo o enlace (la nota no sale nunca); la lista lo señala con la etiqueta **Web**. Sin marcar, queda solo dentro del
+  sistema.
 - **Sesiones y actas:** una fila por reunión de la Comisión de Autoevaluación, del Consejo de Carrera, de la Asamblea Docente
   Estudiantil u otra instancia: fecha, tema, **cuántas personas de cada estamento asistieron** (docentes, estudiantes,
   titulados, administrativos; solo el número, nunca nombres), los acuerdos y el acta como evidencia. La fecha no puede ser

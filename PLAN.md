@@ -4973,3 +4973,10 @@ enlace salen porque los registra quien dirige el trabajo para difundirlo.
 `GET /api/v1/calendario` (`app/academico/rutas/api_calendario.py`, módulo `oferta`): las gestiones del año en curso y del
 siguiente (o de `?anio=`) con sus fechas y su estado; las que están en planificación salen marcadas `provisional`. TAU no
 guarda otras fechas del calendario (inscripciones, exámenes): si la web las necesita, pide una decisión nueva.
+
+### Etapa 10 (hecha, 15-dic-2026): normativa en la web
+Migración **0015**: `norma.web`, casilla «Publicar en la web» en el registro de la normativa (sin marcar por defecto).
+`GET /api/v1/normativa` (`app/calidad/rutas/api_normativa.py`, módulo `normativa`) entrega los documentos marcados, vigentes
+primero, con su documento: si la evidencia es un archivo, lo sirve `GET /api/v1/normativa/{id}/documento` solo mientras la
+norma esté marcada; si es un enlace, el enlace. Nunca la nota. Decisión del agente, a confirmar: publicar un documento
+marcado publica también su archivo (un reglamento sin texto sirve de poco en la web).

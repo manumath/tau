@@ -22,7 +22,7 @@ MODULOS = (
         "Registro de resoluciones, reglamentos y políticas, y de las sesiones de la Comisión, del Consejo de Carrera y de la "
         "Asamblea, con sus actas.",
         area="Calidad", requiere=("calidad",),
-        rutas=(_R + "normativa",), acciones=("registrar_normativa",),
+        rutas=(_R + "normativa", _R + "api_normativa"), acciones=("registrar_normativa",),
         aportes={"menu": aportes.menu_normativa}),
     Modulo(
         "mejora", "Plan de mejora",

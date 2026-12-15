@@ -4,7 +4,7 @@ from datetime import date
 
 import pytest
 
-from app.calidad import indicadores, marco, normativa
+from app.calidad import evidencias, indicadores, marco, normativa
 from app.comun import permisos, unidades, usuarios
 from tests.conftest import HX, login
 
@@ -103,3 +103,29 @@ def test_permisos(client, cuenta):
     login(client, "comision@test.cl", CLAVE)
     assert client.post("/calidad/normativa", headers=HX, data=_norma()).status_code == 200
     assert len(normativa.normas()) == 1
+
+
+def test_normativa_en_la_web(carrera):
+    """`/api/v1/normativa` (PLAN §76, etapa 10): solo lo marcado, con el archivo; nunca la nota."""
+    from starlette.testclient import TestClient
+    mid = marco.de_unidad(unidades.carrera())["id"]
+    pdf = b"%PDF-1.4\n" + b"0" * 64
+    eid = evidencias.crear(mid, "documento", {"titulo": "Reglamento", "descripcion": None, "fecha": None, "vigente_hasta": None,
+                                              "url": None, "criterios": []}, None, "reglamento.pdf", pdf)
+    carrera.post("/calidad/normativa", headers=HX, data=_norma(web="1", nota="Nota interna", evidencia_id=str(eid)))
+    carrera.post("/calidad/normativa", headers=HX, data=_norma(titulo="Solo interna", numero="2/2026"))
+    publica = next(n for n in normativa.normas() if n["web"])
+    assert "Web" in carrera.get("/calidad/normativa").text
+    c = TestClient(carrera.app)
+    lista = c.get("/api/v1/normativa").json()
+    assert [(n["titulo"], n["tipo"], n["organo"], n["estado"]) for n in lista] == [
+        ("Reglamento de Evaluación y Acreditación", "Resolución", "Consejo Universitario (HCU)", "Vigente")]
+    assert lista[0]["documento"].endswith(f"/api/v1/normativa/{publica['id']}/documento")
+    assert "Nota interna" not in c.get("/api/v1/normativa").text
+    r = c.get(f"/api/v1/normativa/{publica['id']}/documento")
+    assert r.status_code == 200 and r.content == pdf
+    interna = next(n for n in normativa.normas() if not n["web"])
+    assert c.get(f"/api/v1/normativa/{interna['id']}/documento").status_code == 404
+    # Se desmarca al editar.
+    carrera.put(f"/calidad/normativa/{publica['id']}", headers=HX, data=_norma(evidencia_id=str(eid)))
+    assert c.get("/api/v1/normativa").json() == []

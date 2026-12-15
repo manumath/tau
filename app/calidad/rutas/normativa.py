@@ -1,5 +1,6 @@
 """Normativa y sesiones (PLAN §75, etapa 3): las registran la Dirección de Carrera y la Comisión de calidad; las ven quienes
 ven las evidencias del marco de calidad. Los asistentes de una sesión son solo cantidades por estamento."""
+import fasthtml.common as fh
 from fasthtml.common import A, APIRouter, Div, P, Redirect, Response, Span, Table, Tbody, Td, Th, Thead, Tr
 from fasthtml.toaster import add_toast
 from monsterui.all import H2, Button, ButtonT, Form, LabelInput, LabelTextArea, TextPresets, UkIcon
@@ -85,6 +86,10 @@ def _form_norma(m, d, url, metodo, errores=()):
                  cls="grid grid-cols-1 sm:grid-cols-2 gap-4"),
              _select("Archivo (evidencia del repositorio, opcional)", "evidencia_id", _evidencias(m), _v(d, "evidencia_id"), "—"),
              LabelTextArea("Nota (opcional)", id="nota", value=_v(d, "nota"), rows=2),
+             Div(fh.Label(fh.Input(type="checkbox", name="web", value="1", checked=bool(d.get("web")), cls="uk-checkbox"),
+                          " Publicar en la web de la Carrera y del Instituto", cls="flex items-center gap-2 text-sm"),
+                 P("Saldrán el tipo, el número, el título, el órgano, la fecha, el estado y el archivo o enlace. La nota no "
+                   "sale nunca.", cls=TextPresets.muted_sm)),
              _botones_modal(), **{f"hx_{metodo}": url}, hx_target=f"#{ID_MODAL}", cls="space-y-4"),
         ancho="max-w-2xl")
 
@@ -122,7 +127,8 @@ def get(auth, organo: str = "", estado: str = "", q: str = ""):
                   Tbody(*[Tr(Td(Div(f"{normativa.TIPOS[x['tipo']]} {x['numero'] or ''}".strip(), cls="font-medium"),
                                 Div(x["titulo"], cls=TextPresets.muted_sm)),
                              Td(normativa.ORGANOS[x["organo"]]), Td(_fecha(x["fecha"])),
-                             Td(insignia("Vigente", "verde") if x["estado"] == "vigente" else insignia("Derogada", "gris")),
+                             Td(insignia("Vigente", "verde") if x["estado"] == "vigente" else insignia("Derogada", "gris"),
+                                insignia("Web", "azul") if x["web"] else ""),
                              Td(_enlace_evidencia(x)), _acciones(NORMAS, x, registra, "el documento")) for x in lista]),
                   cls="uk-table uk-table-divider uk-table-small text-sm table-fixed min-w-[52rem]"), cls="overflow-x-auto")
         if lista else P("No hay documentos con esos criterios.", cls=TextPresets.muted_sm),

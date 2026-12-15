@@ -291,3 +291,22 @@ año. `[{codigo, nombre, anio, tipo, fecha_inicio, fecha_fin, estado, provisiona
 | `fecha_inicio`, `fecha_fin` | `AAAA-MM-DD` |
 | `estado` | «En planificación», «En curso» o «Concluida» |
 | `provisional` | `true` mientras la gestión está en planificación: sus fechas pueden cambiar y la web debe decirlo |
+
+## Normativa
+
+### `GET /api/v1/normativa`
+
+Resoluciones, reglamentos y políticas que la Dirección de Carrera o la Comisión de calidad marcó **«Publicar en la web»**
+(ninguno sale por defecto): los vigentes primero, luego por fecha. `[{id, tipo, numero, titulo, organo, fecha, estado,
+documento}]`:
+
+| Campo | Contenido |
+|---|---|
+| `tipo` | «Resolución», «Reglamento», «Política» u «Otra» |
+| `numero` | P. ej. «443/2025» (o `null`) |
+| `organo` | «Consejo Universitario (HCU)», «Consejo Facultativo (HCF)», «Consejo de Carrera (HCC)», «Dirección de Carrera» u «Otro» |
+| `fecha` | `AAAA-MM-DD` |
+| `estado` | «Vigente» o «Derogada» |
+| `documento` | Enlace al documento: el archivo, que se descarga de `GET /api/v1/normativa/{id}/documento`, o el enlace registrado; `null` si no tiene |
+
+Nunca sale la nota interna ni quién lo registró.

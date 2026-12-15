@@ -49,7 +49,7 @@ def _evidencia(d, validas, errores):
 
 # --- Normativa --------------------------------------------------------------------------------------------------------
 
-CAMPOS_NORMA = ("organo", "tipo", "numero", "titulo", "fecha", "estado", "nota", "evidencia_id", "verificada_en")
+CAMPOS_NORMA = ("organo", "tipo", "numero", "titulo", "fecha", "estado", "nota", "evidencia_id", "verificada_en", "web")
 
 
 def normas(organo: str = "", estado: str = "", texto: str = "") -> list[dict]:
@@ -90,6 +90,7 @@ def validar_norma(d: dict, evidencias_validas: set[int]) -> tuple[dict, list[str
     if not errores and x["fecha"] > date.today().isoformat():
         errores.append("La fecha del documento no puede ser futura.")
     x["evidencia_id"] = _evidencia(d, evidencias_validas, errores)
+    x["web"] = 1 if str(d.get("web") or "") in ("1", "on") else 0
     return x, errores
 
 
@@ -103,6 +104,17 @@ def actualizar_norma(nid: int, x: dict):
 
 def eliminar_norma(nid: int):
     get_db().execute("DELETE FROM norma WHERE id = ?", [nid])
+
+
+def en_la_web(nid: int | None = None) -> list[dict]:
+    """La normativa marcada «Publicar en la web» (PLAN §76, etapa 10), vigente primero y luego por fecha. El documento sale
+    si su evidencia es un archivo (`archivo`) o un enlace (`url`); un informe del sistema no sale."""
+    return get_db().q(
+        """SELECT n.id, n.organo, n.tipo, n.numero, n.titulo, n.fecha, n.estado, e.tipo AS evidencia_tipo, e.url,
+                  e.archivo, e.nombre_archivo, e.mime, e.id AS evidencia_id
+           FROM norma n LEFT JOIN evidencia_calidad e ON e.id = n.evidencia_id
+           WHERE n.web = 1 AND (:n IS NULL OR n.id = :n) ORDER BY n.estado = 'derogada', n.fecha DESC, n.id DESC""",
+        {"n": nid})
 
 
 def resumen_normas() -> dict:
