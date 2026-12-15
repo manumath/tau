@@ -211,3 +211,34 @@ publicados, del más reciente al más antiguo (los 50 últimos). `tipo` filtra p
 | `inicio`, `lugar` | Solo en un evento: fecha y hora local (`AAAA-MM-DDTHH:MM`) y lugar o enlace de la reunión |
 
 Nunca salen los convocados, las respuestas, las inscripciones, la asistencia ni el enlace interno del sistema.
+
+## Auxiliaturas
+
+### `GET /api/v1/auxiliaturas`
+
+Convocatorias a auxiliaturas **publicadas** y **concluidas** (nunca un borrador): las en curso primero, luego por gestión.
+`[{id, titulo, gestion, modalidad, numero, estado, publicacion, cierre}]`:
+
+| Campo | Contenido |
+|---|---|
+| `gestion` | «I-2027» o «II-2027» |
+| `modalidad` | «Docencia», «Investigación», «Interacción social» o «Beca Tesis (investigación)» |
+| `numero` | `1` (primera convocatoria) o `2` (segunda) |
+| `estado` | «Recepción abierta» (antes del cierre), «En calificación» o «Concluida» |
+| `publicacion`, `cierre` | Fecha de publicación y fecha y hora local del cierre de la recepción |
+
+### `GET /api/v1/auxiliaturas/{id}`
+
+Lo anterior más:
+
+| Campo | Contenido |
+|---|---|
+| `reglamento` | El reglamento con que se hizo |
+| `resolucion`, `resolucion_hcf` | Resoluciones del Consejo de Carrera y del Consejo Facultativo |
+| `examen`, `lugar` | Fecha y hora y lugar del examen escrito |
+| `recepcion_lugar`, `recepcion_horario` | Dónde y cuándo se reciben los documentos |
+| `requisitos` | `[{texto, acredita, opcional}]`; `acredita` es «Documento», «Declaración jurada» o «Lo verifica el sistema» |
+| `items` | `[{titulo, plazas, horas, fase}]`: la materia o el proyecto, plazas, horas al mes (20 o 40) y fase en que está |
+| `postular` | Dirección de TAU donde el estudiante postula (con su cuenta) |
+
+Nunca salen los postulantes, las calificaciones, la comisión ni los designados.

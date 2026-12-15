@@ -4948,4 +4948,11 @@ Decisión del usuario (15-dic-2026): se publican las líneas de investigación c
 su área y descripción; integrantes, los investigadores con cuenta activa adscritos en su perfil (`investigador_linea`),
 solo con su nombre y el enlace a su perfil si lo hizo público; y los proyectos institucionales publicables de la línea. El
 tratamiento de privacidad se llama ahora «Proyectos institucionales y líneas de investigación en la web».
-Quedan sin decidir para la web: las convocatorias a auxiliaturas y los indicadores públicos.
+
+### Etapa 6 (hecha, 15-dic-2026): convocatorias a auxiliaturas
+Decisión del usuario (15-dic-2026): se publican las convocatorias a auxiliaturas. `GET /api/v1/auxiliaturas` y
+`/api/v1/auxiliaturas/{id}` (`app/servicios/rutas/api_auxiliaturas.py`, módulo `auxiliaturas`): las publicadas y concluidas,
+con lo que dice la convocatoria (gestión, modalidad, reglamento, resoluciones, fechas, recepción, requisitos e ítems con su
+fase) y la dirección de TAU donde se postula. Decisión del agente, aceptada por el usuario el 15-dic-2026: no salen los resultados con nombres (los
+designados), ni postulantes, notas o comisión; publicar los resultados pide una decisión nueva.
+Queda sin decidir para la web: los indicadores públicos.

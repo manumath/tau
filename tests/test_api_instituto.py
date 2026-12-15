@@ -8,7 +8,7 @@ from app.comun.privacidad import TRATAMIENTOS
 from app.investigacion import proyectos
 from app.servicios import comunicados as com
 from tests.test_api_docentes import _apagar
-from tests.test_servicios import _como, gente  # noqa: F401  (fixture)
+from tests.test_servicios import _como, _publicar, convocatoria, gente  # noqa: F401  (fixtures)
 
 
 def _asistente(pid, externo_id, hasta=None):
@@ -110,13 +110,30 @@ def test_comunicados_solo_con_la_casilla(app, gente):  # noqa: F811
     assert c.get(f"/api/v1/comunicados/{seminario}").json()["cancelado"] is True
 
 
+def test_convocatorias_a_auxiliaturas(app, gente, convocatoria):  # noqa: F811
+    c = TestClient(app)
+    assert c.get("/api/v1/auxiliaturas").json() == []                          # un borrador no sale
+    assert c.get(f"/api/v1/auxiliaturas/{convocatoria['cid']}").status_code == 404
+    _publicar(gente, convocatoria)
+    lista = c.get("/api/v1/auxiliaturas").json()
+    assert [(x["titulo"], x["gestion"], x["modalidad"], x["estado"]) for x in lista] == [
+        ("Auxiliaturas I-2027", "I-2027", "Docencia", "Recepción abierta")]
+    ficha = c.get(f"/api/v1/auxiliaturas/{convocatoria['cid']}").json()
+    assert ficha["recepcion_lugar"] == "Secretaría de la Carrera" and ficha["requisitos"]
+    assert ficha["items"] == [{"titulo": ficha["items"][0]["titulo"], "plazas": 1, "horas": 40, "fase": "Postulación"}]
+    assert ficha["postular"].endswith("/estudiante/auxiliaturas")
+    texto = c.get(f"/api/v1/auxiliaturas/{convocatoria['cid']}").text
+    assert "tribunal" not in texto and "Doc1" not in texto                    # ni comisión ni postulantes
+
+
 def test_con_los_modulos_apagados(app, gente):  # noqa: F811
-    for clave in ("investigacion", "comunicados"):
+    for clave in ("investigacion", "comunicados", "auxiliaturas"):
         _apagar(clave)
     c = TestClient(app)
     assert c.get("/api/v1/proyectos").status_code == 404
     assert c.get("/api/v1/lineas").status_code == 404
     assert c.get("/api/v1/comunicados").status_code == 404
+    assert c.get("/api/v1/auxiliaturas").status_code == 404
 
 
 def test_privacidad_de_la_web():

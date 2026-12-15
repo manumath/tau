@@ -15,7 +15,7 @@ MODULOS = (
         "auxiliaturas", "Auxiliaturas",
         "Convocatorias a auxiliares académicos: comisión, calificación por formularios, designaciones e impresos.",
         area="Servicios", requiere=("oferta", "estudiantes"),
-        rutas=tuple(_R + m for m in ("auxiliaturas", "designaciones", "formularios")),
+        rutas=tuple(_R + m for m in ("auxiliaturas", "designaciones", "formularios", "api_auxiliaturas")),
         acciones=("gestionar_auxiliaturas", "gestionar_auxiliaturas_investigacion"),
         aportes={"menu": aportes.menu_auxiliaturas, "menu_estudiante": aportes.portal_auxiliaturas,
                  "pendientes": aportes.pendientes_auxiliaturas, "eventos": aportes.eventos_auxiliaturas,
