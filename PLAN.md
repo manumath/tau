@@ -4918,5 +4918,8 @@ Qué se hizo:
   actualizar, datos del formulario, `ligar` y `avisar_tutor`. En «Mis productos», el recuadro «Trabajos de grado que dirige».
 - `/api/v1/docentes/{id}`: `tesis_dirigidas` sale solo de los productos; el nivel lo da el tipo.
 
-Queda por decidir: un docente que codirige una **tesis doctoral** (en otra universidad) no tiene tipo propio; hoy la
-registraría como «Tesis de Maestría dirigida» o como otro producto.
+Confirmado por el usuario (15-dic-2026): el aviso al tutor para registrar el producto llega **con la resolución del
+perfil** (no antes), para no registrar trabajos que se abandonan al empezar.
+
+Queda por decidir (el usuario lo deja pendiente, 15-dic-2026): un docente que codirige una **tesis doctoral** (en otra
+universidad) no tiene tipo propio; hoy la registraría como «Tesis de Maestría dirigida» o como otro producto.
