@@ -1097,6 +1097,11 @@ evento ya empezó, quien lo organizó registra la asistencia (no en los eventos 
 
 Quien lo recibe lo ve en **Comunicados** y, si se pide, responde **Asistiré** o **No podré** hasta que el evento empiece.
 
+**En la web:** marque **«Publicar también en la web de la Carrera y del Instituto»** para que, al publicarlo, salga en la
+página web con el tipo, el título, el texto, quién lo publica y, si es un evento, la fecha y el lugar. Sin marcar, que es
+lo habitual, queda solo dentro del sistema. Ya publicado, el botón **Quitar de la web** (o **Publicar en la web**) lo
+cambia; si lo cancela, la web lo muestra como cancelado. La web se actualiza cada cierto tiempo, no al instante.
+
 ### Auxiliaturas (Dirección de Carrera y Coordinación académica; las de investigación, también la Dirección del Instituto)
 
 Siguen el **Reglamento Específico de Auxiliares Académicos del Pregrado de la UMSA** (Res. HCU 424/2023, modificada por la 364/2025), que dejó

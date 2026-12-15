@@ -151,6 +151,10 @@ def _form(auth, c=None):
             cls="space-y-3 rounded-md border border-border p-4"),
         LabelInput("Enlace dentro del sistema (opcional)", id="enlace", value=c.get("enlace") or "",
                    placeholder="/estudiante/auxiliaturas"),
+        Div(fh.Label(fh.Input(type="checkbox", name="web", value="1", checked=bool(c.get("web")), cls="uk-checkbox"),
+                     " Publicar también en la web de la Carrera y del Instituto", cls="flex items-center gap-2 text-sm"),
+            P("Saldrán el tipo, el título, el texto, quién lo publica y, si es un evento, la fecha y el lugar. Sin marcar, "
+              "queda solo dentro del sistema.", cls=TextPresets.muted_sm)),
         Div(A("Cancelar", href=f"{BASE}/{c['id']}" if c.get("id") else BASE, cls="uk-btn uk-btn-ghost"),
             enviar("Guardar y elegir a quién llega" if not c.get("id") else "Guardar"), cls="flex justify-end gap-2"))
 
@@ -166,7 +170,7 @@ def get(auth):
 async def _datos(req):
     f = await req.form()
     return {k: f.get(k, "") for k in ("tipo", "titulo", "texto", "publica_como", "inicio", "lugar", "confirmar", "enlace",
-                                       "inscripcion", "cupos", "horas", "certificado")}
+                                       "inscripcion", "cupos", "horas", "certificado", "web")}
 
 
 @rt(BASE)
@@ -302,6 +306,8 @@ def get(auth, cid: int):
                    confirmar="¿Eliminar el borrador?") if borrador else "",
         boton_post("Cancelar y avisar", f"{url}/cancelar", "ban", cls=(ButtonT.ghost, ButtonT.sm),
                    confirmar="Se avisará a los convocados que se canceló. ¿Seguir?") if c["estado"] == "publicado" else "",
+        boton_post("Quitar de la web" if c["web"] else "Publicar en la web", f"{url}/web", "globe", cls=(ButtonT.ghost, ButtonT.sm))
+        if not borrador and com.puede_editar(auth, c) else "",
         cls="flex flex-wrap gap-2")
     vista = dict(c, respuesta=None, _uid=0)
     vista["confirmar"] = 0
@@ -310,11 +316,27 @@ def get(auth, cid: int):
         A("← Comunicados", href=BASE, cls="text-sm text-primary"),
         Div(insignia(com.ESTADOS[c["estado"]], TONO[c["estado"]]), acciones, cls="flex flex-wrap items-center justify-between gap-3 my-4"),
         Div(Div(tarjeta("Así lo verán", detalle_recibido(vista, BASE),
-                        P("Pedirá confirmar asistencia." if c["confirmar"] else "", cls=TextPresets.muted_sm)),
+                        P("Pedirá confirmar asistencia." if c["confirmar"] else "", cls=TextPresets.muted_sm),
+                        P(UkIcon("globe", height=14, width=14), "Sale también en la web de la Carrera y del Instituto."
+                          if c["web"] else "Solo dentro del sistema: no sale en la web.",
+                          cls=(TextPresets.muted_sm, "flex items-center gap-1"))),
                 cls="space-y-6"),
             Div(_convocados(auth, c), _asistencia(c) if not borrador else "", cls="space-y-6"),
             cls="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start"),
         usuario=auth)
+
+
+@rt(f"{BASE}/{{cid}}/web")
+def post(auth, sess, cid: int):
+    c = com.obtener(cid)
+    if not c or c["estado"] == "borrador":
+        return no_encontrado()
+    if not com.puede_editar(auth, c):
+        return no_autorizado()
+    com.fijar_web(cid, not c["web"])
+    auditar(auth["id"], "comunicado_web", "comunicado", cid, "quitado de la web" if c["web"] else "publicado en la web")
+    add_toast(sess, "Se quitó de la web." if c["web"] else "Saldrá en la web.", "success")
+    return Redirect(f"{BASE}/{cid}")
 
 
 def _editable(auth, cid):

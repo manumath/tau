@@ -4923,3 +4923,21 @@ perfil** (no antes), para no registrar trabajos que se abandonan al empezar.
 
 Queda por decidir (el usuario lo deja pendiente, 15-dic-2026): un docente que codirige una **tesis doctoral** (en otra
 universidad) no tiene tipo propio; hoy la registraría como «Tesis de Maestría dirigida» o como otro producto.
+
+### Etapa 4 (hecha, 15-dic-2026): proyectos, comunicados y eventos del Instituto
+Aplica las decisiones 4 a 7. Rutas en `docs/api-publica.md`, sección «Instituto».
+- `GET /api/v1/proyectos` y `/api/v1/proyectos/{id}` (`app/investigacion/proyectos_publico.py`, módulo `investigacion`):
+  proyectos **institucionales** vigentes y finalizados (no los individuales, que son de cada investigador, ni los que están en
+  formulación), con la fuente de financiamiento y sin el monto. Participantes: los de `proyecto_participante` con cuenta
+  y los externos de otras instituciones, con nombre, rol e institución; los estudiantes, solo los asistentes de
+  `asistente_investigacion`. Decisiones del agente, a confirmar: (a) cuenta como estudiante —y no sale salvo como
+  asistente— toda persona externa con un periodo de estudios que no terminó en titulación, y nunca sale el rol «tesista»;
+  (b) salen también los participantes que ya dejaron el proyecto, marcados `vigente: false`; (c) salen las
+  instituciones contraparte.
+- Migración **0014**: `comunicado.web` (casilla «Publicar en la web», sin marcar por defecto). Se marca en el formulario y,
+  ya publicado, se quita o se pone con un botón en la ficha (`/servicios/comunicados/{id}/web`, con auditoría).
+  `GET /api/v1/comunicados` y `/api/v1/comunicados/{id}` (`comunicados.en_la_web`, módulo `comunicados`): los publicados
+  o cancelados con la casilla; de un evento, la fecha y el lugar (decisión 7: el programa detallado, más adelante).
+- Privacidad: tratamiento nuevo «Proyectos institucionales en la web» (`proyectos_web`); «Perfil» y «Oportunidades» dicen
+  ahora que el nombre sale en los proyectos institucionales (el comentario de la migración 0010, que decía que a los
+  asistentes los ven solo el responsable y las direcciones, quedó superado por la decisión 5).

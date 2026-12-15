@@ -155,7 +155,8 @@ def validar(d: dict, opciones: list[tuple[str, str]]) -> tuple[dict, list[str]]:
          "inicio": inicio if tipo == "evento" else None,
          "lugar": ((d.get("lugar") or "").strip()[:200] or None) if tipo == "evento" else None,
          "confirmar": 1 if tipo == "evento" and str(d.get("confirmar") or "") in ("1", "on") else 0,
-         "enlace": (d.get("enlace") or "").strip()[:300] or None}
+         "enlace": (d.get("enlace") or "").strip()[:300] or None,
+         "web": 1 if str(d.get("web") or "") in ("1", "on") else 0}
     # Inscripción, cupos y certificado (PLAN §67): solo en un evento.
     inscripcion = tipo == "evento" and str(d.get("inscripcion") or "") in ("1", "on")
     cupos, horas = (d.get("cupos") or "").strip(), (d.get("horas") or "").strip()
@@ -181,6 +182,23 @@ def editar(cid: int, x: dict):
 
 def eliminar(cid: int):
     get_db().execute("DELETE FROM comunicado WHERE id = ? AND estado = 'borrador'", [cid])
+
+
+def fijar_web(cid: int, valor: bool):
+    """«Publicar en la web» (PLAN §76, etapa 4): se puede quitar o volver a poner también después de publicado."""
+    get_db().execute("UPDATE comunicado SET web = ? WHERE id = ?", [int(valor), cid])
+
+
+def en_la_web(tipo: str = "", limite: int = 50, cid: int | None = None) -> list[dict]:
+    """Lo que sale en la web de la Carrera y del Instituto: publicado (o cancelado, si se publicó) y con la casilla marcada,
+    del más reciente al más antiguo. Con `cid`, solo ese."""
+    filas = get_db().q(
+        """SELECT * FROM comunicado WHERE web = 1 AND publicado_en IS NOT NULL AND estado IN ('publicado', 'cancelado')
+             AND (:t = '' OR tipo = :t) AND (:c IS NULL OR id = :c)
+           ORDER BY publicado_en DESC, id DESC LIMIT :n""", {"t": tipo, "c": cid, "n": limite})
+    return [{"id": c["id"], "tipo": TIPOS[c["tipo"]], "titulo": c["titulo"], "texto": c["texto"], "publica": autor(c),
+             "publicado_en": c["publicado_en"][:10], "cancelado": c["estado"] == "cancelado",
+             "inicio": c["inicio"], "lugar": c["lugar"]} for c in filas]
 
 
 def fijar_para_todos(cid: int, valor: bool):

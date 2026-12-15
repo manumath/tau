@@ -8,7 +8,7 @@ MODULOS = (
     Modulo(
         "comunicados", "Comunicados y eventos",
         "Comunicados a la comunidad y eventos con convocados e inscripción.",
-        area="Servicios", rutas=(_R + "comunicados",), acciones=("publicar_comunicados",),
+        area="Servicios", rutas=(_R + "comunicados", _R + "api_comunicados"), acciones=("publicar_comunicados",),
         aportes={"menu": aportes.menu_comunicados, "menu_estudiante": aportes.portal_comunicados,
                  "pendientes": aportes.pendientes_comunicados, "eventos": aportes.eventos_comunicados}),
     Modulo(

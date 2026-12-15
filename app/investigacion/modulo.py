@@ -12,5 +12,5 @@ MODULOS = (
         aportes={"menu": aportes.menu, "busqueda": aportes.BUSQUEDA, "inicio": aportes.inicio, "cifras": aportes.cifras,
                  "pendientes": mis_pendientes.aporte_pendientes, "eventos": mis_pendientes.aporte_eventos,
                  "mantenimiento": aportes.MANTENIMIENTO, "en_curso": aportes.en_curso, "historial": aportes.historial},
-        privacidad=("perfil",)),
+        privacidad=("perfil", "proyectos_web")),
 )

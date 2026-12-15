@@ -151,3 +151,47 @@ Salen solo los investigadores que activaron «Perfil público».
 | `GET /api/v1/investigadores?q=` | `[{id, nombres, apellidos, grado, cargo, unidad, url}]` |
 | `GET /api/v1/investigadores/{id}` | Lo anterior más `resumen`, `identificadores`, `areas_msc`, `lineas_investigacion`, `foto` y `productos` |
 | `GET /api/v1/productos?anio=` | Productos aceptados o publicados con algún autor de perfil público |
+
+## Instituto
+
+### `GET /api/v1/proyectos?estado=`
+
+Proyectos **institucionales** (de investigación o de interacción social) vigentes y finalizados; nunca los que están en
+formulación ni los individuales. `estado` filtra por `vigente` o `finalizado`. Vigentes primero, luego por fecha de inicio.
+
+| Campo | Contenido |
+|---|---|
+| `id`, `codigo`, `nombre` | Identificador en TAU, código del proyecto (p. ej. «IIMAT-IDH-2025-01») y nombre |
+| `clase` | «Investigación» o «Interacción social» |
+| `estado` | «Vigente» o «Finalizado» |
+| `fecha_inicio`, `fecha_fin` | `AAAA-MM-DD` |
+| `lineas_investigacion` | Nombres de sus líneas de investigación |
+
+### `GET /api/v1/proyectos/{id}`
+
+Lo anterior más:
+
+| Campo | Contenido |
+|---|---|
+| `ambito` | «Nacional» o «Internacional» |
+| `descripcion`, `objetivo_general` | Texto |
+| `objetivos_especificos` | Lista de textos |
+| `fuente_financiamiento` | Quién lo financia (p. ej. «IDH»). **El monto no sale** |
+| `contrapartes` | `[{institucion, pais}]` |
+| `participantes` | `[{nombres, apellidos, rol, interno, institucion, vigente, perfil_investigador}]`: `interno` es `true` para quien es de la Carrera o del Instituto (entonces `institucion` es `null`); para un colaborador, `institucion` es la suya. Salen docentes, investigadores y colaboradores de otras instituciones, y los **asistentes de investigación designados** (rol «Asistente de investigación»). Un estudiante que figura de otro modo (tesista, colaborador) no sale. `perfil_investigador` es la dirección de `/api/v1/investigadores/{id}` si la persona activó su perfil público; si no, `null` |
+
+### `GET /api/v1/comunicados?tipo=`
+
+Comunicados, convocatorias y eventos que quien publica marcó **«Publicar en la web»** (ninguno sale por defecto), ya
+publicados, del más reciente al más antiguo (los 50 últimos). `tipo` filtra por `comunicado`, `convocatoria` o `evento`.
+`GET /api/v1/comunicados/{id}` da uno.
+
+| Campo | Contenido |
+|---|---|
+| `id`, `tipo`, `titulo`, `texto` | `tipo` es «Comunicado», «Convocatoria» o «Evento»; en `texto` los párrafos van separados por una línea en blanco |
+| `publica` | En nombre de quién: «Dirección de Carrera», «Dirección del Instituto», «Coordinación académica» o «Proyecto «…»» |
+| `publicado_en` | `AAAA-MM-DD` |
+| `cancelado` | `true` si se canceló después de publicarse: la web debe mostrarlo como cancelado |
+| `inicio`, `lugar` | Solo en un evento: fecha y hora local (`AAAA-MM-DDTHH:MM`) y lugar o enlace de la reunión |
+
+Nunca salen los convocados, las respuestas, las inscripciones, la asistencia ni el enlace interno del sistema.
