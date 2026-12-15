@@ -281,7 +281,9 @@ Menú con su nombre → «Mi perfil». Cada sección se edita con su botón «Ed
     registra la Dirección de Carrera en su vínculo). Si nada de eso aplica: «Carrera de Matemática».
   El grado que se muestra es el de mayor nivel de sus grados académicos.
 - **Grados académicos:** todos sus grados (doctorado, maestría, licenciatura…), con el título, la
-  institución que lo otorgó, el país y el año. Los piden los informes de calidad.
+  institución que lo otorgó, el país y el año. Los piden los informes de calidad. Mientras usted tenga vínculo vigente
+  con la Carrera, su nombre, cargo y grados aparecen en la **página web de la Carrera**, junto con las materias que dicta
+  en la gestión en curso y las tesis defendidas que dirigió; nunca su correo, su categoría ni su carga.
 - **Datos personales:** su fecha de nacimiento, tal como la registró la administración (no se edita
   aquí). Solo la ven usted y la Administración del sistema; los informes usan tramos de edad. Quien
   no tiene perfil de investigación la ve en «Mis datos personales» (menú con su nombre).
@@ -325,7 +327,9 @@ graduado en la fecha de cada producto. La lista muestra cuántos estudiantes coi
 50: use **Cargar más** al final de la tabla o, mejor, escriba parte del nombre.
 
 Registre las **tesis que dirige** como producto «Tesis dirigida»: primero el tesista y luego quienes
-la dirigen; «En preparación» si está en curso y «Publicado» cuando se defendió.
+la dirigen; «En preparación» si está en curso y «Publicado» cuando se defendió. Las defendidas aparecen en la **página
+web de la Carrera**, en el perfil de quien la dirigió, con el título, el año, el nivel y el nombre del tesista. Las que
+están en preparación no salen.
 
 Los estudiantes que la Carrera carga desde el sistema de Seguimiento Académico (ver más abajo) solo
 aparecen en esta lista si participan en la investigación: su situación académica la ve únicamente
@@ -1176,7 +1180,8 @@ Overleaf; la bibliografía puede ser BibTeX.
 El **documento final** sigue los mismos pasos: el estudiante lo inicia desde su perfil aprobado y sube el PDF. Con el
 dictamen favorable del tribunal, la Dirección registra la fecha de la reunión con el estudiante y el tutor y la de la
 defensa. Ese día cada miembro del tribunal registra su nota (1 a 100; aprueba con 51) y, con todas, el trámite queda
-como defendido o reprobado. El acta se imprime desde el trámite.
+como defendido o reprobado. El acta se imprime desde el trámite. Un trabajo **defendido** aparece en la página web de la Carrera, en el perfil de su tutor, con el título, el año y el
+nombre del estudiante.
 
 ## Aseguramiento de la Calidad
 

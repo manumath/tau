@@ -109,6 +109,39 @@ La sigla se acepta en mayúsculas o minúsculas.
 El programa no lleva el nombre de quien lo escribió (decisión del 14-dic-2026). No salen los borradores, los apuntes ni los
 exámenes pasados.
 
+## Docentes
+
+Salen todos los que tienen **vínculo vigente con la Carrera** (titulares, contratados, interinos e invitados) y la cuenta
+activa, por apellido. Sale lo institucional; lo personal (foto, resumen, identificadores, publicaciones) solo si la persona
+activó «Perfil público», y entonces está en `perfil_investigador` (decisiones del 15-dic-2026). Nunca salen el correo, la
+categoría, la carga horaria, la fecha de nacimiento ni el vínculo. Es parte del módulo de planes de estudio.
+
+### `GET /api/v1/docentes`
+
+`[{id, nombres, apellidos, grado, cargo, perfil_investigador}]`
+
+| Campo | Significado |
+|---|---|
+| `grado` | El grado académico de mayor nivel («Doctorado», «Maestría»…) o `null` |
+| `cargo` | «Docente Investigador» si tiene carga de investigación, si no «Docente» |
+| `perfil_investigador` | Dirección de `/api/v1/investigadores/{id}` si publica su perfil; si no, `null` |
+
+### `GET /api/v1/docentes/{id}`
+
+Lo anterior más:
+
+| Campo | Significado |
+|---|---|
+| `foto` | Dirección de la foto, solo con perfil público; si no, `null` |
+| `grados` | `[{nivel, titulo, institucion, pais, anio}]`, del de mayor nivel al menor |
+| `gestion` | La gestión que se dicta hoy, `{codigo, nombre}` (p. ej. `I-2027`, «Primer semestre 2027»), o `null` si no hay ninguna en curso o el módulo de oferta está apagado. Una gestión en planificación no sale |
+| `materias` | Lo que dicta en esa gestión: `[{sigla, nombre, paralelo, rol}]`, con `rol` `titular` o `auxiliar`. Sin historial |
+| `tesis_dirigidas` | Trabajos **defendidos** que dirigió, del más reciente al más antiguo: `[{titulo, tesista, anio, nivel, programa}]`. `nivel` es «Licenciatura», «Maestría» o «Doctorado» |
+
+Las tesis salen de las «Tesis dirigidas» publicadas en Investigación (el docente figura después del tesista) y de los
+proyectos de grado defendidos de los que fue tutor; si un trabajo está en los dos lados, sale una vez. Un trabajo en curso
+no sale nunca.
+
 ## Investigación
 
 Salen solo los investigadores que activaron «Perfil público».

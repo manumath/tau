@@ -1,0 +1,123 @@
+"""API pública de los docentes (PLAN §76, etapa 2): quién sale, qué sale y qué no."""
+from datetime import date, timedelta
+
+from app.comun import estudiantes, modulos, usuarios, vinculos
+from app.comun.db import get_db
+from tests.conftest import PASS_TEMP
+
+
+def _persona(email, nombres, apellidos, categoria="titular", desde="2020-01-01", hasta=None, activo=True):
+    uid = usuarios.crear(email, nombres, apellidos, PASS_TEMP)["id"]
+    if categoria:
+        assert vinculos.agregar(uid, categoria, desde, hasta) == []
+    if not activo:
+        get_db().execute("UPDATE usuario SET activo = 0 WHERE id = ?", [uid])
+    return uid
+
+
+def _gestion(estado="activa", desplazamiento=20):
+    hoy = date.today()
+    return get_db().t.gestion_academica.insert(
+        anio=hoy.year + desplazamiento, tipo="I", estado=estado,
+        fecha_inicio=(hoy - timedelta(days=30)).isoformat(), fecha_fin=(hoy + timedelta(days=30)).isoformat())["id"]
+
+
+def _dicta(uid, gid, paralelo="A", retirada=False):
+    db = get_db()
+    aid = db.q("SELECT id FROM asignatura ORDER BY sigla LIMIT 1")[0]["id"]
+    oid = db.t.oferta.insert(gestion_id=gid, asignatura_id=aid, paralelo=paralelo,
+                             retirada_en=date.today().isoformat() if retirada else None)["id"]
+    db.t.oferta_docente.insert(oferta_id=oid, usuario_id=uid, rol="titular")
+
+
+def _tesista(nombres, nivel, desde, hasta):
+    db = get_db()
+    ext = db.t.persona_externa.insert(nombres=nombres, apellidos="Tesista", email="no-publicar@test.cl")["id"]
+    db.t.estudiante.insert(externo_id=ext, nivel=nivel, desde=desde, hasta=hasta, titulado=1)
+    return ext
+
+
+def _tesis(director, tesista, titulo, anio, estado="publicado"):
+    db = get_db()
+    tipo = db.q("SELECT id FROM tipo_producto WHERE nombre = ?", [estudiantes.TIPO_TESIS])[0]["id"]
+    pid = db.t.producto.insert(tipo_id=tipo, titulo=titulo, anio=anio, estado_publicacion=estado,
+                               medio="Maestría en Matemática", creado_por=director)["id"]
+    db.t.producto_autor.insert(producto_id=pid, orden=1, externo_id=tesista)
+    db.t.producto_autor.insert(producto_id=pid, orden=2, investigador_id=director)
+
+
+def _tramite(tutor, tesista, titulo, estado="defendido"):
+    get_db().t.tramite_grado.insert(externo_id=tesista, tipo="final", titulo=titulo, tutor_id=tutor, estado=estado,
+                                    defensa_en="2025-11-20" if estado == "defendido" else None)
+
+
+def _apagar(clave):
+    for d in modulos.dependientes_activos(clave):
+        _apagar(d.clave)
+    assert modulos.cambiar(clave, False, None)[0] == []
+
+
+def test_salen_solo_docentes_con_vinculo_vigente(client):
+    ada = _persona("ada@test.cl", "Ada", "Lovelace")
+    vencido = _persona("vencido@test.cl", "Viejo", "Contrato", "contratado", "2019-01-01", "2019-12-31")
+    externo = _persona("externo@test.cl", "Ext", "Erno", "externo")
+    inactivo = _persona("inactivo@test.cl", "In", "Activo", activo=False)
+    sin_vinculo = _persona("sin@test.cl", "Sin", "Vinculo", categoria=None)
+    r = client.get("/api/v1/docentes")
+    assert r.status_code == 200 and r.headers["access-control-allow-origin"] == "*"
+    ids = {d["id"] for d in r.json()}
+    assert ada in ids and not {vencido, externo, inactivo, sin_vinculo} & ids
+    d = next(d for d in r.json() if d["id"] == ada)
+    assert set(d) == {"id", "nombres", "apellidos", "grado", "cargo", "perfil_investigador"}   # ni correo ni categoría
+    for uid in (vencido, externo, inactivo, sin_vinculo, 999999):
+        assert client.get(f"/api/v1/docentes/{uid}").status_code == 404
+
+
+def test_ficha_con_grados_materias_y_tesis(client):
+    ada = _persona("ada@test.cl", "Ada", "Lovelace")
+    db = get_db()
+    db.t.grado_academico.insert(usuario_id=ada, nivel="doctorado", titulo="Doctora en Matemática",
+                                institucion="Universidad de Prueba", pais="Chile", anio=2015)
+    gid = _gestion()
+    _dicta(ada, gid)
+    _dicta(ada, gid, "B", retirada=True)                       # retirada: no sale
+    _dicta(ada, _gestion("planificacion", 21))                 # gestión en planificación: no sale (y no es la en curso)
+    maria = _tesista("María", "maestria", 2022, 2024)
+    _tesis(ada, maria, "Grupos de Lie", 2024)
+    _tesis(ada, maria, "Tesis en curso", 2026, estado="en_preparacion")
+    juan = _tesista("Juan", "licenciatura", 2019, 2025)
+    _tramite(ada, juan, "Grafos aleatorios")
+    _tramite(ada, maria, "Grupos de Lie")                     # el mismo trabajo registrado dos veces: sale una
+    _tramite(ada, juan, "Trámite abierto", estado="en_revision")
+
+    d = client.get(f"/api/v1/docentes/{ada}").json()
+    assert d["grado"] == "Doctorado" and d["perfil_investigador"] is None and d["foto"] is None
+    assert d["grados"] == [{"nivel": "Doctorado", "titulo": "Doctora en Matemática", "institucion": "Universidad de Prueba",
+                            "pais": "Chile", "anio": 2015}]
+    assert d["gestion"]["codigo"] == f"I-{date.today().year + 20}"
+    assert [m["paralelo"] for m in d["materias"]] == ["A"] and d["materias"][0]["rol"] == "titular"
+    assert d["tesis_dirigidas"] == [
+        {"titulo": "Grafos aleatorios", "tesista": "Juan Tesista", "anio": 2025, "nivel": "Licenciatura", "programa": None},
+        {"titulo": "Grupos de Lie", "tesista": "María Tesista", "anio": 2024, "nivel": "Maestría",
+         "programa": "Maestría en Matemática"}]
+    assert "no-publicar@test.cl" not in client.get(f"/api/v1/docentes/{ada}").text
+
+
+def test_enlace_al_perfil_publico_solo_si_lo_activo(client):
+    ada = _persona("ada@test.cl", "Ada", "Lovelace")
+    assert client.get(f"/api/v1/docentes/{ada}").json()["perfil_investigador"] is None
+    get_db().execute("UPDATE investigador SET perfil_publico = 1 WHERE usuario_id = ?", [ada])
+    d = client.get(f"/api/v1/docentes/{ada}").json()
+    assert d["perfil_investigador"].endswith(f"/api/v1/investigadores/{ada}")
+
+
+def test_con_modulos_apagados(client):
+    ada = _persona("ada@test.cl", "Ada", "Lovelace")
+    _dicta(ada, _gestion())
+    _tramite(ada, _tesista("Juan", "licenciatura", 2019, 2025), "Grafos aleatorios")
+    _apagar("oferta")
+    _apagar("grado")
+    d = client.get(f"/api/v1/docentes/{ada}").json()
+    assert d["gestion"] is None and d["materias"] == [] and d["tesis_dirigidas"] == []
+    _apagar("planes")
+    assert client.get("/api/v1/docentes").status_code == 404

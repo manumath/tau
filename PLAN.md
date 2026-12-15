@@ -4853,3 +4853,36 @@ El formato de cada respuesta está en `docs/api-publica.md`.
 
 Al construirla se vio que el plan cargado de la instancia no trae título, perfil de egreso, competencias ni menciones: la
 Dirección de Carrera los completa en TAU y desde entonces salen solos en la web.
+
+### Decisiones del usuario para las etapas 2 y 3 (15-dic-2026)
+Perfiles de docentes:
+1. **Tesis dirigidas:** salen el nombre del tesista, el título, el año y el nivel (licenciatura, maestría o doctorado), y
+   **solo las defendidas**. Un trabajo en curso no sale nunca.
+2. **Quién dicta cada materia:** solo la **gestión en curso**, sin historial.
+3. **Qué docentes salen:** todos los que tienen **vínculo vigente con la Carrera**, con sus datos institucionales (nombre,
+   grados académicos, materias, tesis dirigidas). Lo personal (foto, resumen, identificadores, publicaciones) sale solo si
+   la persona activó su perfil público.
+
+Instituto:
+4. **Proyectos:** sale la **fuente** de financiamiento, no el monto.
+5. **Participantes:** docentes e investigadores siempre; estudiantes solo si están como asistentes designados.
+6. **Comunicados y eventos:** salen solo los que llevan marcada la casilla «publicar en la web»; ninguno sale por defecto.
+7. **Eventos:** primero un anuncio (título, fechas, lugar, descripción). El programa detallado al estilo Indico, más adelante
+   si el Instituto lo pide.
+
+### Etapa 2 (hecha, 15-dic-2026): perfiles de docentes
+`GET /api/v1/docentes` y `/api/v1/docentes/{id}`; lógica en `app/academico/docentes_publico.py`, rutas en
+`app/academico/rutas/api_docentes.py`, en el módulo `planes` (es la base de Docencia; apagado, la API responde 404). Aplica
+las decisiones 1 a 3:
+- Los docentes son las personas activas con vínculo vigente con la Carrera, salvo la categoría «externo». No sale la
+  categoría ni la carga (son datos del contrato), ni el correo ni la fecha de nacimiento.
+- Las materias son las de la gestión cuyas fechas cubren hoy y que no está en planificación, con el módulo de oferta activo.
+- Las tesis dirigidas (`estudiantes.tesis_dirigidas`, en `app/comun` porque juntan dos módulos) salen de los productos «Tesis
+  dirigida» publicados (módulo de investigación) y de los trámites de grado defendidos de los que fue tutor (módulo de
+  proyectos de grado); el nivel es el del periodo de estudios del tesista, y un trámite con el mismo título que un producto
+  no se repite. Decisión del agente, a confirmar: salen para **todo** docente, active o no su perfil público, porque dirigir
+  tesis es una función académica y no un dato personal.
+- Lo personal sigue en `/api/v1/investigadores/{id}`; la ficha del docente da el enlace (`perfil_investigador`) solo si la
+  persona activó su perfil público.
+- Privacidad: tratamiento nuevo «Docentes y trabajos de grado en la web» (`privacidad.TRATAMIENTOS["web"]`, módulo `planes`)
+  y el de «Perfil» dice ahora que nombre, cargo y grados salen en la web.

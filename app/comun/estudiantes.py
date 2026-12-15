@@ -6,7 +6,7 @@ en tesis, publicaciones, proyectos y actividades.
 - Tesis dirigida: producto del tipo «Tesis dirigida» con el tesista entre sus autores; los autores
   del instituto son quienes la dirigen. En curso = «en preparación»; defendida = «publicado».
 """
-from app.comun import config
+from app.comun import config, modulos
 from app.comun.db import AHORA, get_db, sin_tildes, transaccion
 
 NIVELES = {"licenciatura": "Licenciatura", "maestria": "Maestría", "doctorado": "Doctorado"}
@@ -320,3 +320,49 @@ def requiere(auth: dict):
     if not consintio(externo):
         return None, Response("Primero acepte el uso de sus datos.", status_code=403)
     return externo, None
+
+
+# --- Tesis dirigidas para la web pública (PLAN §76) ---------------------------------------------------------------------
+
+def _nivel_tesista(externo_id: int | None, anio: int | None) -> str | None:
+    """Nivel de estudios del tesista ese año (el periodo que lo cubre; si ninguno, el último registrado)."""
+    if not externo_id:
+        return None
+    ps = periodos(externo_id)
+    p = next((p for p in reversed(ps) if anio and p["desde"] <= anio <= (p["hasta"] or anio)), ps[-1] if ps else None)
+    return NIVELES.get(p["nivel"]) if p else None
+
+
+def tesis_dirigidas(uid: int) -> list[dict]:
+    """Tesis y proyectos de grado **defendidos** que dirigió la persona (decisión del 15-dic-2026): título, tesista, año,
+    nivel y programa. Salen de dos lados, cada uno con su módulo activo: los productos «Tesis dirigida» publicados en
+    que figura después del tesista (investigación) y los trámites de grado defendidos de los que fue tutor (proyectos
+    de grado). Si un trámite tiene el mismo título que un producto, se cuenta una vez. Nunca sale un trabajo en curso."""
+    db, res = get_db(), []
+    if modulos.activo("investigacion"):
+        for f in db.q("""SELECT p.id, p.titulo, p.anio, p.medio FROM producto p JOIN tipo_producto t ON t.id = p.tipo_id
+                         JOIN producto_autor pa ON pa.producto_id = p.id
+                         WHERE t.nombre = ? AND p.estado_publicacion = 'publicado' AND pa.investigador_id = ?
+                           AND pa.orden > (SELECT MIN(orden) FROM producto_autor WHERE producto_id = p.id)
+                         ORDER BY p.anio DESC, p.id DESC""", [TIPO_TESIS, uid]):
+            t = db.q("""SELECT COALESCE(e.nombres, u.nombres) AS nombres, COALESCE(e.apellidos, u.apellidos) AS apellidos,
+                               COALESCE(pa.externo_id, (SELECT id FROM persona_externa WHERE usuario_id = pa.investigador_id
+                                                        LIMIT 1)) AS externo_id
+                        FROM producto_autor pa LEFT JOIN persona_externa e ON e.id = pa.externo_id
+                        LEFT JOIN usuario u ON u.id = pa.investigador_id
+                        WHERE pa.producto_id = ? ORDER BY pa.orden LIMIT 1""", [f["id"]])[0]
+            res.append({"titulo": f["titulo"], "tesista": f"{t['nombres']} {t['apellidos']}", "anio": f["anio"],
+                        "nivel": _nivel_tesista(t["externo_id"], f["anio"]), "programa": f["medio"]})
+    if modulos.activo("grado"):
+        vistos = {sin_tildes(x["titulo"]).lower() for x in res}
+        for f in db.q("""SELECT t.titulo, t.modalidad, t.externo_id, COALESCE(t.defensa_en, t.cerrado_en) AS fecha,
+                                e.nombres, e.apellidos FROM tramite_grado t JOIN persona_externa e ON e.id = t.externo_id
+                         WHERE t.tipo = 'final' AND t.estado = 'defendido' AND t.tutor_id = ?
+                         ORDER BY fecha DESC, t.id DESC""", [uid]):
+            if sin_tildes(f["titulo"]).lower() in vistos:
+                continue
+            anio = int(f["fecha"][:4]) if f["fecha"] else None
+            res.append({"titulo": f["titulo"], "tesista": f"{f['nombres']} {f['apellidos']}", "anio": anio,
+                        "nivel": _nivel_tesista(f["externo_id"], anio) or NIVELES["licenciatura"],
+                        "programa": None})
+    return sorted(res, key=lambda x: -(x["anio"] or 0))

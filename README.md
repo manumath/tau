@@ -444,6 +444,8 @@ marcó como públicos en el marco de calidad (solo años cerrados, sin cifras co
 | `GET /api/v1/planes` | Planes de estudio vigentes y en proceso de cierre |
 | `GET /api/v1/planes/{id}` | Plan completo: perfil de egreso, competencias, menciones, malla por semestre, electivas y totales |
 | `GET /api/v1/asignaturas/{sigla}` | Asignatura en los planes publicados, con su programa analítico publicado |
+| `GET /api/v1/docentes` | Docentes con vínculo vigente con la Carrera |
+| `GET /api/v1/docentes/{id}` | Docente: grados, materias de la gestión en curso y tesis defendidas que dirigió |
 
 La API responde con `Access-Control-Allow-Origin: *`, así la web de la Carrera y del Instituto puede consumirla (PLAN §76). El
 formato de cada respuesta está en [docs/api-publica.md](docs/api-publica.md); las respuestas se arman con `app/comun/api.py`.

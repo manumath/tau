@@ -8,8 +8,9 @@ MODULOS = (
     Modulo(
         "planes", "Planes de estudio",
         "Reformas curriculares, planes, malla, menciones y equivalencias entre planes.",
-        area="Docencia", rutas=tuple(_R + m for m in ("planes", "malla", "competencias", "equivalencias", "vigencia", "api_planes")),
-        acciones=("revisar_planes", "elaborar_planes", "decidir_planes"),
+        area="Docencia", rutas=tuple(_R + m for m in ("planes", "malla", "competencias", "equivalencias", "vigencia",
+                                                  "api_planes", "api_docentes")),
+        acciones=("revisar_planes", "elaborar_planes", "decidir_planes"), privacidad=("web",),
         aportes={"menu": aportes.menu_planes, "busqueda": aportes.BUSQUEDA_PLANES}),
     Modulo(
         "oferta", "Oferta y asignación docente",

@@ -123,12 +123,26 @@ TRATAMIENTOS: dict[str, Tratamiento] = {
         "Perfil de docentes e investigadores",
         "Nombres, grados, categoría, producción, proyectos, identificadores (ORCID y otros), fecha de nacimiento y sexo.",
         "La gestión académica y científica de la Carrera y su difusión.",
-        "El personal de la Carrera, dentro del sistema. Fuera de él, solo si usted activa «Perfil público»: nombre, grados, "
-        "producción y proyectos (también en los datos abiertos). La fecha de nacimiento y el sexo los ven solo usted y la "
+        "El personal de la Carrera, dentro del sistema. Fuera de él, si tiene vínculo vigente con la Carrera, su nombre, "
+        "cargo y grados salen en la web de la Carrera (ver «Docentes y trabajos de grado en la web»); lo demás, solo si "
+        "usted activa «Perfil público»: producción y proyectos (también en los datos abiertos). La fecha de nacimiento y el "
+        "sexo los ven solo usted y la "
         "Administración del sistema; los informes usan tramos de edad y cifras agregadas.",
         "Mientras la persona tenga relación con la Carrera, y después como registro histórico de su producción.",
         "Su perfil lo ve el personal de la Carrera y, si usted lo publica, cualquier persona; la fecha de nacimiento y el sexo solo "
         "los ven usted y la Administración del sistema."),
+    "web": Tratamiento(
+        "Docentes y trabajos de grado en la web",
+        "De cada docente con vínculo vigente con la Carrera: nombres, cargo, grados académicos, las materias que dicta en la "
+        "gestión en curso y las tesis y proyectos de grado defendidos que dirigió. De cada uno de esos trabajos: título, año, "
+        "nivel y nombre de quien lo defendió.",
+        "Informar a estudiantes, postulantes y público sobre el cuerpo docente y los trabajos de grado de la Carrera.",
+        "Cualquier persona, en la web de la Carrera y del Instituto y en los datos abiertos. Nunca salen el correo, la "
+        "categoría ni la carga del docente, la fecha de nacimiento ni un trabajo que no se haya defendido.",
+        "Los datos del docente, mientras tenga vínculo vigente; sus materias, solo durante la gestión en curso; los trabajos "
+        "defendidos, como registro histórico.",
+        "Si usted es docente de la Carrera, su nombre, cargo, grados y materias salen en la web; si defendió un trabajo de "
+        "grado, su nombre y el título salen junto a quien lo dirigió."),
 }
 
 # Formularios que piden datos personales: (módulo de rutas, clave de TRATAMIENTOS). La prueba exige que el módulo llame a
