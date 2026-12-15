@@ -54,6 +54,30 @@ def test_proyectos_institucionales_sin_monto_ni_estudiantes_sueltos(app, gente):
     assert c.get("/api/v1/proyectos?estado=finalizado").json() == []
 
 
+def test_lineas_con_sus_integrantes(app, gente):  # noqa: F811
+    db = get_db()
+    area = db.t.area_investigacion.insert(nombre="Área de prueba TAU")["id"]
+    lid = db.t.linea_investigacion.insert(nombre="Grupos finitos", descripcion="Representaciones", area_id=area)["id"]
+    cerrada = db.t.linea_investigacion.insert(nombre="Línea antigua", vigente_hasta="2020-12-31")["id"]
+    for u in ("doc1", "doc2"):
+        db.t.investigador_linea.insert(usuario_id=gente[u]["id"], linea_id=lid)
+    db.execute("UPDATE usuario SET activo = 0 WHERE id = ?", [gente["doc2"]["id"]])
+    db.execute("UPDATE investigador SET perfil_publico = 1 WHERE usuario_id = ?", [gente["doc1"]["id"]])
+    inst = proyectos.crear(dict(nombre="Grafos", estado="vigente"), gente["doc1"]["id"], gente["dir"]["id"], tipo="institucional")
+    indiv = proyectos.crear(dict(nombre="Mío", estado="vigente"), gente["doc1"]["id"], gente["doc1"]["id"])
+    for pid in (inst, indiv):
+        db.t.proyecto_linea.insert(proyecto_id=pid, linea_id=lid)
+    c = TestClient(app)
+    lista = c.get("/api/v1/lineas").json()
+    assert [(x["nombre"], x["area"], x["n_integrantes"]) for x in lista if x["id"] in (lid, cerrada)] == [
+        ("Grupos finitos", "Área de prueba TAU", 1)]
+    ficha = c.get(f"/api/v1/lineas/{lid}").json()
+    assert ficha["integrantes"] == [{"nombres": "Doc1", "apellidos": "Prueba",
+                                     "perfil_investigador": f"/api/v1/investigadores/{gente['doc1']['id']}"}]
+    assert [p["nombre"] for p in ficha["proyectos"]] == ["Grafos"]
+    assert c.get(f"/api/v1/lineas/{cerrada}").status_code == 404
+
+
 def test_comunicados_solo_con_la_casilla(app, gente):  # noqa: F811
     d = _como(app, "dir@test.cl")
     manana = (datetime.now() + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M")
@@ -91,8 +115,10 @@ def test_con_los_modulos_apagados(app, gente):  # noqa: F811
         _apagar(clave)
     c = TestClient(app)
     assert c.get("/api/v1/proyectos").status_code == 404
+    assert c.get("/api/v1/lineas").status_code == 404
     assert c.get("/api/v1/comunicados").status_code == 404
 
 
 def test_privacidad_de_la_web():
     assert "asistentes de investigación" in TRATAMIENTOS["proyectos_web"].datos
+    assert "líneas de investigación" in TRATAMIENTOS["proyectos_web"].datos

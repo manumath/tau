@@ -180,6 +180,22 @@ Lo anterior más:
 | `contrapartes` | `[{institucion, pais}]` |
 | `participantes` | `[{nombres, apellidos, rol, interno, institucion, vigente, perfil_investigador}]`: `interno` es `true` para quien es de la Carrera o del Instituto (entonces `institucion` es `null`); para un colaborador, `institucion` es la suya. Salen docentes, investigadores y colaboradores de otras instituciones, y los **asistentes de investigación designados** (rol «Asistente de investigación»). Un estudiante que figura de otro modo (tesista, colaborador) no sale. `perfil_investigador` es la dirección de `/api/v1/investigadores/{id}` si la persona activó su perfil público; si no, `null` |
 
+### `GET /api/v1/lineas`
+
+Las líneas de investigación **vigentes**, por área y orden: `[{id, nombre, area, descripcion, vigente_desde, n_integrantes}]`.
+`area` es el área de investigación que las agrupa (o `null`).
+
+### `GET /api/v1/lineas/{id}`
+
+Lo anterior (salvo `n_integrantes`) más:
+
+| Campo | Contenido |
+|---|---|
+| `integrantes` | `[{nombres, apellidos, perfil_investigador}]`: los investigadores con la cuenta activa que se adscribieron a la línea en su perfil, por apellido. `perfil_investigador` como en los proyectos |
+| `proyectos` | `[{id, codigo, nombre, estado, url}]`: los proyectos institucionales de la línea que publica `/api/v1/proyectos` |
+
+Una línea que ya no rige o que todavía no rige da `404`.
+
 ### `GET /api/v1/comunicados?tipo=`
 
 Comunicados, convocatorias y eventos que quien publica marcó **«Publicar en la web»** (ninguno sale por defecto), ya

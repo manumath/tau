@@ -18,7 +18,7 @@ from app.investigacion import lineas, proyectos
 
 CLASES = {"investigacion": "Investigación", "interaccion_social": "Interacción social"}
 AMBITOS = {"nacional": "Nacional", "internacional": "Internacional"}
-_PUBLICABLE = "p.tipo = 'institucional' AND p.estado IN ('vigente', 'finalizado')"
+PUBLICABLE = "p.tipo = 'institucional' AND p.estado IN ('vigente', 'finalizado')"
 
 
 def _resumen(p: dict) -> dict:
@@ -29,7 +29,7 @@ def _resumen(p: dict) -> dict:
 
 def listar(estado: str = "") -> list[dict]:
     """Los proyectos publicables, vigentes primero y luego por fecha de inicio (más reciente primero)."""
-    filas = get_db().q(f"""SELECT p.* FROM proyecto p WHERE {_PUBLICABLE} AND (:e = '' OR p.estado = :e)
+    filas = get_db().q(f"""SELECT p.* FROM proyecto p WHERE {PUBLICABLE} AND (:e = '' OR p.estado = :e)
                            ORDER BY p.estado = 'finalizado', p.fecha_inicio DESC, p.nombre""", {"e": estado})
     return [_resumen(p) for p in filas]
 
@@ -43,7 +43,7 @@ def _estudiantes(externos: list[int]) -> set[int]:
               AND COALESCE(estado, '') <> 'titulado'""", externos)}
 
 
-def _publicos() -> set[int]:
+def publicos() -> set[int]:
     return {f["usuario_id"] for f in get_db().q(
         """SELECT i.usuario_id FROM investigador i JOIN usuario u ON u.id = i.usuario_id
            WHERE i.perfil_publico = 1 AND u.activo = 1""")}
@@ -52,7 +52,7 @@ def _publicos() -> set[int]:
 def participantes(pid: int) -> list[dict]:
     ps = proyectos.participantes(pid)
     estudiantes = _estudiantes([p["id"] for p in ps if not p["interno"]])
-    publicos = _publicos()
+    con_perfil = publicos()
     res = []
     for p in ps:
         if p["rol"] == "tesista" or (not p["interno"] and p["id"] in estudiantes):
@@ -60,7 +60,7 @@ def participantes(pid: int) -> list[dict]:
         res.append({"nombres": p["nombres"], "apellidos": p["apellidos"], "rol": proyectos.ROLES[p["rol"]],
                     "interno": bool(p["interno"]),
                     "institucion": None if p["interno"] else p.get("afiliacion") or None, "vigente": bool(p["vigente"]),
-                    "perfil_investigador": f"/api/v1/investigadores/{p['id']}" if p["interno"] and p["id"] in publicos
+                    "perfil_investigador": f"/api/v1/investigadores/{p['id']}" if p["interno"] and p["id"] in con_perfil
                     else None})
     for a in get_db().q("""SELECT pe.nombres, pe.apellidos, a.hasta FROM asistente_investigacion a
                            JOIN persona_externa pe ON pe.id = a.externo_id
@@ -72,7 +72,7 @@ def participantes(pid: int) -> list[dict]:
 
 
 def ficha(pid: int) -> dict | None:
-    filas = get_db().q(f"SELECT p.* FROM proyecto p WHERE p.id = ? AND {_PUBLICABLE}", [pid])
+    filas = get_db().q(f"SELECT p.* FROM proyecto p WHERE p.id = ? AND {PUBLICABLE}", [pid])
     if not filas:
         return None
     p = filas[0]

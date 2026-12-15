@@ -4941,3 +4941,11 @@ Aplica las decisiones 4 a 7. Rutas en `docs/api-publica.md`, sección «Institut
 - Privacidad: tratamiento nuevo «Proyectos institucionales en la web» (`proyectos_web`); «Perfil» y «Oportunidades» dicen
   ahora que el nombre sale en los proyectos institucionales (el comentario de la migración 0010, que decía que a los
   asistentes los ven solo el responsable y las direcciones, quedó superado por la decisión 5).
+
+### Etapa 5 (hecha, 15-dic-2026): líneas de investigación con sus integrantes
+Decisión del usuario (15-dic-2026): se publican las líneas de investigación con sus integrantes. `GET /api/v1/lineas` y
+`/api/v1/lineas/{id}` (`app/investigacion/lineas_publico.py`, módulo `investigacion`): solo las líneas **vigentes**, con
+su área y descripción; integrantes, los investigadores con cuenta activa adscritos en su perfil (`investigador_linea`),
+solo con su nombre y el enlace a su perfil si lo hizo público; y los proyectos institucionales publicables de la línea. El
+tratamiento de privacidad se llama ahora «Proyectos institucionales y líneas de investigación en la web».
+Quedan sin decidir para la web: las convocatorias a auxiliaturas y los indicadores públicos.

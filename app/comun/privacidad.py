@@ -94,7 +94,7 @@ TRATAMIENTOS: dict[str, Tratamiento] = {
         "Su postulación y el mensaje que escriba.",
         "Seleccionar a quienes postulan a la oportunidad.",
         "La Dirección de Carrera y la Coordinación académica. Si le seleccionan como asistente de investigación de un proyecto "
-        "institucional, su nombre sale en la web junto al proyecto (ver «Proyectos institucionales en la web»).",
+        "institucional, su nombre sale en la web junto al proyecto (ver «Proyectos institucionales y líneas de investigación en la web»).",
         "Se conservan con la convocatoria; puede retirar su postulación mientras está en curso.",
         "Su postulación y su mensaje los ven la Dirección de Carrera y la Coordinación académica; si le seleccionan como "
         "asistente de investigación, su nombre sale en la web del proyecto."),
@@ -127,7 +127,7 @@ TRATAMIENTOS: dict[str, Tratamiento] = {
         "La gestión académica y científica de la Carrera y su difusión.",
         "El personal de la Carrera, dentro del sistema. Fuera de él, si tiene vínculo vigente con la Carrera, su nombre, "
         "cargo y grados salen en la web de la Carrera (ver «Docentes y trabajos de grado en la web»), y su nombre y rol en los "
-        "proyectos institucionales (ver «Proyectos institucionales en la web»); lo demás, solo si "
+        "proyectos institucionales (ver «Proyectos institucionales y líneas de investigación en la web»); lo demás, solo si "
         "usted activa «Perfil público»: producción y proyectos (también en los datos abiertos). La fecha de nacimiento y el "
         "sexo los ven solo usted y la "
         "Administración del sistema; los informes usan tramos de edad y cifras agregadas.",
@@ -147,16 +147,17 @@ TRATAMIENTOS: dict[str, Tratamiento] = {
         "Si usted es docente de la Carrera, su nombre, cargo, grados y materias salen en la web; si defendió un trabajo de "
         "grado, su nombre y el título salen junto a quien lo dirigió."),
     "proyectos_web": Tratamiento(
-        "Proyectos institucionales en la web",
+        "Proyectos institucionales y líneas de investigación en la web",
         "De cada proyecto institucional vigente o finalizado: código, nombre, descripción, objetivos, fechas, líneas, "
         "instituciones contraparte y fuente de financiamiento; de quienes participan (docentes, investigadores, colaboradores "
-        "de otras instituciones y asistentes de investigación designados): nombres, rol e institución.",
+        "de otras instituciones y asistentes de investigación designados): nombres, rol e institución. De las líneas de "
+        "investigación vigentes: los nombres de los investigadores que se adscribieron a ellas en su perfil.",
         "Dar a conocer la investigación y la interacción social del Instituto y de la Carrera.",
         "Cualquier persona, en la web de la Carrera y del Instituto. Nunca salen el monto, el correo ni la carga horaria, ni "
         "los estudiantes que no fueron designados asistentes de investigación.",
         "Mientras el proyecto esté vigente y después como registro histórico.",
         "Si participa en un proyecto institucional, su nombre, rol e institución salen en la web; si es estudiante, solo "
-        "cuando le designan asistente de investigación."),
+        "cuando le designan asistente de investigación. Si se adscribe a una línea de investigación, su nombre sale en ella."),
 }
 
 # Formularios que piden datos personales: (módulo de rutas, clave de TRATAMIENTOS). La prueba exige que el módulo llame a
