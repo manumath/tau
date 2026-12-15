@@ -242,3 +242,21 @@ Lo anterior más:
 | `postular` | Dirección de TAU donde el estudiante postula (con su cuenta) |
 
 Nunca salen los postulantes, las calificaciones, la comisión ni los designados.
+
+## Indicadores de calidad
+
+### `GET /api/v1/indicadores`
+
+Lo mismo que muestra la página pública `/publico/indicadores`: los indicadores del marco de calidad de la Carrera que la
+Dirección de Carrera marcó como públicos, con sus cifras en los años que ya **cerró** (no cambian después).
+
+| Campo | Contenido |
+|---|---|
+| `unidad`, `marco` | Nombre de la Carrera y del marco de calidad (`null` si aún no hay nada publicado) |
+| `anios` | Años cerrados que se publican, del más antiguo al más reciente |
+| `min_base` | Base mínima para publicar una cifra (hoy 5) |
+| `dimensiones` | `[{codigo, nombre, indicadores}]` |
+| `indicadores` | `[{codigo, nombre, formula, unidad_medida, cifras}]`; `unidad_medida` es p. ej. «%» o «número» |
+| `cifras` | `[{anio, valor, n, meta, estado, oculta}]`, una por año de `anios`. `n` es la base (cuántos estudiantes, respuestas…). `estado` es «Cumple la meta», «No cumple la meta», «Sin meta», «Informativo» o «Sin dato». Con `oculta: true` la cifra se calculó sobre menos de `min_base` personas o casos y no se publica (`valor` y `n` son `null`): la web debe decir «n < 5», no «sin dato» |
+
+Nunca sale el detalle de una cifra, su fuente ni sus notas.

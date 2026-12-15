@@ -4955,4 +4955,9 @@ Decisión del usuario (15-dic-2026): se publican las convocatorias a auxiliatura
 con lo que dice la convocatoria (gestión, modalidad, reglamento, resoluciones, fechas, recepción, requisitos e ítems con su
 fase) y la dirección de TAU donde se postula. Decisión del agente, aceptada por el usuario el 15-dic-2026: no salen los resultados con nombres (los
 designados), ni postulantes, notas o comisión; publicar los resultados pide una decisión nueva.
-Queda sin decidir para la web: los indicadores públicos.
+
+### Etapa 7 (hecha, 15-dic-2026): indicadores públicos
+Decisión del usuario (15-dic-2026): se publican los indicadores públicos. `GET /api/v1/indicadores` (en
+`app/calidad/rutas/publico.py`, junto a la página `/publico/indicadores`) entrega exactamente lo que ya mostraba esa
+página (PLAN §57, etapa 9): los indicadores marcados como públicos, solo en los años cerrados, sin detalle, fuente ni notas,
+y con la cifra oculta si su base es menor que 5. Con esta etapa la web tiene todas las secciones previstas en el §76.

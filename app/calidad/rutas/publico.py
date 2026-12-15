@@ -1,9 +1,11 @@
-"""Página pública de indicadores de calidad (PLAN §57, etapa 9), sin sesión: ver `app/calidad/publico.py`."""
+"""Página pública de indicadores de calidad (PLAN §57, etapa 9) y su API para la web (PLAN §76, etapa 7), sin sesión: ver
+`app/calidad/publico.py`. La API entrega exactamente lo que muestra la página."""
 from fasthtml.common import A, APIRouter, Div, P, Span, Table, Tbody, Td, Th, Thead, Tr
 from monsterui.all import H2, H3, Card, TextPresets
 
-from app.calidad import publico
+from app.calidad import indicadores, publico
 from app.calidad.rutas.indicadores import cifra, numero
+from app.comun.api import json_publico
 from app.comun.componentes.publica import pagina_publica
 
 rt = APIRouter()
@@ -54,3 +56,23 @@ def get():
         P(A("Perfiles de los investigadores", href="/publico/investigadores", cls="text-primary hover:underline"),
           cls="text-sm mt-8"),
         pie=f"{x['unidad']['nombre']} · Indicadores publicados por la Dirección de Carrera.")
+
+
+def _cifra_api(anio: int, x: dict) -> dict:
+    return {"anio": anio, "valor": x["valor"], "n": x["n"], "meta": x["meta"],
+            "estado": indicadores.ESTADOS[x["estado"]], "oculta": x["oculta"]}
+
+
+@rt("/api/v1/indicadores")
+def get():
+    x = publico.datos()
+    if not x or not x["anios"] or not x["dimensiones"]:
+        return json_publico({"unidad": None, "marco": None, "anios": [], "min_base": publico.MIN_BASE, "dimensiones": []})
+    return json_publico({
+        "unidad": x["unidad"]["nombre"], "marco": x["marco"]["nombre"], "anios": x["anios"], "min_base": publico.MIN_BASE,
+        "dimensiones": [{"codigo": d["codigo"], "nombre": d["nombre"],
+                         "indicadores": [{"codigo": i["codigo"], "nombre": i["nombre"], "formula": i["formula"],
+                                          "unidad_medida": i["unidad_medida"],
+                                          "cifras": [_cifra_api(a, i["cifras"][a]) for a in x["anios"]]}
+                                         for i in d["indicadores"]]}
+                        for d in x["dimensiones"]]})
