@@ -107,7 +107,7 @@ def get(auth):
     miembro = grado.de_miembro(auth["id"])
     if not (gestor or tutorados or miembro):
         return no_autorizado()
-    todos = grado.listar() if gestor else []
+    todos = grado.listar(auth) if gestor else []
     toca = [le_toca(f"{t['que']}: {t['nombres']} {t['apellidos']}", f"{BASE}/{t['id']}",
                     f"{grado.TIPOS[t['tipo']]} «{t['titulo']}» · {'vence' if t['que'] == 'Su informe' else 'defensa'} el {fecha(t['cuando'])}")
             for t in pendientes]
@@ -128,8 +128,8 @@ def get(auth):
                                     Td(fecha(t["plazo"]) if t["estado"] == "en_revision" else "")) for t in filas]),
                          cls="uk-table uk-table-divider uk-table-small text-sm min-w-[40rem]"), cls="overflow-x-auto")
     return pagina(
-        "Proyectos de grado",
-        H2("Proyectos de grado"),
+        "Trabajos de grado",
+        H2("Trabajos de grado"),
         P("Perfiles y documentos finales: visto bueno del tutor, designación del tribunal, revisión en "
           f"{grado.DIAS_REVISION} días hábiles, resolución y defensa.", cls=(TextPresets.muted_sm, "mb-4")),
         tarjeta("Le toca a usted", Div(*toca, cls="space-y-2"), cls="mb-6") if toca else "",
@@ -153,7 +153,7 @@ def _acciones(auth, t):
                                formulario(f"{url}/tutor", area("Comentario (obligatorio si lo devuelve)", "comentario", "", 3),
                                           Div(_decision("Devolver al estudiante", "devolver"), _decision("Dar el visto bueno", "aprobar", True),
                                               cls="flex flex-wrap justify-end gap-2"))))
-    if t["estado"] == "enviado" and grado.gestiona(auth):
+    if t["estado"] == "enviado" and grado.gestiona(auth, t):
         opciones = [u for u in grado.tutores() if u["id"] != t["tutor_id"]]
         bloques.append(tarjeta("Designar el tribunal",
                                formulario(f"{url}/tribunal",
@@ -185,14 +185,14 @@ def _acciones(auth, t):
                        P("El estudiante recibe los informes de todo el tribunal juntos, cuando el último miembro envía el suyo.",
                          cls=TextPresets.muted_sm),
                        Div(enviar("Firmar y enviar informe"), cls="flex justify-end"))))
-    if t["estado"] == "favorable" and t["tipo"] == "perfil" and grado.gestiona(auth):
+    if t["estado"] == "favorable" and t["tipo"] == "perfil" and grado.gestiona(auth, t):
         bloques.append(tarjeta("Aprobar el perfil",
                                formulario(f"{url}/resolucion", LabelInput("Número de la resolución", id="numero", required=True,
                                                                           maxlength="120"),
                                           Div(enviar("Registrar y aprobar"), cls="flex justify-end")),
                                P("El PDF de la resolución es opcional:", cls=(TextPresets.muted_sm, "mt-3")),
                                subir(f"{url}/archivo", "Adjuntar PDF")))
-    if t["estado"] == "favorable" and t["tipo"] == "final" and grado.gestiona(auth):
+    if t["estado"] == "favorable" and t["tipo"] == "final" and grado.gestiona(auth, t):
         bloques.append(tarjeta("Programar la defensa",
                                formulario(f"{url}/defensa",
                                           Div(LabelInput("Reunión del tribunal con el postulante y el tutor (art. 34)", id="reunion_en",
@@ -225,8 +225,8 @@ def get(auth, tid: int):
     nota = grado.nota_final(tid)
     return pagina(
         f"{grado.TIPOS[t['tipo']]} de {t['nombres']} {t['apellidos']}",
-        A("← Proyectos de grado", href=BASE, cls="text-sm text-primary"),
-        Div(Span(f"{grado.TIPOS[t['tipo']]} · {grado.MODALIDADES[t['modalidad']]}", cls="text-xs font-semibold uppercase text-primary"),
+        A("← Trabajos de grado", href=BASE, cls="text-sm text-primary"),
+        Div(Span(f"{grado.TIPOS[t['tipo']]} · {grado.nombre_trabajo(t)}" + (f" · {t['programa']}" if t['programa'] else ""), cls="text-xs font-semibold uppercase text-primary"),
             H2(t["titulo"]),
             P(f"{t['nombres']} {t['apellidos']}" + (f" · RU {t['ru']}" if t["ru"] else "") +
               (f" · Tutor: {t['tutor_nombres']} {t['tutor_apellidos']}" if t["tutor_id"] else ""), cls=TextPresets.muted_sm),
@@ -271,7 +271,7 @@ def post(auth, sess, tid: int, decision: str = "", comentario: str = ""):
 @rt(f"{BASE}/{{tid}}/tribunal")
 async def post(auth, sess, req, tid: int):
     t = _visible(auth, tid)
-    if not t or not grado.gestiona(auth):
+    if not t or not grado.gestiona(auth, t):
         return no_autorizado()
     f = await req.form()
     errores = grado.designar_tribunal(t, [int(x) for x in f.getlist("miembros") if str(x).isdigit()], auth["id"])
@@ -303,7 +303,7 @@ async def post(auth, sess, req, tid: int):
 @rt(f"{BASE}/{{tid}}/resolucion")
 def post(auth, sess, tid: int, numero: str = ""):
     t = _visible(auth, tid)
-    if not t or not grado.gestiona(auth):
+    if not t or not grado.gestiona(auth, t):
         return no_autorizado()
     errores = grado.registrar_resolucion(t, numero)
     for e in errores:
@@ -317,7 +317,7 @@ def post(auth, sess, tid: int, numero: str = ""):
 @rt(f"{BASE}/{{tid}}/archivo")
 async def post(auth, sess, tid: int, archivo: UploadFile = None):
     t = _visible(auth, tid)
-    if not t or not grado.gestiona(auth):
+    if not t or not grado.gestiona(auth, t):
         return no_autorizado()
     contenido, error = await leer_archivo(archivo)
     if not error:
@@ -332,7 +332,7 @@ async def post(auth, sess, tid: int, archivo: UploadFile = None):
 @rt(f"{BASE}/{{tid}}/defensa")
 def post(auth, sess, tid: int, reunion_en: str = "", defensa_en: str = ""):
     t = _visible(auth, tid)
-    if not t or not grado.gestiona(auth):
+    if not t or not grado.gestiona(auth, t):
         return no_autorizado()
     for e in grado.registrar_defensa(t, reunion_en, defensa_en):
         add_toast(sess, e, "error")
@@ -380,7 +380,7 @@ def get(auth, tid: int):
                       cls="uk-btn uk-btn-default uk-btn-sm gap-1 no-imprimir"), cls="flex justify-end"),
         Div(P(config.UNIVERSIDAD, cls="font-semibold"), P(config.FACULTAD), P(config.NOMBRE_CARRERA), cls="text-center text-sm"),
         H2("Acta de defensa", cls="text-center mt-4"),
-        P(f"{grado.MODALIDADES[t['modalidad']]}: «{t['titulo']}»", cls="text-center text-sm"),
+        P(f"{grado.nombre_trabajo(t)}: «{t['titulo']}»", cls="text-center text-sm"),
         P(f"Postulante: {t['nombres']} {t['apellidos']}" + (f" · RU {t['ru']}" if t["ru"] else "") +
           f" · Tutor: {t['tutor_nombres']} {t['tutor_apellidos']}", cls="text-center text-sm"),
         P(f"Fecha de la defensa: {fecha(t['defensa_en'])}", cls="text-center text-sm mb-4"),
@@ -407,8 +407,8 @@ def get(auth):
     con_final = aprobado and any(t["tipo"] == "final" and t["perfil_id"] == aprobado["id"] and t["estado"] != "reprobado"
                                  for t in tramites)
     return pagina(
-        "Proyecto de grado",
-        H2("Proyecto de grado"),
+        "Trabajo de grado",
+        H2("Trabajo de grado"),
         P("Prepare aquí su perfil: el sistema le genera la nota de presentación y el perfil en LaTeX con la plantilla de la "
           "Carrera. Su tutor da el visto bueno, la Dirección designa el tribunal y usted responde sus observaciones aquí "
           "mismo.", cls=(TextPresets.muted_sm, "mb-4 max-w-3xl")),
@@ -424,14 +424,29 @@ def get(auth):
         usuario=auth)
 
 
-def _form_nuevo(tema: dict | None = None):
-    """`tema`: un tema del banco que el docente aceptó (PLAN §67): parte con su título, su modalidad y su tutor(a)."""
-    modalidad = tema["modalidad"] if tema and tema["modalidad"] in grado.MODALIDADES else "proyecto_grado"
+def _modalidad(nombre: str, opciones: dict, valor, disabled=None):
+    """La modalidad: una lista si el nivel admite varias; si admite una, solo su nombre (y el valor, oculto)."""
+    if len(opciones) == 1:
+        k, n = next(iter(opciones.items()))
+        return Div(P("Modalidad", cls="text-sm font-medium"), P(n, cls="text-sm py-2"),
+                   fh.Input(type="hidden", name=nombre, value=k))
+    return seleccion("Modalidad", nombre, list(opciones.items()), valor, disabled=disabled)
+
+
+def _form_nuevo(externo: int, tema: dict | None = None):
+    """`tema`: un tema del banco que el docente aceptó (PLAN §67): parte con su título, su modalidad y su tutor(a). Quien
+    estudia dos programas (la licenciatura terminada y la maestría) elige en cuál se gradúa."""
+    programas = grado.programas_de(externo)
+    niveles = {p["nivel"] for p in programas} or {"licenciatura"}
+    opciones = grado.modalidades(next(iter(niveles))) if len(niveles) == 1 else grado.todas_las_modalidades()
+    modalidad = tema["modalidad"] if tema and tema["modalidad"] in opciones else next(iter(opciones), "proyecto_grado")
     return formulario(
         EST,
         LabelInput("Título del trabajo", id="titulo", required=True, maxlength="300", value=tema["titulo"] if tema else "",
                    placeholder="Puede usar LaTeX: Existencia global para $iu_t + \\Delta u = 0$"),
-        Div(seleccion("Modalidad", "modalidad", list(grado.MODALIDADES.items()), modalidad),
+        seleccion("Programa en que se gradúa", "programa_id", [(p["id"], p["nombre"]) for p in programas], None,
+                  vacio="— Elija —") if len(programas) > 1 else "",
+        Div(_modalidad("modalidad", opciones, modalidad),
             seleccion("Tutor(a)", "tutor_id", [(u["id"], f"{u['apellidos']}, {u['nombres']}") for u in grado.tutores()],
                       tema["docente_id"] if tema else None, vacio="— Elija —"),
             cls="grid grid-cols-1 sm:grid-cols-2 gap-4"),
@@ -451,10 +466,10 @@ def get(auth, tema: str = ""):
         return error
     from app.servicios import temas
     elegido = temas.aceptado_para(externo, int(tema)) if tema.isdigit() else None
-    return pagina("Nuevo perfil", A("← Proyecto de grado", href=EST, cls="text-sm text-primary"), H2("Nuevo perfil"),
+    return pagina("Nuevo perfil", A("← Mis trámites de grado", href=EST, cls="text-sm text-primary"), H2("Nuevo perfil"),
                   P(f"Con el tema «{elegido['titulo']}» que aceptó {elegido['nombres']} {elegido['apellidos']}.",
                     cls=TextPresets.muted_sm) if elegido else "",
-                  Div(_form_nuevo(elegido), cls="max-w-3xl mt-4"), usuario=auth)
+                  Div(_form_nuevo(externo, elegido), cls="max-w-3xl mt-4"), usuario=auth)
 
 
 @rt(EST)
@@ -463,7 +478,7 @@ async def post(auth, sess, req):
     if error:
         return error
     f = await req.form()
-    tid, errores = grado.crear_perfil(externo, {k: f.get(k, "") for k in ("titulo", "modalidad", "tutor_id")},
+    tid, errores = grado.crear_perfil(externo, {k: f.get(k, "") for k in ("titulo", "modalidad", "tutor_id", "programa_id")},
                                       list(f.getlist("opcionales")))
     for e in errores:
         add_toast(sess, e, "error")
@@ -531,15 +546,15 @@ def get(auth, tid: int):
     else:
         secciones, opcionales = [], ""
     datos = Div(LabelInput("Título", id="titulo", value=t["titulo"], required=True, maxlength="300", disabled=not editable or None),
-                Div(seleccion("Modalidad", "modalidad", list(grado.MODALIDADES.items()), t["modalidad"], disabled=not editable or None),
+                Div(_modalidad("modalidad", grado.modalidades(t["nivel"]), t["modalidad"], disabled=not editable or None),
                     seleccion("Tutor(a)", "tutor_id", [(u["id"], f"{u['apellidos']}, {u['nombres']}") for u in grado.tutores()],
                               t["tutor_id"], "— Elija —", disabled=not editable or None),
                     cls="grid grid-cols-1 sm:grid-cols-2 gap-4"), cls="space-y-4")
     docs = grado.documentos(t)
     return pagina(
         grado.TIPOS[t["tipo"]],
-        A("← Proyecto de grado", href=EST, cls="text-sm text-primary"),
-        Div(H2(f"{grado.TIPOS[t['tipo']]} de {grado.MODALIDADES[t['modalidad']].lower()}"),
+        A("← Trabajo de grado", href=EST, cls="text-sm text-primary"),
+        Div(H2(f"{grado.TIPOS[t['tipo']]} de {grado.nombre_trabajo(t)}"),
             P(f"{t['nombres']} {t['apellidos']}" + (f" · RU {t['ru']}" if t["ru"] else "") +
               (f" · Tutor: {t['tutor_nombres']} {t['tutor_apellidos']}" if t["tutor_id"] else ""), cls=TextPresets.muted_sm),
             cls="space-y-1 my-4"),
@@ -715,9 +730,9 @@ def get(auth, tid: int):
         Div(P(latex._fecha(), cls="text-right"),
             P("Señor(a)", fh.Br(), f"Director(a) de la {config.NOMBRE_CARRERA}", fh.Br(), config.FACULTAD, fh.Br(), config.UNIVERSIDAD,
               fh.Br(), Span("Presente", cls="underline")),
-            P(Span(f"Ref.: Presentación de {que} de {grado.MODALIDADES[t['modalidad']].lower()}", cls="font-semibold"), cls="text-right"),
+            P(Span(f"Ref.: Presentación de {que} de {grado.nombre_trabajo(t)}", cls="font-semibold"), cls="text-right"),
             P("De mi mayor consideración:"),
-            P(f"Mediante la presente, me permito presentar a su autoridad {que} de {grado.MODALIDADES[t['modalidad']].lower()} "
+            P(f"Mediante la presente, me permito presentar a su autoridad {que} de {grado.nombre_trabajo(t)} "
               f"titulado «{t['titulo']}», bajo la tutoría de {t['tutor_nombres'] or ''} {t['tutor_apellidos'] or ''}, para su "
               "consideración y la designación del tribunal correspondiente."),
             P("Atentamente,"),

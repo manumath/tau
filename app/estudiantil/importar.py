@@ -1,7 +1,7 @@
 """Carga de cohortes desde un CSV del sistema de Seguimiento Académico (PLAN §49).
 
 Una fila por estudiante, sin materias ni notas. La clave es el registro universitario (RU): si ya existe
-se actualiza su periodo de licenciatura; si no, se busca a la persona por correo o por nombre y, si no
+se actualiza su periodo de ese nivel; si no, se busca a la persona por correo o por nombre y, si no
 figura, se registra. Columnas obligatorias: `ru`, `nombres`, `apellidos`, `cohorte` (AAAA-I o AAAA-II)
 y `estado`. Opcionales: `email`, `sexo`, `fecha_nacimiento` (solo se guarda la edad al ingreso),
 `via` (ordinaria o especial), `otra_ciudad`, `extranjero`, `colegio` (público o privado), `plan` («Plan 2017» o,
@@ -102,15 +102,17 @@ def _normal(texto: str) -> str:
     return " ".join(re.sub(r"[·\-–—:,()]", " ", sin_tildes(texto or "")).split())
 
 
-def planes_de_licenciatura() -> list[dict]:
-    return get_db().q("""SELECT pe.id, pe.nombre, pr.nombre AS programa FROM plan_estudios pe
-                         JOIN programa pr ON pr.id = pe.programa_id WHERE pr.nivel = 'licenciatura' AND pe.estado IN ('vigente', 'cierre')
+def planes_de_carga() -> list[dict]:
+    """Planes vigentes o en cierre de todos los niveles: la planilla trae también a los estudiantes de maestría, que se
+    reconocen por el programa que nombra su fila (PLAN §76, etapa 3)."""
+    return get_db().q("""SELECT pe.id, pe.nombre, pr.nombre AS programa, pr.nivel FROM plan_estudios pe
+                         JOIN programa pr ON pr.id = pe.programa_id WHERE pe.estado IN ('vigente', 'cierre')
                          ORDER BY pe.id""")
 
 
 def _plan(texto: str, planes: list[dict]) -> tuple[int | None, str | None]:
-    """Plan de licenciatura que nombra la celda → (id, problema). Vale «Plan 2017» o, para decir de qué programa,
-    «Licenciatura en Matemática Aplicada · Plan 2017». Varios programas pueden tener un plan con el mismo nombre: con
+    """Plan que nombra la celda → (id, problema). Vale «Plan 2017» o, para decir de qué programa,
+    «Licenciatura en Matemática Aplicada · Plan 2017» o «Maestría en Matemática · Plan 2017». Varios programas pueden tener un plan con el mismo nombre: con
     el nombre solo se toma el del programa en que la carga registra a los estudiantes (`programa_por_omision`), y si
     ese programa no lo tiene, es un error (no se adivina)."""
     t = _normal(texto)
@@ -123,7 +125,7 @@ def _plan(texto: str, planes: list[dict]) -> tuple[int | None, str | None]:
     if len(por_nombre) == 1:
         return por_nombre[0]["id"], None
     if not por_nombre:
-        return None, f"el plan «{texto.strip()}» no existe entre los planes de licenciatura del sistema"
+        return None, f"el plan «{texto.strip()}» no existe entre los planes del sistema"
     propio = _normal(estudiantes.programa_por_omision("licenciatura"))
     del_programa = [p for p in por_nombre if propio.startswith(_normal(p["programa"]) + " ") or propio == _normal(p["programa"])]
     if len(del_programa) == 1:
@@ -248,10 +250,12 @@ def _datos_fila(celda, planes: list[dict]) -> tuple[dict, list[str]]:
     return d, problemas
 
 
-def _buscar_persona(ru: str, email: str, nombres: str, apellidos: str) -> tuple[dict | None, dict | None, str | None]:
-    """→ (persona externa, periodo de licenciatura a actualizar, aviso)."""
+def _buscar_persona(ru: str, email: str, nombres: str, apellidos: str,
+                    nivel: str = "licenciatura") -> tuple[dict | None, dict | None, str | None]:
+    """→ (persona externa, periodo de ese nivel a actualizar, aviso). Una persona puede tener un periodo de licenciatura
+    y otro de maestría, aun con el mismo RU: el RU se busca dentro del nivel."""
     db = get_db()
-    por_ru = db.q("SELECT * FROM estudiante WHERE registro_universitario = ?", [ru])
+    por_ru = db.q("SELECT * FROM estudiante WHERE registro_universitario = ? AND nivel = ?", [ru, nivel])
     if por_ru:
         return db.q("SELECT * FROM persona_externa WHERE id = ?", [por_ru[0]["externo_id"]])[0], por_ru[0], None
     candidatos = []
@@ -260,7 +264,7 @@ def _buscar_persona(ru: str, email: str, nombres: str, apellidos: str) -> tuple[
     if (c := personas.externo_similar(nombres, apellidos)) and c["id"] not in [x["id"] for x in candidatos]:
         candidatos.append(c)
     for p in candidatos:
-        lic = [x for x in estudiantes.periodos(p["id"]) if x["nivel"] == "licenciatura" and x["del_programa"]]
+        lic = [x for x in estudiantes.periodos(p["id"]) if x["nivel"] == nivel and x["del_programa"]]
         if any(x["registro_universitario"] for x in lic):
             continue                                   # es otra persona con el mismo nombre
         return p, (lic[0] if lic else None), f"Se vincula con la ficha existente de {p['nombres']} {p['apellidos']}."
@@ -282,7 +286,8 @@ def leer(contenido: bytes) -> tuple[list[dict], list[str]]:
     if faltan:
         return [], [f"Faltan columnas: {', '.join(faltan)}. La primera fila debe tener los encabezados "
                     "(ru, nombres, apellidos, cohorte y estado son obligatorios)."]
-    planes = planes_de_licenciatura()
+    planes = planes_de_carga()
+    por_plan = {p["id"]: p for p in planes}
     filas, vistos, n = [], {}, 0
     for linea, registro in enumerate(lector, start=2):
         if not any(c.strip() for c in registro):
@@ -301,11 +306,14 @@ def leer(contenido: bytes) -> tuple[list[dict], list[str]]:
             problemas.append(f"el RU {ru} ya aparece en la fila {vistos[ru]}")
         vistos.setdefault(ru, linea)
         email = celda("email")
+        plan = por_plan.get(datos["plan_id"])
+        nivel = plan["nivel"] if plan else "licenciatura"
+        programa = plan["programa"] if plan else estudiantes.programa_por_omision("licenciatura")
         persona, periodo, aviso = (None, None, None)
         if not problemas:
-            persona, periodo, aviso = _buscar_persona(ru, email, celda("nombres"), celda("apellidos"))
+            persona, periodo, aviso = _buscar_persona(ru, email, celda("nombres"), celda("apellidos"), nivel)
         filas.append({"linea": linea, "ru": ru, "nombres": celda("nombres"), "apellidos": celda("apellidos"),
-                      "email": email, "datos": datos, "persona": persona, "periodo": periodo, "aviso": aviso,
+                      "email": email, "datos": datos, "nivel": nivel, "programa": programa, "persona": persona, "periodo": periodo, "aviso": aviso,
                       "accion": "actualiza" if periodo else "nueva",
                       "errores": [f"Fila {linea}: {p}." for p in problemas]})
     if not filas:
@@ -335,8 +343,9 @@ def aplicar(filas: list[dict], uid: int) -> tuple[int, int]:
                 db.t.estudiante.update(id=periodo["id"], **d)
                 actualizadas += 1
             else:
-                db.t.estudiante.insert(externo_id=persona["id"], nivel="licenciatura", del_programa=1,
-                                       programa=estudiantes.programa_por_omision("licenciatura"), registrado_por=uid, **d)
+                db.t.estudiante.insert(externo_id=persona["id"], nivel=f.get("nivel", "licenciatura"), del_programa=1,
+                                       programa=f.get("programa") or estudiantes.programa_por_omision("licenciatura"),
+                                       registrado_por=uid, **d)
                 nuevas += 1
     if nuevas or actualizadas:
         auditar(uid, "importar_cohortes", "estudiante", None, f"{nuevas} nueva(s), {actualizadas} actualizada(s)")

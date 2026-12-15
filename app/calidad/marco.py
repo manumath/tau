@@ -46,7 +46,7 @@ FUENTES_AUTOMATICAS = {
     "variacion_indexados": "Variación anual de los artículos indexados",
     "indexados_por_jce": "Artículos indexados por jornada completa equivalente",
     "citas": "Citas de la producción (OpenAlex)",
-    "tesis_defendidas": "Tesis dirigidas defendidas",
+    "tesis_defendidas": "Trabajos de grado y tesis dirigidos defendidos",
     "productos_con_estudiantes": "Productos con estudiantes o graduados como autores",
     "variacion_propiedad_intelectual": "Variación anual de los registros de propiedad intelectual",
     "transferencia": "Actividades de transferencia de conocimiento",

@@ -15,7 +15,7 @@ from app.comun.db import get_db
 ESTADOS = {"cursando": "Cursando", "egresado": "Egresado(a)", "titulado": "Titulado(a)", "retirado": "Retirado(a)",
            "congelado": "Congelado(a)"}
 MODALIDADES = {"tesis": "Tesis de grado", "proyecto_grado": "Proyecto de grado", "trabajo_dirigido": "Trabajo dirigido",
-               "examen_grado": "Examen de grado", "excelencia": "Excelencia", "otra": "Otra"}
+               "examen_grado": "Examen de grado", "excelencia": "Graduación por excelencia", "otra": "Otra"}
 MOTIVOS = {"academico": "Académico", "no_academico": "No académico"}
 TRAMOS_EDAD = ((18, "≤ 18"), (21, "19 a 21"), (25, "22 a 25"), (None, "> 25"))
 

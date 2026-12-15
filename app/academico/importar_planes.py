@@ -2,7 +2,8 @@
 
 Formato (ver el README de `planes/` en la instancia):
 - `planes.csv`: un plan por fila (programa, nivel, nombre del plan, resolución, vigencia, sistema de
-  horas o créditos, nota mínima y los totales que declara el documento).
+  horas o créditos, nota mínima y los totales que declara el documento) y, opcional, `titulo`: el grado que otorga el
+  programa («Licenciado en Matemática»).
 - un CSV por plan: una fila por asignatura o casilla de electiva (sigla, nombre, tipo, semestre,
   ciclo, horas teóricas/prácticas/laboratorio semanales o créditos, requisitos separados por «;»).
 - `observaciones.csv`: inconsistencias que solo se ven leyendo el documento.
@@ -131,6 +132,9 @@ def cargar_plan(con, p: dict, filas: list[dict], conocidas: list[dict] = ()) -> 
     unidad = _uno(con, "SELECT id FROM unidad WHERE tipo = 'carrera' ORDER BY id LIMIT 1")
     programa = _uno(con, "SELECT id FROM programa WHERE nombre = ?", (p["programa"],)) or _insertar(
         con, "INSERT INTO programa (nombre, nivel, unidad_id) VALUES (?, ?, ?)", (p["programa"], p["nivel"], unidad))
+    if (p.get("titulo") or "").strip():   # el grado que otorga («Licenciado en …»), si la instancia lo trae y falta
+        con.execute("UPDATE programa SET titulo = ? WHERE id = ? AND COALESCE(titulo, '') = ''",
+                    (p["titulo"].strip(), programa))
     if _uno(con, "SELECT id FROM plan_estudios WHERE programa_id = ? AND nombre = ?", (programa, p["plan"])):
         return None
     # Tras la migración 0065, un plan cargado nace como borrador (PLAN §65): no choca con el vigente del programa.

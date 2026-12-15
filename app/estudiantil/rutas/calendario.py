@@ -50,7 +50,7 @@ def get(auth, dias: str = "90"):
                    cls="flex flex-wrap items-center gap-2 mb-4")
     return pagina("Calendario académico", H2("Calendario académico"),
                   P("Sus fechas en un solo lugar: el semestre, las convocatorias, los eventos a los que lo convocan y los "
-                    "plazos y defensas de su proyecto de grado.", cls=(TextPresets.muted_sm, "mb-4 max-w-3xl")),
+                    "plazos y defensas de su trabajo de grado.", cls=(TextPresets.muted_sm, "mb-4 max-w-3xl")),
                   filtros,
                   *(bloques or [Card(P("No hay fechas en este periodo.", cls="text-sm"))]), usuario=auth)
 

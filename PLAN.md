@@ -4886,3 +4886,37 @@ las decisiones 1 a 3:
   persona activó su perfil público.
 - Privacidad: tratamiento nuevo «Docentes y trabajos de grado en la web» (`privacidad.TRATAMIENTOS["web"]`, módulo `planes`)
   y el de «Perfil» dice ahora que nombre, cargo y grados salen en la web.
+
+### Etapa 3 (hecha, 15-dic-2026): trabajos de grado de licenciatura y maestría
+Decisiones del usuario (15-dic-2026):
+- En la Carrera el trabajo de fin de grado se llama **«Proyecto de Grado»** (no «Tesis de grado»); la otra modalidad
+  vigente, la **graduación por excelencia**, no pasa por el trámite de un trabajo. Más adelante el plan nuevo puede sumar
+  otras (trabajo dirigido…): agregar una pide ampliar el CHECK de `tramite_grado.modalidad`.
+- Programas y grados: Licenciatura en Matemática → Licenciado en Matemática; Licenciatura en Matemática Aplicada →
+  Licenciado en Matemática Aplicada; Maestría en Matemática → Magíster en Matemática; Maestría en Matemática Aplicada →
+  Magíster en Matemática Aplicada (con tilde, como pide la RAE).
+- Servicios atiende también la maestría: el trabajo se llama **«Tesis de Maestría»**, sigue **el mismo flujo** que el
+  Proyecto de Grado, y lo gestiona el **IIMAT junto con la Dirección de Carrera y la Coordinación académica**.
+- Los estudiantes de maestría están en Seguimiento Académico: llegan con la misma planilla.
+- Tipos de producto: «Tesis dirigida» pasa a **«Trabajo de Grado dirigido»** y se agrega **«Tesis de Maestría dirigida»**.
+- Cuando se aprueba el perfil de un trabajo, el tutor recibe un aviso para registrarlo en sus productos (formulario lleno,
+  producto ligado al trámite); cuando se defiende o no se aprueba, otro para actualizarlo. La web lee los trabajos solo de
+  los productos.
+
+Qué se hizo:
+- Migraciones **0012** (renombra el tipo, agrega el de maestría y pasa a él las tesis de tesistas de maestría;
+  `tramite_grado.programa_id`; `producto.tramite_id`, único) y **0013** (el RU es único dentro de cada nivel).
+- Los nombres de los trabajos por nivel van en la instancia (`[grado.licenciatura]`, `[grado.maestria]` en
+  `instancia.toml`); sin ellos, los genéricos de `grado.NOMBRES_POR_OMISION`. El grado de cada programa, en la columna
+  `titulo` de `planes/planes.csv` (la carga solo lo llena si falta; en una base existente lo completa la Dirección).
+- `grado.programas_de`: un trámite por programa; quien estudia dos elige. Acción nueva `gestionar_grado_posgrado`
+  (Dirección del Instituto): solo los trámites de maestría (`grado.gestiona(auth, t)`); los avisos de la maestría le llegan
+  también a ella. El menú y la pantalla se llaman ahora «Trabajos de grado».
+- La carga de cohortes acepta planes de maestría (`importar.planes_de_carga`) y busca el RU dentro del nivel. Los tableros
+  de cohortes, egresados y tutoría siguen siendo solo de licenciatura (ya filtraban por nivel).
+- `app/comun/trabajos_grado.py` es el puente entre Servicios e Investigación (ninguno importa del otro): por registrar, por
+  actualizar, datos del formulario, `ligar` y `avisar_tutor`. En «Mis productos», el recuadro «Trabajos de grado que dirige».
+- `/api/v1/docentes/{id}`: `tesis_dirigidas` sale solo de los productos; el nivel lo da el tipo.
+
+Queda por decidir: un docente que codirige una **tesis doctoral** (en otra universidad) no tiene tipo propio; hoy la
+registraría como «Tesis de Maestría dirigida» o como otro producto.

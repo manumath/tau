@@ -87,7 +87,7 @@ RUTAS = {  # ruta → quienes reciben 200 (el resto, 403)
     "/personas/externos/duplicados": {"instituto", "datos_cmat"},
     "/servicios/comunicados/nuevo": {"instituto", "carrera"},
     "/servicios/auxiliaturas/nueva": {"instituto", "carrera"},   # el Instituto, solo las de investigación
-    "/servicios/grado": {"carrera"},
+    "/servicios/grado": {"carrera", "instituto"},          # el Instituto, los trámites de maestría (PLAN §76, etapa 3)
 }
 
 

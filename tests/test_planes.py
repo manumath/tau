@@ -192,7 +192,7 @@ def test_los_borradores_no_entran_en_oferta_ni_en_cohortes(app):
     get_db().execute("""INSERT INTO plan_asignatura (plan_id, asignatura_id, tipo, semestre)
                         VALUES (?, (SELECT id FROM asignatura WHERE sigla = 'MAT-900'), 'obligatoria', 1)""", [pid])
     assert len(oferta.troncales(2027)) == antes                      # MAT-900 solo está en el borrador
-    assert pid not in [p["id"] for p in importar.planes_de_licenciatura()]
+    assert pid not in [p["id"] for p in importar.planes_de_carga()]
 
 
 # --- PLAN §65, etapa 2: nueva reforma y datos del borrador ---------------------------------------------------------

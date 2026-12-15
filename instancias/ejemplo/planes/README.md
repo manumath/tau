@@ -6,7 +6,8 @@ el formato de abajo (Docencia → Planes → Malla → Importar, que ofrece la p
 
 ## planes.csv — un plan por fila
 
-`archivo` (CSV del plan), `programa`, `nivel` (licenciatura, maestria…), `plan` («Plan 2017»),
+`archivo` (CSV del plan), `programa`, `nivel` (licenciatura, maestria…), `titulo` (el grado que otorga el programa,
+«Licenciado en Matemática»; opcional), `plan` («Plan 2017»),
 `resolucion`, `vigente_desde` (año), `sistema` (`horas` o `creditos`), `semanas_semestre`,
 `horas_por_credito`, `nota_minima` y los totales que declara el documento (`total_teoricas`,
 `total_practicas`, `total_laboratorio`, `total_creditos`), que la carga compara con la suma.

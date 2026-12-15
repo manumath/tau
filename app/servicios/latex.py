@@ -94,7 +94,7 @@ def perfil_tex(t: dict) -> str:
         f"\\universidad{{{escapar(config.UNIVERSIDAD)}}}",
         f"\\facultad{{{escapar(config.FACULTAD)}}}",
         f"\\carrera{{{escapar(config.NOMBRE_CARRERA)}}}",
-        f"\\modalidad{{{escapar(grado.MODALIDADES[t['modalidad']].lower())}}}",
+        f"\\modalidad{{{escapar(grado.nombre_trabajo(t))}}}",
         f"\\title{{{t['titulo']}}}",
         f"\\postulante{{{escapar(t['nombres'] + ' ' + t['apellidos'])}}}{{{escapar(t.get('ru') or '')}}}",
         f"\\tutor{{{_tutor(t)}}}",
@@ -128,9 +128,9 @@ def nota_tex(t: dict) -> str:
         "\\begin{document}",
         f"\\begin{{letter}}{{Señor(a)\\\\ Director(a) de la {escapar(config.NOMBRE_CARRERA)}\\\\ "
         f"{escapar(config.FACULTAD)}\\\\ {escapar(config.UNIVERSIDAD)}\\\\ Presente}}",
-        "\\opening{Ref.: Presentación de " + que + " de " + escapar(grado.MODALIDADES[t['modalidad']].lower()) + "}",
+        "\\opening{Ref.: Presentación de " + que + " de " + escapar(grado.nombre_trabajo(t)) + "}",
         f"De mi mayor consideración:\n\nMediante la presente, me permito presentar a su autoridad {que} de "
-        f"{escapar(grado.MODALIDADES[t['modalidad']].lower())} titulado «{t['titulo']}», bajo la tutoría de {_tutor(t)}, "
+        f"{escapar(grado.nombre_trabajo(t))} titulado «{t['titulo']}», bajo la tutoría de {_tutor(t)}, "
         "para su consideración y la designación del tribunal correspondiente.",
         "\\closing{Atentamente,}",
         "\\end{letter}", "\\end{document}", ""])

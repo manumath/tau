@@ -135,6 +135,8 @@ ACCIONES = {
     "gestionar_auxiliaturas": {"direccion_carrera", "coordinacion_academica"},
     "gestionar_auxiliaturas_investigacion": {"direccion_carrera", "coordinacion_academica", "direccion_instituto"},
     "gestionar_grado": {"direccion_carrera", "coordinacion_academica"},
+    # Los trámites de maestría los gestiona también el Instituto (decisión del 15-dic-2026, PLAN §76, etapa 3).
+    "gestionar_grado_posgrado": {"direccion_instituto"},
     # «Avisar a los responsables» desde Calidad de datos (la Comisión de calidad solo mira; Administración no decide contenido).
     "avisar_calidad": {"direccion_instituto", "direccion_carrera", "coordinacion_academica"},
 }

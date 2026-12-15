@@ -94,7 +94,7 @@ def _nombres(personas_):
 
 
 def seccion_estudiantes(e):
-    """Tesis dirigidas y participación de estudiantes (y graduados) en la investigación."""
+    """Trabajos de grado y tesis dirigidos y participación de estudiantes (y graduados) en la investigación."""
     tesis = Ul(*[Li(Span(f"{t['producto']['anio']} — ", cls="apagado"), t["producto"]["titulo"],
                     Span(f" · {_nombres(t['tesistas']) or 'tesista sin registrar'}"
                          f" ({estudiantes.NIVELES.get(t['nivel'], 'nivel sin registrar').lower()}, {t['estado']})"
@@ -102,7 +102,7 @@ def seccion_estudiantes(e):
                  for t in e["tesis"]], cls="space-y-1") if e["tesis"] else P("Sin tesis dirigidas en el periodo.", cls="apagado")
     return _seccion(
         "estudiantes", "D3 · D5", "Estudiantes en la investigación",
-        "Tesis dirigidas por investigadores del instituto y participación de estudiantes (y graduados) en publicaciones, "
+        "Trabajos de grado y tesis dirigidos por investigadores del instituto y participación de estudiantes (y graduados) en publicaciones, "
         "proyectos y actividades, según sus periodos de estudio registrados.",
         Div(_cifra(sum(t["estado"] == "defendida" for t in e["tesis"]), "tesis defendidas"),
             _cifra(sum(t["estado"] == "en curso" for t in e["tesis"]), "tesis en curso"),
@@ -112,7 +112,7 @@ def seccion_estudiantes(e):
         Div(Table(Thead(Tr(Th("Nivel"), Th("Estado"), Th("Tesis", cls="text-right"))),
                   Tbody(*[Tr(Td(n), Td(est), _num(c)) for (n, est), c in sorted(e["tesis_por_nivel"].items())]))
             if e["tesis_por_nivel"] else ""),
-        H3("Tesis dirigidas"), tesis,
+        H3("Trabajos de grado y tesis dirigidos"), tesis,
         H3("Productos con estudiantes coautores"), _lista_productos(e["productos"], detalle=False),
         H3("Proyectos con estudiantes"),
         Ul(*[Li(p["nombre"], Span(f" · {_nombres(p['estudiantes'])}", cls="apagado")) for p in e["proyectos"]],
@@ -351,7 +351,7 @@ def contenido_xlsx(d: int, h: int, exigir_verificada: bool = True) -> bytes:
         "Técnicos": informes.filas_productos(a["tecnicos"]),
         "Actividades por tema": acts,
         "Proyectos": informes.filas_proyectos(a["proyectos"]),
-        "Tesis dirigidas": [{"Año": t["producto"]["anio"], "Título": t["producto"]["titulo"],
+        "Trabajos dirigidos": [{"Año": t["producto"]["anio"], "Título": t["producto"]["titulo"],
                              "Tesista(s)": _nombres(t["tesistas"]),
                              "Nivel": estudiantes.NIVELES.get(t["nivel"], ""), "Estado": t["estado"],
                              "Del programa": "Sí" if any(x["del_programa"] for x in t["tesistas"]) else "No",

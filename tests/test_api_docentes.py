@@ -37,11 +37,12 @@ def _tesista(nombres, nivel, desde, hasta):
     return ext
 
 
-def _tesis(director, tesista, titulo, anio, estado="publicado"):
+def _tesis(director, tesista, titulo, anio, estado="publicado", tipo=estudiantes.TIPO_TESIS,
+           medio="Licenciatura en Matemática"):
     db = get_db()
-    tipo = db.q("SELECT id FROM tipo_producto WHERE nombre = ?", [estudiantes.TIPO_TESIS])[0]["id"]
+    tipo = db.q("SELECT id FROM tipo_producto WHERE nombre = ?", [tipo])[0]["id"]
     pid = db.t.producto.insert(tipo_id=tipo, titulo=titulo, anio=anio, estado_publicacion=estado,
-                               medio="Maestría en Matemática", creado_por=director)["id"]
+                               medio=medio, creado_por=director)["id"]
     db.t.producto_autor.insert(producto_id=pid, orden=1, externo_id=tesista)
     db.t.producto_autor.insert(producto_id=pid, orden=2, investigador_id=director)
 
@@ -83,12 +84,11 @@ def test_ficha_con_grados_materias_y_tesis(client):
     _dicta(ada, gid, "B", retirada=True)                       # retirada: no sale
     _dicta(ada, _gestion("planificacion", 21))                 # gestión en planificación: no sale (y no es la en curso)
     maria = _tesista("María", "maestria", 2022, 2024)
-    _tesis(ada, maria, "Grupos de Lie", 2024)
-    _tesis(ada, maria, "Tesis en curso", 2026, estado="en_preparacion")
+    _tesis(ada, maria, "Grupos de Lie", 2024, tipo=estudiantes.TIPO_TESIS_MAESTRIA, medio="Maestría en Matemática")
+    _tesis(ada, maria, "Tesis en curso", 2026, estado="en_preparacion", tipo=estudiantes.TIPO_TESIS_MAESTRIA)
     juan = _tesista("Juan", "licenciatura", 2019, 2025)
-    _tramite(ada, juan, "Grafos aleatorios")
-    _tramite(ada, maria, "Grupos de Lie")                     # el mismo trabajo registrado dos veces: sale una
-    _tramite(ada, juan, "Trámite abierto", estado="en_revision")
+    _tesis(ada, juan, "Grafos aleatorios", 2025)
+    _tramite(ada, juan, "Trámite sin producto")              # la web lee solo los productos (PLAN §76, etapa 3)
 
     d = client.get(f"/api/v1/docentes/{ada}").json()
     assert d["grado"] == "Doctorado" and d["perfil_investigador"] is None and d["foto"] is None
@@ -97,7 +97,8 @@ def test_ficha_con_grados_materias_y_tesis(client):
     assert d["gestion"]["codigo"] == f"I-{date.today().year + 20}"
     assert [m["paralelo"] for m in d["materias"]] == ["A"] and d["materias"][0]["rol"] == "titular"
     assert d["tesis_dirigidas"] == [
-        {"titulo": "Grafos aleatorios", "tesista": "Juan Tesista", "anio": 2025, "nivel": "Licenciatura", "programa": None},
+        {"titulo": "Grafos aleatorios", "tesista": "Juan Tesista", "anio": 2025, "nivel": "Licenciatura",
+         "programa": "Licenciatura en Matemática"},
         {"titulo": "Grupos de Lie", "tesista": "María Tesista", "anio": 2024, "nivel": "Maestría",
          "programa": "Maestría en Matemática"}]
     assert "no-publicar@test.cl" not in client.get(f"/api/v1/docentes/{ada}").text
@@ -114,9 +115,9 @@ def test_enlace_al_perfil_publico_solo_si_lo_activo(client):
 def test_con_modulos_apagados(client):
     ada = _persona("ada@test.cl", "Ada", "Lovelace")
     _dicta(ada, _gestion())
-    _tramite(ada, _tesista("Juan", "licenciatura", 2019, 2025), "Grafos aleatorios")
+    _tesis(ada, _tesista("Juan", "licenciatura", 2019, 2025), "Grafos aleatorios", 2025)
     _apagar("oferta")
-    _apagar("grado")
+    _apagar("investigacion")
     d = client.get(f"/api/v1/docentes/{ada}").json()
     assert d["gestion"] is None and d["materias"] == [] and d["tesis_dirigidas"] == []
     _apagar("planes")

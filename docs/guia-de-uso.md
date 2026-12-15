@@ -326,10 +326,15 @@ informes de calidad cuentan su participación, y el sistema sabe si alguien era 
 graduado en la fecha de cada producto. La lista muestra cuántos estudiantes coinciden con la búsqueda y los trae de 50 en
 50: use **Cargar más** al final de la tabla o, mejor, escriba parte del nombre.
 
-Registre las **tesis que dirige** como producto «Tesis dirigida»: primero el tesista y luego quienes
-la dirigen; «En preparación» si está en curso y «Publicado» cuando se defendió. Las defendidas aparecen en la **página
-web de la Carrera**, en el perfil de quien la dirigió, con el título, el año, el nivel y el nombre del tesista. Las que
-están en preparación no salen.
+Registre los **trabajos que dirige** como producto «Trabajo de Grado dirigido» (licenciatura) o «Tesis de Maestría
+dirigida»: primero el tesista y luego quienes lo dirigen; «En preparación» si está en curso y «Publicado» cuando se
+defendió. Si el trabajo se tramita en el sistema (Servicios → Trabajos de grado), no hace falta escribirlo: cuando se
+aprueba el perfil, el sistema le avisa y en **Mis productos** aparece el recuadro **«Trabajos de grado que dirige»** con
+el botón **Registrar**, que abre el formulario lleno (tipo, título, programa y autores). Al guardarlo queda ligado al
+trámite: cuando el trabajo se defiende, el sistema le avisa y el botón **Actualizar** lo abre con el estado «Publicado»
+para que lo confirme; si no se aprueba, le avisa para que decida si lo conserva. Los defendidos aparecen en la **página web
+de la Carrera**, en el perfil de quien los dirigió, con el título, el año, el nivel y el nombre del tesista. Los que están
+en preparación no salen.
 
 Los estudiantes que la Carrera carga desde el sistema de Seguimiento Académico (ver más abajo) solo
 aparecen en esta lista si participan en la investigación: su situación académica la ve únicamente
@@ -811,7 +816,9 @@ si la da, el motivo se deduce de ella) y reincorporación (fecha en que volvió)
 (académico o no académico) o la causa; un congelado, el último ciclo; un egresado, la fecha de egreso; un titulado, la fecha de
 titulación. En `plan` escriba el nombre del plan («Plan 2017»): se toma el de la Licenciatura en Matemática.
 Para un estudiante de otro programa, escriba el programa delante: «Licenciatura en Matemática Aplicada · Plan
-2017». **Reincorporaciones:** si un estudiante que estaba retirado o congelado aparece ahora «cursando», el sistema lo anota
+2017». Los estudiantes de **maestría** van en la misma planilla, con su programa delante («Maestría en Matemática · Plan
+2017»): el sistema los registra en ese nivel y no cuentan en los tableros de cohortes, que son de licenciatura. Quien hizo la
+licenciatura y sigue la maestría tiene un periodo en cada una, aunque su registro universitario sea el mismo. **Reincorporaciones:** si un estudiante que estaba retirado o congelado aparece ahora «cursando», el sistema lo anota
 como reincorporación (con la fecha de la columna `reincorporacion`, o la de hoy) y conserva lo que había antes: su último
 ciclo y su causa. Ya no cuenta como desertor, y el indicador «Estudiantes reincorporados» del marco de calidad sale de ahí.
 Descargue la plantilla desde la misma ventana. Antes de guardar verá una vista previa con
@@ -867,7 +874,7 @@ plan»). Si el plan del estudiante aún no está registrado, la pantalla lo dice
 
 **Calendario** (Mi carrera): las fechas del estudiante en un solo lugar, por mes, para los próximos 30, 90 o 180 días: el
 inicio y el término de cada semestre o curso de temporada, el cierre y el examen de las convocatorias a auxiliaturas, los
-eventos a los que lo convocan (o que son para todos) y, de su proyecto de grado, el vencimiento de la revisión del tribunal, la
+eventos a los que lo convocan (o que son para todos) y, de su trabajo de grado, el vencimiento de la revisión del tribunal, la
 reunión y la defensa. **Llevar a mi calendario (.ics)** descarga el calendario del año para Google Calendar, Outlook o el
 teléfono. No guarda nada: reúne lo que ya está en el sistema.
 
@@ -890,7 +897,7 @@ empleador registrado (no hay cuentas de empleadores: la Carrera recibe la oferta
 investigación** las publica el **responsable de un proyecto** (le aparece «Oportunidades» en el menú, solo con las suyas). En cada
 oportunidad se ven las postulaciones, con el RU y el correo, y se decide con un comentario: la persona recibe el aviso.
 
-**Temas de grado** (Servicios): un banco de temas de tesis y proyecto de grado. El estudiante busca por título, línea de investigación
+**Temas de grado** (Servicios): un banco de temas de trabajos de grado. El estudiante busca por título, línea de investigación
 o modalidad, lee la descripción y los conocimientos previos, y **le pide al docente ser su tutor(a)** en ese tema, con un mensaje. El
 docente responde (**Aceptar** o **No aceptar**, con un mensaje) y el estudiante recibe un aviso. Si lo aceptaron, «Empezar mi
 perfil con este tema» abre el formulario de **Grado** con el título, la modalidad y el tutor(a) ya puestos. Cada estudiante puede
@@ -1158,9 +1165,14 @@ convocatoria y los docentes de la comisión; no existen para las convocatorias h
 - **Documentación para Bienestar Social (art. 27):** la fecha en que se entregó cada uno de los seis documentos (resoluciones, memorándums, formularios de evaluación y
   requisitos de admisión), que se entregan hasta 15 días después del último memorándum.
 
-### Proyectos de grado (Dirección de Carrera y Coordinación académica; tutores y tribunales)
+### Trabajos de grado (Dirección de Carrera y Coordinación académica; en maestría, también la Dirección del Instituto; tutores y tribunales)
 
-**El estudiante** abre **Grado → Nuevo perfil**, con el título, la modalidad (proyecto de grado o tesis) y su tutor. El
+El trámite sirve para la licenciatura y para la maestría. El nombre del trabajo depende del programa: en la Carrera de
+Matemática, **Proyecto de Grado** en licenciatura y **Tesis de Maestría** en maestría (la graduación por excelencia no
+pasa por este trámite). Los trámites de maestría los gestiona también la **Dirección del Instituto**, que ve solo esos.
+
+**El estudiante** abre **Grado → Nuevo perfil**, con el título y su tutor; si estudia dos programas (por ejemplo, terminó
+la licenciatura y cursa la maestría), elige en cuál se gradúa. El
 perfil tiene secciones obligatorias (introducción, planteamiento del problema, objetivo general, objetivos específicos,
 metodología, calendario y bibliografía) y otras que puede agregar (antecedentes, justificación, hipótesis, marco
 teórico, alcances, resultados esperados). Las fórmulas se escriben en LaTeX (`$x^2$`). El sistema genera la **nota de
@@ -1168,7 +1180,8 @@ presentación** para imprimir y un **ZIP en LaTeX** con la plantilla de la Carre
 Overleaf; la bibliografía puede ser BibTeX.
 
 1. **Visto bueno del tutor:** el tutor lo da o lo devuelve con un comentario.
-2. **Tribunal:** la Dirección de Carrera o la Coordinación académica designa al menos dos docentes (no el tutor).
+2. **Tribunal:** la Dirección de Carrera o la Coordinación académica (en maestría, también la Dirección del Instituto)
+   designa al menos dos docentes (no el tutor).
 3. **Revisión:** cada miembro tiene **15 días hábiles** para su informe: valora cuatro aspectos, dictamina (aprobado,
    observado o no aprobado) y escribe sus observaciones, una por párrafo. Los informes se muestran cuando llega el
    último. El sistema recuerda tres días antes del plazo y avisa a la Dirección si vence.
@@ -1180,8 +1193,10 @@ Overleaf; la bibliografía puede ser BibTeX.
 El **documento final** sigue los mismos pasos: el estudiante lo inicia desde su perfil aprobado y sube el PDF. Con el
 dictamen favorable del tribunal, la Dirección registra la fecha de la reunión con el estudiante y el tutor y la de la
 defensa. Ese día cada miembro del tribunal registra su nota (1 a 100; aprueba con 51) y, con todas, el trámite queda
-como defendido o reprobado. El acta se imprime desde el trámite. Un trabajo **defendido** aparece en la página web de la Carrera, en el perfil de su tutor, con el título, el año y el
-nombre del estudiante.
+como defendido o reprobado. El acta se imprime desde el trámite. Cuando se aprueba el perfil, el **tutor** recibe un aviso
+para registrar el trabajo en sus productos, y otro cuando se defiende (ver «Productos»). Un trabajo **defendido** y
+registrado así aparece en la página web de la Carrera, en el perfil de su tutor, con el título, el año y el nombre del
+estudiante.
 
 ## Aseguramiento de la Calidad
 

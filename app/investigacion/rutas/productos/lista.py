@@ -4,7 +4,7 @@ from fasthtml.common import A, APIRouter, Div, HtmxResponseHeaders, Label, Optio
 from fasthtml.toaster import add_toast
 from monsterui.all import H2, Button, ButtonT, Card, CheckboxX, TextPresets, UkIcon
 
-from app.comun import unidades
+from app.comun import formato, trabajos_grado, unidades
 from app.investigacion import filiacion, productos, proyectos
 from app.comun.componentes.layout import ID_MODAL, pagina
 from app.comun.componentes.registros import POR_PAGINA, cargar_mas, enlace_persona, filtros, insignia, url_filtrada
@@ -180,6 +180,35 @@ def _mas_filtros(activos: int, n_pend: int, *campos):
                       cls="relative")
 
 
+def trabajos_de_grado(uid: int):
+    """Trabajos de grado que la persona tutora y que piden algo de ella en sus productos (PLAN §76, etapa 3): registrar los
+    de perfil aprobado y actualizar el estado de los defendidos o no aprobados. Vacío si no hay nada."""
+    por_registrar, por_actualizar = trabajos_grado.por_registrar(uid), trabajos_grado.por_actualizar(uid)
+    if not (por_registrar or por_actualizar):
+        return ""
+    boton = "uk-btn uk-btn-default uk-btn-sm shrink-0"
+    filas = [Div(Div(Span(t["titulo"], cls="font-medium"),
+                     P(f"{t['nombres']} {t['apellidos']}" + (f" · {t['programa']}" if t["programa"] else ""),
+                       cls=TextPresets.muted_sm), cls="min-w-0"),
+                 fh.Button("Registrar", type="button", cls=boton, hx_get=f"/productos/nuevo?tramite={t['id']}",
+                           hx_target=f"#{ID_MODAL}"),
+                 cls="flex items-center justify-between gap-3") for t in por_registrar]
+    for x in por_actualizar:
+        if x["estado"] == "defendido":
+            texto = "Se defendió" + (f" el {formato.fecha(x['defensa_en'])}" if x["defensa_en"] else "") + \
+                ": pase el producto a «Publicado»."
+            accion = fh.Button("Actualizar", type="button", cls=boton,
+                               hx_get=f"/productos/{x['producto_id']}/editar?estado=publicado", hx_target=f"#{ID_MODAL}")
+        else:
+            texto = "No fue aprobado: revise si corresponde mantener el producto."
+            accion = A("Ver", href=f"/productos/{x['producto_id']}", cls=boton)
+        filas.append(Div(Div(Span(x["titulo"], cls="font-medium"), P(texto, cls=TextPresets.muted_sm), cls="min-w-0"),
+                         accion, cls="flex items-center justify-between gap-3"))
+    return Card(Div(UkIcon("graduation-cap", height=16, width=16, cls="text-primary"),
+                    Span("Trabajos de grado que dirige", cls="font-medium"), cls="flex items-center gap-2 mb-3"),
+                Div(*filas, cls="space-y-3"), cls="mb-6")
+
+
 @rt("/productos")
 def get(auth, q: str = "", anio: str = "", tipo: str = "", informe: bool = False, sin_filiacion: bool = False,
         area: str = ""):
@@ -201,6 +230,7 @@ def get(auth, q: str = "", anio: str = "", tipo: str = "", informe: bool = False
                        hx_get="/productos/nuevo", hx_target=f"#{ID_MODAL}"),
                 cls="flex flex-wrap gap-2"),
             cls="flex flex-wrap items-end justify-between gap-4 mb-6"),
+        trabajos_de_grado(uid),
         filtros(ID_FILTROS, "/productos/lista", ID_LISTA, q, anio, productos.anios_de(uid), tipo,
                 productos.tipos(todos=True),
                 extra=[_mas_filtros(sum(map(bool, (area, informe, sin_filiacion))), n_pend,

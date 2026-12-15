@@ -9,15 +9,25 @@ Graduación (CEUB): perfil y documento final.
   aprobado», rechazado. El perfil se aprueba al registrar el número de la resolución (el PDF es opcional; decisión 5).
 - El **documento final** sigue el mismo flujo sobre un PDF; después se registra la reunión del tribunal con el
   postulante y el tutor (art. 34), la defensa y la nota de cada miembro (1–100): la nota final es el promedio.
+- **Licenciatura y maestría** (PLAN §76, etapa 3; decisiones del 15-dic-2026): cada trámite guarda el programa en que se
+  gradúa el estudiante. La maestría sigue el mismo flujo; sus trámites los gestionan también la Dirección del Instituto
+  (`gestionar_grado_posgrado`). El nombre de cada trabajo según el nivel lo fija la instancia (`[grado.<nivel>]` en
+  `instancia.toml`: en Matemática, «Proyecto de Grado» y «Tesis de Maestría»).
+- El tutor recibe avisos para registrar el trabajo en sus productos y para actualizar su estado (`trabajos_grado`).
 """
 import json
 from datetime import date, timedelta
 
-from app.comun import estudiantes, formato, notificaciones, permisos, usuarios
+from app.comun import estudiantes, formato, instancia, notificaciones, permisos, trabajos_grado, usuarios
 from app.comun.db import AHORA, get_db, transaccion
 from app.servicios.auxiliaturas import habiles_entre, sumar_habiles
 
-MODALIDADES = {"proyecto_grado": "Proyecto de grado", "tesis": "Tesis de grado"}
+# Modalidades que admite el trámite (las del CHECK de `tramite_grado.modalidad`) y su nombre en cada nivel si la instancia
+# no dice otro. Una modalidad nueva (p. ej. «Trabajo dirigido») pide ampliar ese CHECK.
+MODALIDADES_POSIBLES = ("proyecto_grado", "tesis")
+NOMBRES_POR_OMISION = {"licenciatura": {"proyecto_grado": "Proyecto de grado", "tesis": "Tesis de grado"},
+                       "maestria": {"tesis": "Tesis de maestría"}}
+NIVELES = {"licenciatura": "Licenciatura", "maestria": "Maestría"}
 TIPOS = {"perfil": "Perfil", "final": "Documento final"}
 DIAS_REVISION = 15            # días hábiles del tribunal por revisión (decisión 3 del 7-nov-2026)
 DIAS_AVISO = 3                # recordatorio antes del plazo
@@ -49,6 +59,40 @@ ESTADOS = {"borrador": "Borrador", "con_tutor": "Con el tutor", "enviado": "Espe
 ABIERTOS = ("borrador", "con_tutor", "enviado", "en_revision", "observado", "favorable")
 
 
+def modalidades(nivel: str = "licenciatura") -> dict[str, str]:
+    """Modalidades del nivel y su nombre: las de la instancia o, si no trae, las de por omisión."""
+    propias = (instancia.valor("grado", {}) or {}).get(nivel) or NOMBRES_POR_OMISION.get(nivel, {})
+    return {k: v for k, v in propias.items() if k in MODALIDADES_POSIBLES}
+
+
+def todas_las_modalidades() -> dict[str, str]:
+    """Cada modalidad con sus nombres en los niveles que la tienen (para el banco de temas, que no es de un nivel)."""
+    nombres: dict[str, list[str]] = {}
+    for nivel in NIVELES:
+        for k, v in modalidades(nivel).items():
+            if v not in nombres.setdefault(k, []):
+                nombres[k].append(v)
+    return {k: " o ".join(v) for k, v in nombres.items()}
+
+
+def nombre_trabajo(t: dict) -> str:
+    """«Proyecto de Grado», «Tesis de Maestría»… según la modalidad y el nivel del trámite."""
+    nivel = t.get("nivel") or "licenciatura"
+    return (modalidades(nivel).get(t["modalidad"]) or NOMBRES_POR_OMISION.get(nivel, {}).get(t["modalidad"])
+            or todas_las_modalidades().get(t["modalidad"], t["modalidad"]))
+
+
+def programas_de(externo_id: int) -> list[dict]:
+    """Programas de licenciatura o maestría en que la persona estudia o egresó (sin titularse): en los que puede
+    iniciar un trámite. Salen del plan de cada periodo o, si no lo tiene, del nombre del programa."""
+    return get_db().q("""SELECT DISTINCT pr.id, pr.nombre, pr.nivel FROM estudiante e
+                         JOIN programa pr ON pr.id = COALESCE((SELECT programa_id FROM plan_estudios WHERE id = e.plan_id),
+                                                              (SELECT id FROM programa WHERE nombre = e.programa))
+                         WHERE e.externo_id = ? AND e.estado IN ('cursando', 'egresado')
+                           AND pr.nivel IN ('licenciatura', 'maestria')
+                         ORDER BY pr.nivel = 'maestria', pr.nombre""", [externo_id])
+
+
 def calificacion_literal(n: float) -> str:
     if n >= 90:
         return "Excelente"
@@ -59,13 +103,19 @@ def calificacion_literal(n: float) -> str:
     return "Reprobado"
 
 
-def gestiona(auth: dict) -> bool:
-    return permisos.puede(auth, "gestionar_grado")
+def gestiona(auth: dict, t: dict | None = None) -> bool:
+    """¿Gestiona el trámite (o, sin trámite, alguno)? La Dirección de Carrera y la Coordinación académica, todos; la
+    Dirección del Instituto, los de maestría (decisión del 15-dic-2026)."""
+    if permisos.puede(auth, "gestionar_grado"):
+        return True
+    return permisos.puede(auth, "gestionar_grado_posgrado") and (t is None or t.get("nivel") == "maestria")
 
 
-def gestores() -> list[dict]:
+def gestores(t: dict | None = None) -> list[dict]:
     vistos, res = set(), []
-    for rol in ("direccion_carrera", "coordinacion_academica"):
+    roles = ("direccion_carrera", "coordinacion_academica") + \
+        (("direccion_instituto",) if t and t.get("nivel") == "maestria" else ())
+    for rol in roles:
         for u in permisos.con_rol(rol):
             if u["id"] not in vistos:
                 vistos.add(u["id"])
@@ -73,8 +123,8 @@ def gestores() -> list[dict]:
     return res
 
 
-def _avisar_gestores(asunto, texto, url):
-    for u in gestores():
+def _avisar_gestores(t, asunto, texto, url):
+    for u in gestores(t):
         notificaciones.avisar(u, asunto, texto, url)
 
 
@@ -91,10 +141,12 @@ def url_staff(t) -> str:
 def obtener(tid: int) -> dict | None:
     filas = get_db().q("""SELECT t.*, pe.nombres, pe.apellidos, pe.email,
                                  u.nombres AS tutor_nombres, u.apellidos AS tutor_apellidos,
+                                 pr.nombre AS programa, COALESCE(pr.nivel, 'licenciatura') AS nivel, pr.titulo AS grado_titulo,
                                  (SELECT registro_universitario FROM estudiante e WHERE e.externo_id = t.externo_id
                                     AND registro_universitario IS NOT NULL LIMIT 1) AS ru
                           FROM tramite_grado t JOIN persona_externa pe ON pe.id = t.externo_id
-                          LEFT JOIN usuario u ON u.id = t.tutor_id WHERE t.id = ?""", [tid])
+                          LEFT JOIN usuario u ON u.id = t.tutor_id LEFT JOIN programa pr ON pr.id = t.programa_id
+                          WHERE t.id = ?""", [tid])
     if not filas:
         return None
     t = filas[0]
@@ -107,10 +159,12 @@ def de_estudiante(externo_id: int) -> list[dict]:
         "SELECT id FROM tramite_grado WHERE externo_id = ? ORDER BY id DESC", [externo_id])]
 
 
-def listar() -> list[dict]:
-    return [obtener(f["id"]) for f in get_db().q(
+def listar(auth: dict | None = None) -> list[dict]:
+    """Los trámites enviados; con `auth`, solo los que esa persona gestiona."""
+    return [t for t in (obtener(f["id"]) for f in get_db().q(
         """SELECT id FROM tramite_grado WHERE estado <> 'borrador'
-           ORDER BY estado NOT IN ('enviado', 'favorable'), estado IN ('aprobado', 'rechazado', 'defendido', 'reprobado'), id DESC""")]
+           ORDER BY estado NOT IN ('enviado', 'favorable'), estado IN ('aprobado', 'rechazado', 'defendido', 'reprobado'), id DESC"""))
+            if auth is None or gestiona(auth, t)]
 
 
 def de_tutor(uid: int) -> list[dict]:
@@ -154,7 +208,7 @@ def observaciones_pendientes(t: dict) -> list[dict]:
 
 
 def puede_ver(auth: dict, t: dict) -> bool:
-    return gestiona(auth) or t["tutor_id"] == auth["id"] or es_miembro(t["id"], auth["id"])
+    return gestiona(auth, t) or t["tutor_id"] == auth["id"] or es_miembro(t["id"], auth["id"])
 
 
 def tutores() -> list[dict]:
@@ -173,12 +227,13 @@ def seleccion(t: dict) -> list[str]:
     return [k for k in SECCIONES if k in OBLIGATORIAS or k in t["secciones"]]
 
 
-def validar_datos(d: dict) -> tuple[dict, list[str]]:
+def validar_datos(d: dict, nivel: str = "licenciatura") -> tuple[dict, list[str]]:
     errores = []
     titulo = (d.get("titulo") or "").strip()
     if not titulo:
         errores.append("Escriba el título del trabajo.")
-    modalidad = d.get("modalidad") if d.get("modalidad") in MODALIDADES else "proyecto_grado"
+    propias = modalidades(nivel)
+    modalidad = d.get("modalidad") if d.get("modalidad") in propias else next(iter(propias), "proyecto_grado")
     try:
         tutor = int(d.get("tutor_id") or 0) or None
     except ValueError:
@@ -189,13 +244,22 @@ def validar_datos(d: dict) -> tuple[dict, list[str]]:
 
 
 def crear_perfil(externo_id: int, d: dict, opcionales: list[str]) -> tuple[int | None, list[str]]:
-    if any(t["tipo"] == "perfil" and t["estado"] in ABIERTOS + ("aprobado",) for t in de_estudiante(externo_id)):
-        return None, ["Ya tiene un perfil en curso o aprobado."]
-    x, errores = validar_datos(d)
+    """Un perfil por programa: quien terminó la licenciatura puede tramitar después su tesis de maestría."""
+    programas = programas_de(externo_id)
+    elegido = str(d.get("programa_id") or "")
+    programa = next((p for p in programas if str(p["id"]) == elegido), programas[0] if len(programas) == 1 else None)
+    if len(programas) > 1 and not programa:
+        return None, ["Elija el programa en que se gradúa."]
+    pid = programa["id"] if programa else None
+    if any(t["tipo"] == "perfil" and t["estado"] in ABIERTOS + ("aprobado",) and t["programa_id"] == pid
+           for t in de_estudiante(externo_id)):
+        return None, ["Ya tiene un perfil en curso o aprobado" + (f" en {programa['nombre']}." if programa else ".")]
+    x, errores = validar_datos(d, programa["nivel"] if programa else "licenciatura")
     if errores:
         return None, errores
     secciones = {k: "" for k in SECCIONES if k in OBLIGATORIAS or k in opcionales}
-    tid = get_db().t.tramite_grado.insert(externo_id=externo_id, tipo="perfil", secciones=json.dumps(secciones), **x)["id"]
+    tid = get_db().t.tramite_grado.insert(externo_id=externo_id, tipo="perfil", programa_id=pid,
+                                          secciones=json.dumps(secciones), **x)["id"]
     return tid, []
 
 
@@ -206,7 +270,7 @@ def editable(t: dict) -> bool:
 def guardar(t: dict, d: dict, textos: dict, opcionales: list[str] | None = None) -> list[str]:
     if not editable(t):
         return ["En este momento el trámite no se puede modificar."]
-    x, errores = validar_datos(d)
+    x, errores = validar_datos(d, t["nivel"])
     if errores:
         return errores
     elegidas = set(OBLIGATORIAS) | set(opcionales if opcionales is not None else t["secciones"])
@@ -283,8 +347,8 @@ def responder_tutor(t: dict, uid: int, aprueba: bool, comentario: str) -> list[s
     with transaccion():
         if aprueba:
             get_db().execute(f"UPDATE tramite_grado SET estado = 'enviado', enviado_en = {AHORA} WHERE id = ?", [t["id"]])
-            _avisar_estudiante(t, "Su tutor dio el visto bueno", f"«{t['titulo']}» pasó a la Dirección de Carrera para designar el tribunal.")
-            _avisar_gestores(f"Designar tribunal: {t['nombres']} {t['apellidos']}", f"{TIPOS[t['tipo']]} «{t['titulo']}».", url_staff(t))
+            _avisar_estudiante(t, "Su tutor dio el visto bueno", f"«{t['titulo']}» pasó a la Dirección para designar el tribunal.")
+            _avisar_gestores(t, f"Designar tribunal: {t['nombres']} {t['apellidos']}", f"{TIPOS[t['tipo']]} «{t['titulo']}».", url_staff(t))
         else:
             get_db().execute("UPDATE tramite_grado SET estado = 'borrador', comentario_tutor = ? WHERE id = ?",
                              [comentario.strip()[:2000], t["id"]])
@@ -322,6 +386,7 @@ def registrar_resolucion(t: dict, numero: str) -> list[str]:
         get_db().execute(f"UPDATE tramite_grado SET estado = 'aprobado', resolucion = ?, cerrado_en = {AHORA} WHERE id = ?",
                          [numero.strip()[:120], t["id"]])
         _avisar_estudiante(t, "Su perfil fue aprobado", f"Resolución {numero.strip()}. Ya puede preparar el documento final.")
+        trabajos_grado.avisar_tutor(t["id"])
     return []
 
 
@@ -332,7 +397,8 @@ def iniciar_final(perfil: dict) -> tuple[int | None, list[str]]:
            for t in de_estudiante(perfil["externo_id"])):
         return None, ["Ya tiene un documento final en curso."]
     tid = get_db().t.tramite_grado.insert(externo_id=perfil["externo_id"], tipo="final", perfil_id=perfil["id"],
-                                          modalidad=perfil["modalidad"], titulo=perfil["titulo"], tutor_id=perfil["tutor_id"])["id"]
+                                          modalidad=perfil["modalidad"], titulo=perfil["titulo"], tutor_id=perfil["tutor_id"],
+                                          programa_id=perfil["programa_id"])["id"]
     return tid, []
 
 
@@ -367,6 +433,7 @@ def calificar_defensa(t: dict, uid: int, valor) -> list[str]:
             estado = "defendido" if final >= 51 else "reprobado"
             get_db().execute(f"UPDATE tramite_grado SET estado = ?, cerrado_en = {AHORA} WHERE id = ?", [estado, t["id"]])
             _avisar_estudiante(t, "Resultado de su defensa", f"Nota {final}: {calificacion_literal(final)}.")
+            trabajos_grado.avisar_tutor(t["perfil_id"])
     return []
 
 
@@ -417,7 +484,9 @@ def _cerrar_ronda_si_corresponde(t: dict):
     if "no_aprobado" in dictamenes:
         get_db().execute(f"UPDATE tramite_grado SET estado = 'rechazado', cerrado_en = {AHORA} WHERE id = ?", [t["id"]])
         _avisar_estudiante(t, "El tribunal no aprobó su trámite", "Vea los informes y converse con su tutor.")
-        _avisar_gestores(f"No aprobado: {t['nombres']} {t['apellidos']}", f"«{t['titulo']}».", url_staff(t))
+        _avisar_gestores(t, f"No aprobado: {t['nombres']} {t['apellidos']}", f"«{t['titulo']}».", url_staff(t))
+        if t["tipo"] == "final":
+            trabajos_grado.avisar_tutor(t["perfil_id"])
     elif "observado" in dictamenes:
         get_db().execute("UPDATE tramite_grado SET estado = 'observado' WHERE id = ?", [t["id"]])
         n = sum(len(i["observaciones"]) for i in hechos)
@@ -426,7 +495,7 @@ def _cerrar_ronda_si_corresponde(t: dict):
         get_db().execute("UPDATE tramite_grado SET estado = 'favorable' WHERE id = ?", [t["id"]])
         _avisar_estudiante(t, "Dictamen favorable del tribunal", f"«{t['titulo']}».")
         que = "registrar la resolución" if t["tipo"] == "perfil" else "programar la defensa"
-        _avisar_gestores(f"Dictamen favorable: {t['nombres']} {t['apellidos']}", f"Falta {que}.", url_staff(t))
+        _avisar_gestores(t, f"Dictamen favorable: {t['nombres']} {t['apellidos']}", f"Falta {que}.", url_staff(t))
 
 
 def pendientes_de(uid: int) -> list[dict]:
@@ -472,6 +541,6 @@ def recordar(hoy: date | None = None) -> int:
             notificaciones.avisar(usuarios.por_id(m["usuario_id"]), asunto, f"«{t['titulo']}» · plazo {formato.fecha(t['plazo'])}.", url_staff(t))
             n += 1
             if tipo == "vencido":
-                _avisar_gestores(f"Informe vencido: {m['nombres']} {m['apellidos']}",
+                _avisar_gestores(t, f"Informe vencido: {m['nombres']} {m['apellidos']}",
                                  f"Tribunal de {t['nombres']} {t['apellidos']} («{t['titulo']}»), plazo {t['plazo']}.", url_staff(t))
     return n

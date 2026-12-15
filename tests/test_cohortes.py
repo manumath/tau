@@ -101,10 +101,10 @@ def test_errores_de_la_carga(app):
     assert get_db().q("SELECT COUNT(*) n FROM estudiante")[0]["n"] == 0
 
 
-def test_el_plan_se_busca_entre_las_licenciaturas(app):
+def test_el_plan_se_busca_entre_los_programas(app):
     """Los cuatro planes vigentes se llaman «Plan 2017»: con el nombre solo, es el de la Licenciatura en Matemática
-    (el programa en que la carga registra); con el programa delante, el de ese programa. Nunca el de una maestría
-    (antes el último plan con ese nombre pisaba a los demás: PLAN §63)."""
+    (el programa en que la carga registra); con el programa delante, el de ese programa, también el de una maestría
+    (PLAN §76, etapa 3: la planilla trae a los estudiantes de maestría; antes se rechazaban, PLAN §63)."""
     plan = {f["programa"]: f["id"] for f in get_db().q(
         """SELECT pe.id, pr.nombre AS programa FROM plan_estudios pe JOIN programa pr ON pr.id = pe.programa_id
            WHERE pe.nombre = 'Plan 2017'""")}
@@ -115,13 +115,34 @@ def test_el_plan_se_busca_entre_las_licenciaturas(app):
         "9100003,Ana,Tres,,,,2022-I,,,,,Licenciatura en Matemática Aplicada · Plan 2017,cursando,,,,,\n"
         "9100004,Ana,Cuatro,,,,2022-I,,,,,Licenciatura en Matematica - Plan 2017,cursando,,,,,\n"
         "9100005,Ana,Cinco,,,,2022-I,,,,,Maestría en Matemática · Plan 2017,cursando,,,,,\n"
-        "9100006,Ana,Seis,,,,2022-I,,,,,,cursando,,,,,\n")).encode())
+        "9100006,Ana,Seis,,,,2022-I,,,,,,cursando,,,,,\n"
+        "9100007,Ana,Siete,,,,2022-I,,,,,Plan 1900,cursando,,,,,\n")).encode())
     assert errores == []
     assert [f["datos"]["plan_id"] for f in filas] == [
         plan["Licenciatura en Matemática"], plan["Licenciatura en Matemática"],
-        plan["Licenciatura en Matemática Aplicada"], plan["Licenciatura en Matemática"], None, None]
-    assert [bool(f["errores"]) for f in filas] == [False, False, False, False, True, False]
-    assert "no existe entre los planes de licenciatura" in filas[4]["errores"][0]
+        plan["Licenciatura en Matemática Aplicada"], plan["Licenciatura en Matemática"], plan["Maestría en Matemática"],
+        None, None]
+    assert [f["nivel"] for f in filas[:6]] == ["licenciatura"] * 4 + ["maestria", "licenciatura"]
+    assert [bool(f["errores"]) for f in filas] == [False] * 6 + [True]
+    assert "no existe entre los planes del sistema" in filas[6]["errores"][0]
+
+
+def test_un_mismo_ru_en_licenciatura_y_maestria(app):
+    """Quien hizo la licenciatura y sigue la maestría tiene dos periodos; la carga de la maestría no pisa el de
+    licenciatura aunque el RU sea el mismo."""
+    filas, _ = importar.leer((ENCABEZADO + "9200001,Rosa,Mamani,,,,2015-I,,,,,Plan 2017,cursando,,,,,\n").encode())
+    assert filas[0]["errores"] == []
+    importar.aplicar(filas, 1)
+    filas, _ = importar.leer((ENCABEZADO + "9200001,Rosa,Mamani,,,,2024-I,,,,,Maestría en Matemática Aplicada · Plan 2017,"
+                                           "cursando,,,,,\n").encode())
+    assert filas[0]["accion"] == "nueva" and filas[0]["errores"] == []
+    importar.aplicar(filas, 1)
+    periodos = get_db().q("SELECT nivel, programa, estado FROM estudiante WHERE registro_universitario = '9200001' "
+                          "ORDER BY nivel")
+    assert periodos == [{"nivel": "licenciatura", "programa": periodos[0]["programa"], "estado": "cursando"},
+                        {"nivel": "maestria", "programa": "Maestría en Matemática Aplicada", "estado": "cursando"}]
+    assert len({f["externo_id"] for f in get_db().q(
+        "SELECT externo_id FROM estudiante WHERE registro_universitario = '9200001'")}) == 1
 
 
 def test_un_nombre_de_plan_ambiguo_no_se_adivina(app):
@@ -225,7 +246,7 @@ def test_la_lista_de_investigacion_no_muestra_el_seguimiento_academico(app, clie
     # Si participa en la investigación (autora de una tesis), vuelve a verse.
     get_db().execute("INSERT INTO producto (tipo_id, titulo, anio, estado_publicacion, revision, creado_por) "
                      "SELECT id, 'Tesis de Sofía', 2026, 'publicado', 'sin_arbitraje', ? FROM tipo_producto "
-                     "WHERE nombre = 'Tesis dirigida'", [uid])
+                     "WHERE nombre = 'Trabajo de Grado dirigido'", [uid])
     pid = get_db().q("SELECT id FROM producto")[0]["id"]
     get_db().execute("INSERT INTO producto_autor (producto_id, externo_id, orden) VALUES (?, ?, 1)", [pid, sofia])
     assert "Mamani" in client.get("/estudiantes").text

@@ -3,3 +3,12 @@
 nombre = "Carrera de Ejemplo, Universidad de Demostración"
 perfil = "carrera_instituto"     # módulos con que arranca una base nueva (app/comun/modulos.PERFILES)
 departamento_propio = "EJE"     # prefijo de las siglas de las asignaturas que dicta la propia Carrera
+
+# Nombre de los trabajos de grado según el nivel (opcional). Cada nivel lista las modalidades que admite su trámite
+# («proyecto_grado», «tesis») con el nombre que usa la unidad. Sin esta sección: proyecto de grado o tesis de grado en
+# licenciatura y tesis de maestría en maestría.
+# [grado.licenciatura]
+# proyecto_grado = "Proyecto de Grado"
+#
+# [grado.maestria]
+# tesis = "Tesis de Maestría"

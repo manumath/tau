@@ -3,14 +3,18 @@ en tesis, publicaciones, proyectos y actividades.
 
 - Una persona era **estudiante** un año si ese año cae entre su ingreso y su egreso (o sigue
   cursando). Es **graduada** un año si egresó titulada antes de ese año.
-- Tesis dirigida: producto del tipo «Tesis dirigida» con el tesista entre sus autores; los autores
-  del instituto son quienes la dirigen. En curso = «en preparación»; defendida = «publicado».
+- Trabajo dirigido: producto del tipo «Trabajo de Grado dirigido» (licenciatura) o «Tesis de Maestría dirigida» con el
+  tesista entre sus autores (el primero); los autores del instituto son quienes lo dirigen. En curso = «en preparación»;
+  defendido = «publicado».
 """
 from app.comun import config, modulos
 from app.comun.db import AHORA, get_db, sin_tildes, transaccion
 
 NIVELES = {"licenciatura": "Licenciatura", "maestria": "Maestría", "doctorado": "Doctorado"}
-TIPO_TESIS = "Tesis dirigida"
+TIPO_TESIS = "Trabajo de Grado dirigido"                  # licenciatura (PLAN §76, etapa 3)
+TIPO_TESIS_MAESTRIA = "Tesis de Maestría dirigida"
+TIPOS_TESIS = (TIPO_TESIS, TIPO_TESIS_MAESTRIA)
+_EN_TESIS = "('" + "', '".join(TIPOS_TESIS) + "')"         # para SQL: t.nombre IN …
 
 
 def programa_por_omision(nivel: str) -> str:
@@ -148,8 +152,8 @@ def _en_bloques(sql: str, ids: list[int]) -> list[dict]:
 def _participaciones(ids: list[int]) -> dict[int, dict]:
     """`resumen_participacion` de varias personas a la vez (cuatro consultas agrupadas)."""
     res = {i: {"tesis": 0, "productos": 0, "proyectos": 0, "actividades": 0} for i in ids}
-    for f in _en_bloques(f"""SELECT pa.externo_id AS id, SUM(t.nombre = '{TIPO_TESIS}') AS tesis,
-                                    SUM(t.nombre != '{TIPO_TESIS}') AS productos
+    for f in _en_bloques(f"""SELECT pa.externo_id AS id, SUM(t.nombre IN {_EN_TESIS}) AS tesis,
+                                    SUM(t.nombre NOT IN {_EN_TESIS}) AS productos
                              FROM producto_autor pa JOIN producto p ON p.id = pa.producto_id
                              JOIN tipo_producto t ON t.id = p.tipo_id
                              WHERE pa.externo_id IN ({{}}) GROUP BY pa.externo_id""", ids):
@@ -173,12 +177,12 @@ def visible(externo_id: int, con_seguimiento: bool) -> bool:
 def resumen_participacion(externo_id: int) -> dict:
     db = get_db()
     return {
-        "tesis": db.q("""SELECT COUNT(*) n FROM producto_autor pa JOIN producto p ON p.id = pa.producto_id
-                         JOIN tipo_producto t ON t.id = p.tipo_id WHERE pa.externo_id = ? AND t.nombre = ?""",
-                      [externo_id, TIPO_TESIS])[0]["n"],
-        "productos": db.q("""SELECT COUNT(*) n FROM producto_autor pa JOIN producto p ON p.id = pa.producto_id
-                             JOIN tipo_producto t ON t.id = p.tipo_id WHERE pa.externo_id = ? AND t.nombre != ?""",
-                          [externo_id, TIPO_TESIS])[0]["n"],
+        "tesis": db.q(f"""SELECT COUNT(*) n FROM producto_autor pa JOIN producto p ON p.id = pa.producto_id
+                         JOIN tipo_producto t ON t.id = p.tipo_id WHERE pa.externo_id = ? AND t.nombre IN {_EN_TESIS}""",
+                      [externo_id])[0]["n"],
+        "productos": db.q(f"""SELECT COUNT(*) n FROM producto_autor pa JOIN producto p ON p.id = pa.producto_id
+                             JOIN tipo_producto t ON t.id = p.tipo_id WHERE pa.externo_id = ? AND t.nombre NOT IN {_EN_TESIS}""",
+                          [externo_id])[0]["n"],
         "proyectos": db.q("SELECT COUNT(*) n FROM proyecto_participante WHERE externo_id = ?", [externo_id])[0]["n"],
         "actividades": db.q("SELECT COUNT(*) n FROM actividad_participante WHERE externo_id = ?", [externo_id])[0]["n"],
     }
@@ -322,47 +326,26 @@ def requiere(auth: dict):
     return externo, None
 
 
-# --- Tesis dirigidas para la web pública (PLAN §76) ---------------------------------------------------------------------
-
-def _nivel_tesista(externo_id: int | None, anio: int | None) -> str | None:
-    """Nivel de estudios del tesista ese año (el periodo que lo cubre; si ninguno, el último registrado)."""
-    if not externo_id:
-        return None
-    ps = periodos(externo_id)
-    p = next((p for p in reversed(ps) if anio and p["desde"] <= anio <= (p["hasta"] or anio)), ps[-1] if ps else None)
-    return NIVELES.get(p["nivel"]) if p else None
-
+# --- Trabajos dirigidos para la web pública (PLAN §76) ---------------------------------------------------------------------
 
 def tesis_dirigidas(uid: int) -> list[dict]:
-    """Tesis y proyectos de grado **defendidos** que dirigió la persona (decisión del 15-dic-2026): título, tesista, año,
-    nivel y programa. Salen de dos lados, cada uno con su módulo activo: los productos «Tesis dirigida» publicados en
-    que figura después del tesista (investigación) y los trámites de grado defendidos de los que fue tutor (proyectos
-    de grado). Si un trámite tiene el mismo título que un producto, se cuenta una vez. Nunca sale un trabajo en curso."""
+    """Trabajos de grado y tesis de maestría **defendidos** que dirigió la persona (decisión del 15-dic-2026): título,
+    tesista, año, nivel y programa. Salen de sus productos «Trabajo de Grado dirigido» y «Tesis de Maestría dirigida»
+    publicados en que figura después del tesista; los que se tramitan en el sistema llegan ahí por el aviso al tutor
+    (`trabajos_grado`, PLAN §76, etapa 3). Nunca sale un trabajo en curso."""
+    if not modulos.activo("investigacion"):
+        return []
     db, res = get_db(), []
-    if modulos.activo("investigacion"):
-        for f in db.q("""SELECT p.id, p.titulo, p.anio, p.medio FROM producto p JOIN tipo_producto t ON t.id = p.tipo_id
-                         JOIN producto_autor pa ON pa.producto_id = p.id
-                         WHERE t.nombre = ? AND p.estado_publicacion = 'publicado' AND pa.investigador_id = ?
-                           AND pa.orden > (SELECT MIN(orden) FROM producto_autor WHERE producto_id = p.id)
-                         ORDER BY p.anio DESC, p.id DESC""", [TIPO_TESIS, uid]):
-            t = db.q("""SELECT COALESCE(e.nombres, u.nombres) AS nombres, COALESCE(e.apellidos, u.apellidos) AS apellidos,
-                               COALESCE(pa.externo_id, (SELECT id FROM persona_externa WHERE usuario_id = pa.investigador_id
-                                                        LIMIT 1)) AS externo_id
-                        FROM producto_autor pa LEFT JOIN persona_externa e ON e.id = pa.externo_id
-                        LEFT JOIN usuario u ON u.id = pa.investigador_id
-                        WHERE pa.producto_id = ? ORDER BY pa.orden LIMIT 1""", [f["id"]])[0]
-            res.append({"titulo": f["titulo"], "tesista": f"{t['nombres']} {t['apellidos']}", "anio": f["anio"],
-                        "nivel": _nivel_tesista(t["externo_id"], f["anio"]), "programa": f["medio"]})
-    if modulos.activo("grado"):
-        vistos = {sin_tildes(x["titulo"]).lower() for x in res}
-        for f in db.q("""SELECT t.titulo, t.modalidad, t.externo_id, COALESCE(t.defensa_en, t.cerrado_en) AS fecha,
-                                e.nombres, e.apellidos FROM tramite_grado t JOIN persona_externa e ON e.id = t.externo_id
-                         WHERE t.tipo = 'final' AND t.estado = 'defendido' AND t.tutor_id = ?
-                         ORDER BY fecha DESC, t.id DESC""", [uid]):
-            if sin_tildes(f["titulo"]).lower() in vistos:
-                continue
-            anio = int(f["fecha"][:4]) if f["fecha"] else None
-            res.append({"titulo": f["titulo"], "tesista": f"{f['nombres']} {f['apellidos']}", "anio": anio,
-                        "nivel": _nivel_tesista(f["externo_id"], anio) or NIVELES["licenciatura"],
-                        "programa": None})
-    return sorted(res, key=lambda x: -(x["anio"] or 0))
+    for f in db.q(f"""SELECT p.id, p.titulo, p.anio, p.medio, t.nombre AS tipo FROM producto p
+                      JOIN tipo_producto t ON t.id = p.tipo_id JOIN producto_autor pa ON pa.producto_id = p.id
+                      WHERE t.nombre IN {_EN_TESIS} AND p.estado_publicacion = 'publicado' AND pa.investigador_id = ?
+                        AND pa.orden > (SELECT MIN(orden) FROM producto_autor WHERE producto_id = p.id)
+                      ORDER BY p.anio DESC, p.id DESC""", [uid]):
+        t = db.q("""SELECT COALESCE(e.nombres, u.nombres) AS nombres, COALESCE(e.apellidos, u.apellidos) AS apellidos
+                    FROM producto_autor pa LEFT JOIN persona_externa e ON e.id = pa.externo_id
+                    LEFT JOIN usuario u ON u.id = pa.investigador_id
+                    WHERE pa.producto_id = ? ORDER BY pa.orden LIMIT 1""", [f["id"]])[0]
+        nivel = NIVELES["maestria"] if f["tipo"] == TIPO_TESIS_MAESTRIA else NIVELES["licenciatura"]   # lo dice el tipo
+        res.append({"titulo": f["titulo"], "tesista": f"{t['nombres']} {t['apellidos']}", "anio": f["anio"],
+                    "nivel": nivel, "programa": f["medio"]})
+    return res

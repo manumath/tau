@@ -90,8 +90,8 @@ def test_indicadores_y_anexo(client, emmy, maria):
                                              revision=revision, revista_id=str(revista or "")), autores, [])
         assert not errores, errores
         return productos.guardar(d, autores, emmy, filiaciones=[1 if a.startswith("i:") else None for a in autores])
-    producto("Tesis de licenciatura", "Tesis dirigida", 2024, [f"e:{maria}", f"i:{emmy}"], revision="sin_arbitraje")
-    producto("Tesis de maestría", "Tesis dirigida", 2026, [f"e:{maria}", f"i:{emmy}"], estado="en_preparacion",
+    producto("Tesis de licenciatura", "Trabajo de Grado dirigido", 2024, [f"e:{maria}", f"i:{emmy}"], revision="sin_arbitraje")
+    producto("Tesis de maestría", "Tesis de Maestría dirigida", 2026, [f"e:{maria}", f"i:{emmy}"], estado="en_preparacion",
              revision="sin_arbitraje")
     producto("Artículo con estudiante", "Artículo en revista", 2023, [f"i:{emmy}", f"e:{maria}"], revista=rid)
     producto("Artículo con graduada", "Artículo en revista", 2025, [f"i:{emmy}", f"e:{maria}"], revista=rid)
@@ -114,13 +114,13 @@ def test_indicadores_y_anexo(client, emmy, maria):
     assert "Estudiantes en la investigación" in r.text and "Tesis de licenciatura" in r.text
     assert "Participación de estudiantes en tesis" not in r.text  # ya no figura como pendiente
     libro = load_workbook(io.BytesIO(client.get("/informes/investigacion/xlsx?desde=2022&hasta=2026").content))
-    assert libro["Tesis dirigidas"].max_row == 3 and "Productos con estudiantes" in libro.sheetnames
+    assert libro["Trabajos dirigidos"].max_row == 3 and "Productos con estudiantes" in libro.sheetnames
 
 
 def test_solo_con_director_vinculado(emmy, maria):
     """Una tesis sin director del instituto vinculado en la fecha no cuenta."""
     otro = usuarios.crear("x@test.cl", "Sin", "Vínculo", PASS_TEMP)["id"]
-    d, _ = productos.preparar(dict(tipo_id=_tipo("Tesis dirigida"), titulo="Ajena", anio="2024", estado_publicacion="publicado",
+    d, _ = productos.preparar(dict(tipo_id=_tipo("Trabajo de Grado dirigido"), titulo="Ajena", anio="2024", estado_publicacion="publicado",
                                    revision="sin_arbitraje"), [f"e:{maria}", f"i:{otro}"], [])
     productos.guardar(d, [f"e:{maria}", f"i:{otro}"], otro)
     assert ind_estudiantes.tesis(2020, 2026) == []

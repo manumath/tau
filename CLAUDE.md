@@ -123,6 +123,12 @@ las acciones (por hash) están fijadas ahí; al cambiarlas, ver `docs/mantenimie
   (art. 15), las invitaciones (`designaciones.py`) solo proceden tras una **segunda** convocatoria y TAU no guarda notas de Kardex (los mejores
   estudiantes los certifica Kardex y aquí solo se anota a quién se invitó). Los plazos de los arts. 12, 13, 14, 18, 20, 22, 23 y 27 solo advierten.
   Los formularios impresos están en `rutas/formularios.py`. El seguimiento posterior a la designación (asistencia, remoción) es del §71.
+- **Trabajos de grado (PLAN §58 y §76, etapa 3):** el trámite de Servicios atiende licenciatura y maestría; el nivel sale del
+  programa del trámite (`tramite_grado.programa_id`) y el nombre del trabajo, de la instancia (`grado.nombre_trabajo`; en
+  Matemática «Proyecto de Grado» y «Tesis de Maestría»): no escriba esos nombres en `app/`. Los de maestría los gestiona
+  también la Dirección del Instituto: compruebe con `grado.gestiona(auth, t)`, con el trámite. Los productos
+  «Trabajo de Grado dirigido» y «Tesis de Maestría dirigida» (`estudiantes.TIPOS_TESIS`) se ligan al trámite por
+  `producto.tramite_id` (`app/comun/trabajos_grado.py`), y la web lee los trabajos solo de ahí.
 - **Gestiones (PLAN §66):** cada gestión (I, II, INV, VER) está *en planificación* (oferta y docentes se editan libremente y se
   puede borrar), *activa* (todo cambio pide fecha de efecto y motivo, queda en `gestion_cambio` y se avisa al docente; no se
   borra nada: `oferta.retirada_en`, `oferta_docente.desde/hasta`) o *concluida* (historial de solo lectura; solo la Dirección de

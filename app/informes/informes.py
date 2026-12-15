@@ -11,7 +11,7 @@ from datetime import date
 
 from app.investigacion import (actividades, filiacion, institucionales, lineas, msc, perfiles, productos, proyectos,
                                revistas)
-from app.comun import config, vinculos
+from app.comun import config, estudiantes, vinculos
 from app.comun.db import get_db
 
 # Categorías del CV, en orden de aparición. La primera que corresponde es la que se usa.
@@ -23,7 +23,7 @@ CATEGORIAS = [
     ("reportes", "Reportes de investigación"),
     ("preprints", "Preprints"),
     ("presentaciones", "Presentaciones"),
-    ("tesis", "Tesis dirigidas"),
+    ("tesis", "Trabajos de grado y tesis dirigidos"),
     ("patentes", "Patentes"),
     ("traducciones", "Traducciones"),
     ("otros", "Otros productos"),
@@ -33,7 +33,7 @@ CATEGORIAS = [
 def categoria(p: dict) -> str:
     if p["tipo"] in ("Patente", "Traducción"):  # la solicitud en trámite también es patente
         return "patentes" if p["tipo"] == "Patente" else "traducciones"
-    if p["tipo"] == "Tesis dirigida":  # en curso o defendida
+    if p["tipo"] in estudiantes.TIPOS_TESIS:  # en curso o defendida
         return "tesis"
     if p["estado_publicacion"] in ("enviado", "en_preparacion"):
         return "en_curso"

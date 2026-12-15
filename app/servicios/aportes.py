@@ -43,8 +43,8 @@ def menu_grado(auth):
     items = []
     if temas.puede_publicar(auth):
         items.append((G, 50, item("temas", "Temas de grado", "/servicios/temas", "lightbulb")))
-    if permisos.puede(auth, "gestionar_grado") or _en_grado(auth["id"]):
-        items.append((G, 70, item("grado", "Proyectos de grado", "/servicios/grado", "scroll")))
+    if permisos.puede(auth, "gestionar_grado") or permisos.puede(auth, "gestionar_grado_posgrado") or _en_grado(auth["id"]):
+        items.append((G, 70, item("grado", "Trabajos de grado", "/servicios/grado", "scroll")))
     return items
 
 
@@ -237,8 +237,8 @@ def historial_grado(uid):
 
 def certificados_grado(uid):
     res = []
-    for como, tipo, nombre, verbo in (("tutor", "tutor_grado", "Tutoría de proyecto de grado", "fue tutor(a) del"),
-                                      ("tribunal", "tribunal_grado", "Tribunal de proyecto de grado", "integró el tribunal del")):
+    for como, tipo, nombre, verbo in (("tutor", "tutor_grado", "Tutoría de trabajo de grado", "fue tutor(a) del"),
+                                      ("tribunal", "tribunal_grado", "Tribunal de trabajo de grado", "integró el tribunal del")):
         for t in _tramites(uid, como):
             if t["estado"] in CONCLUIDOS:
                 clase, estudiante, estado = grado.TIPOS[t["tipo"]], f"{t['nombres']} {t['apellidos']}", grado.ESTADOS[t["estado"]]

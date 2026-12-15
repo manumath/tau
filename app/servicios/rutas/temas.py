@@ -33,10 +33,10 @@ def get(auth):
                     insignia(temas.ESTADOS[t["estado"]], TONO[t["estado"]]),
                     insignia(f"{t['pendientes']} pedido(s)", "ambar") if t["pendientes"] else "",
                     insignia(f"{t['aceptadas']} de {t['cupos']} cupos", "gris"), cls="flex flex-wrap items-center gap-2"),
-                P(f"{t['nombres']} {t['apellidos']} · {temas.MODALIDADES[t['modalidad']]}", cls=TextPresets.muted_sm),
+                P(f"{t['nombres']} {t['apellidos']} · {temas.modalidades().get(t['modalidad'], t['modalidad'])}", cls=TextPresets.muted_sm),
                 cls="py-3") for t in temas.listar(auth)]
     return pagina("Temas de grado", H2("Temas de grado"),
-                  P("Publique temas de tesis o proyecto de grado para que los estudiantes los conozcan y le pidan ser su tutor(a). "
+                  P("Publique temas de trabajos de grado para que los estudiantes los conozcan y le pidan ser su tutor(a). "
                     "Usted decide a quién acepta.", cls=(TextPresets.muted_sm, "mb-4 max-w-3xl")),
                   A(UkIcon("plus", height=14, width=14), "Nuevo tema", href=f"{BASE}/nuevo", cls="uk-btn uk-btn-primary gap-1 mb-4"),
                   Card(Ul(*filas, cls="divide-y divide-border")) if filas else
@@ -55,7 +55,7 @@ def _form(t=None, errores=()):
         Div(campo("Línea de investigación", Select(Option("—", value=""), *[Option(x["nombre"], value=str(x["id"]),
                                                                                   selected=t.get("linea_id") == x["id"])
                                                                            for x in _lineas()], name="linea_id", cls="uk-select")),
-            campo("Modalidad", Select(*[Option(n, value=k, selected=t.get("modalidad") == k) for k, n in temas.MODALIDADES.items()],
+            campo("Modalidad", Select(*[Option(n, value=k, selected=t.get("modalidad") == k) for k, n in temas.modalidades().items()],
                                       name="modalidad", cls="uk-select")),
             campo("Cupos", Input(name="cupos", value=str(t.get("cupos", 1)), inputmode="numeric", cls="uk-input")),
             cls="grid grid-cols-1 sm:grid-cols-3 gap-3"),
@@ -185,18 +185,18 @@ def get(auth, q: str = "", linea: str = "", modalidad: str = ""):
     mias = temas.mis_solicitudes(externo)
     return pagina(
         "Temas de grado", H2("Temas de grado"),
-        P("Temas que los docentes proponen para tesis o proyecto de grado. Pida a quien le interese que sea su tutor(a): si lo "
+        P("Temas que los docentes proponen para trabajos de grado. Pida a quien le interese que sea su tutor(a): si lo "
           "acepta, empiece su perfil con ese tema desde «Grado».", cls=(TextPresets.muted_sm, "mb-4 max-w-3xl")),
         fh.Form(Input(name="q", value=q, placeholder="Buscar por título, tema o docente", aria_label="Buscar", cls="uk-input"),
                 Select(Option("Todas las líneas", value=""), *[Option(x["nombre"], value=str(x["id"]), selected=str(x["id"]) == linea)
                                                                for x in _lineas()], name="linea", aria_label="Línea",
                        cls="uk-select"),
                 Select(Option("Cualquier modalidad", value=""), *[Option(n, value=k, selected=k == modalidad)
-                                                                  for k, n in temas.MODALIDADES.items() if k != "cualquiera"],
+                                                                  for k, n in temas.modalidades().items() if k != "cualquiera"],
                        name="modalidad", aria_label="Modalidad", cls="uk-select"),
                 Button("Buscar", type="submit", cls=ButtonT.default), method="get", cls="grid grid-cols-1 sm:grid-cols-4 gap-2 mb-4"),
         Div(*[Card(A(t["titulo"], href=f"{EST}/{t['id']}", cls="font-medium hover:underline"),
-                   P(f"{t['nombres']} {t['apellidos']} · {temas.MODALIDADES[t['modalidad']]}"
+                   P(f"{t['nombres']} {t['apellidos']} · {temas.modalidades().get(t['modalidad'], t['modalidad'])}"
                      + (f" · {t['linea']}" if t["linea"] else ""), cls=TextPresets.muted_sm),
                    P((t["descripcion"] or "")[:200] + ("…" if len(t["descripcion"] or "") > 200 else ""), cls="text-sm"))
               for t in lista], cls="grid grid-cols-1 md:grid-cols-2 gap-3")
@@ -222,7 +222,7 @@ def get(auth, tid: int):
     return pagina(
         t["titulo"], A(UkIcon("arrow-left", height=14, width=14), "Temas de grado", href=EST,
                        cls="inline-flex items-center gap-1 text-sm text-primary hover:underline mb-4"),
-        H2(t["titulo"]), P(f"Propone: {t['nombres']} {t['apellidos']} · {temas.MODALIDADES[t['modalidad']]}"
+        H2(t["titulo"]), P(f"Propone: {t['nombres']} {t['apellidos']} · {temas.modalidades().get(t['modalidad'], t['modalidad'])}"
                            + (f" · {t['linea']}" if t["linea"] else ""), cls=(TextPresets.muted_sm, "mb-4")),
         Card(*[Div(H3(n, cls="text-sm font-semibold"), P(v, cls="text-sm whitespace-pre-line"), cls="mb-3")
                for n, v in (("Descripción", t["descripcion"]), ("Conocimientos previos", t["requisitos"])) if v],

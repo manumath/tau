@@ -13,7 +13,7 @@ import bibtexparser
 from bibtexparser import middlewares as mw
 
 from app.investigacion import importacion, productos, revistas
-from app.comun import config, personas
+from app.comun import config, estudiantes, personas
 from app.comun.db import get_db, sin_tildes
 
 MAX_BYTES = 2 * 1024 * 1024
@@ -32,7 +32,7 @@ TIPOS_EXPORTAR = {
     "Libro": ("book", "publisher"), "Capítulo de libro": ("incollection", "booktitle"),
     "Reporte de investigación": ("techreport", "institution"), "Preprint": ("misc", "howpublished"),
     "Presentación": ("misc", "howpublished"), "Software": ("misc", "howpublished"),
-    "Tesis dirigida": ("misc", "howpublished"),
+    **{t: ("misc", "howpublished") for t in estudiantes.TIPOS_TESIS},
 }
 NOTAS_ESTADO = {"aceptado": "Aceptado", "enviado": "Enviado", "en_preparacion": "En preparación"}
 
@@ -251,7 +251,7 @@ def entrada(p: dict, usadas: set[str]) -> str:
     if (arxiv := productos.arxiv_de(p)):  # en una versión publicada, el de su preprint
         campos += [("eprint", arxiv), ("archiveprefix", "arXiv")]
     campos += [("url", p["url"]), ("note", NOTAS_ESTADO.get(p["estado_publicacion"]))]
-    if p["tipo"] in ("Presentación", "Software", "Tesis dirigida"):
+    if p["tipo"] in ("Presentación", "Software", *estudiantes.TIPOS_TESIS):
         campos.append(("type", p["tipo"]))
     def valor(k, v):
         if k in ("doi", "url", "eprint"):

@@ -234,7 +234,7 @@ def test_la_participacion_en_la_investigacion_se_muestra_sin_enlaces(client, est
     ext = _externo("1111111")
     get_db().execute("INSERT INTO producto (tipo_id, titulo, anio, estado_publicacion, revision, creado_por) "
                      "SELECT id, 'Anillos de invariantes', 2026, 'publicado', 'sin_arbitraje', ? FROM tipo_producto "
-                     "WHERE nombre = 'Tesis dirigida'", [_uid("admin@test.cl")])
+                     "WHERE nombre = 'Trabajo de Grado dirigido'", [_uid("admin@test.cl")])
     pid = get_db().q("SELECT id FROM producto")[0]["id"]
     get_db().execute("INSERT INTO producto_autor (producto_id, externo_id, orden) VALUES (?, ?, 1)", [pid, ext])
     _ingresar(client, "sofia@correo.bo", buzon)

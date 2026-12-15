@@ -24,10 +24,10 @@ MODULOS = (
                  "titulares_de_certificados": aportes.titulares_auxiliaturas},
         privacidad=("auxiliaturas",)),
     Modulo(
-        "grado", "Proyectos de grado",
+        "grado", "Trabajos de grado",
         "Trámites de titulación (perfil y documento final, tutor, tribunal y revisiones) y temas de grado.",
         area="Servicios", requiere=("estudiantes",), rutas=(_R + "grado", _R + "temas"),
-        acciones=("gestionar_grado",),
+        acciones=("gestionar_grado", "gestionar_grado_posgrado"),
         aportes={"menu": aportes.menu_grado, "menu_estudiante": aportes.portal_grado,
                  "pendientes": aportes.pendientes_grado, "eventos": aportes.eventos_grado,
                  "mantenimiento": aportes.MANTENIMIENTO_GRADO, "en_curso": aportes.en_curso_grado,

@@ -317,7 +317,7 @@ def _cargar_estudiantes():
     maria = personas.externo_similar("María", "Quispe") or personas.crear_externo(
         "María", "Quispe", "Carrera de Matemática, UMSA", "Bolivia", emmy["id"])
     estudiantes.agregar(maria["id"], {"nivel": "licenciatura", "desde": "2022", "del_programa": "1"}, emmy["id"])
-    tipo = db.q("SELECT id FROM tipo_producto WHERE nombre = 'Tesis dirigida'")[0]["id"]
+    tipo = db.q("SELECT id FROM tipo_producto WHERE nombre = 'Trabajo de Grado dirigido'")[0]["id"]
     d, errores = productos.preparar(dict(tipo_id=str(tipo), titulo="Anillos de invariantes de autómatas finitos",
                                          anio="2026", estado_publicacion="en_preparacion", revision="sin_arbitraje",
                                          medio="Tesis de licenciatura, Carrera de Matemática (UMSA)"),

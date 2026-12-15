@@ -7,7 +7,7 @@ import re
 from datetime import date
 from difflib import SequenceMatcher
 
-from app.comun import adjuntos
+from app.comun import adjuntos, estudiantes
 
 from app.investigacion import msc, revistas
 from app.comun import personas
@@ -22,7 +22,7 @@ MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto
 TIPO_PRESENTACION = "Presentación"
 TIPO_PREPRINT = "Preprint"
 # No son versión publicada de un preprint (PLAN.md §46).
-NO_SON_VERSION = (TIPO_PREPRINT, TIPO_PRESENTACION, "Tesis dirigida", "Patente")
+NO_SON_VERSION = (TIPO_PREPRINT, TIPO_PRESENTACION, *estudiantes.TIPOS_TESIS, "Patente")
 
 
 def tipos(incluir=None, todos: bool = False) -> list[dict]:
@@ -356,7 +356,7 @@ def preprints_sin_enlazar(umbral: float = 0.85, uid: int | None = None) -> list[
                 {'AND a1.investigador_id = ?' if uid else ''}
            JOIN producto_autor a2 ON a2.investigador_id = a1.investigador_id AND a2.producto_id != pre.id
            JOIN producto pub ON pub.id = a2.producto_id
-           JOIN tipo_producto tq ON tq.id = pub.tipo_id AND tq.nombre NOT IN (?, ?, ?, ?)
+           JOIN tipo_producto tq ON tq.id = pub.tipo_id AND tq.nombre NOT IN ({", ".join("?" * len(NO_SON_VERSION))})
            WHERE pre.publicado_como_id IS NULL AND pub.anio >= pre.anio - 1
              AND NOT EXISTS (SELECT 1 FROM producto x WHERE x.publicado_como_id = pub.id)""",
         [TIPO_PREPRINT, *([uid] if uid else []), *NO_SON_VERSION])

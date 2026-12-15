@@ -9,6 +9,7 @@ from monsterui.all import CheckboxX, FormLabel, LabelInput, TextPresets, UkIcon
 from app.investigacion import actividades, productos, revistas
 from app.investigacion import msc as msc_mod
 from app.investigacion.componentes import msc as msc_ui
+from app.comun import estudiantes
 from app.comun.componentes.registros import insignia
 from app.comun.componentes.layout import campo
 
@@ -18,9 +19,11 @@ rt = APIRouter()
 AYUDA_TIPO = {
     "Patente": "Patente: en «Revista, editorial o medio» indique la oficina (p. ej., SENAPI) y en «Número» el número "
                "de solicitud o registro. Estado: «Enviado» = solicitada, «Publicado» = concedida.",
-    "Tesis dirigida": "Tesis dirigida: en «Autores» ponga primero al tesista y luego a quienes la dirigen. Registre "
-                      "al tesista como estudiante (Investigadores → Estudiantes y tesistas) para que cuente en los informes "
-                      "de calidad. Estado: «En preparación» = en curso; «Publicado» = defendida.",
+    **{t: f"{t}: en «Autores» ponga primero al tesista y luego a quienes lo dirigen. Registre al tesista como "
+           "estudiante (Investigadores → Estudiantes y tesistas) para que cuente en los informes de calidad. Estado: "
+           "«En preparación» = en curso; «Publicado» = defendido. Si el trabajo se tramita en el sistema, regístrelo "
+           "desde el aviso de «Trabajos de grado que dirige», que llena el formulario."
+       for t in estudiantes.TIPOS_TESIS},
     "Traducción": "Traducción: en el título, el título traducido; en «Resumen», la obra original y su autor. En "
                   "«Revista, editorial o medio», la editorial.",
 }
@@ -35,7 +38,7 @@ RECARGAR = dict(hx_get="/productos/campos", hx_include="closest form", hx_target
 ETIQUETA_MEDIO = {"Artículo en actas de congreso": "Actas o congreso", "Libro": "Editorial",
                   "Capítulo de libro": "Libro y editorial", "Reporte de investigación": "Serie o institución",
                   "Preprint": "Repositorio (p. ej., arXiv)", "Presentación": "Evento", "Software": "Repositorio o sitio",
-                  "Tesis dirigida": "Programa e institución", "Patente": "Oficina de patentes", "Traducción": "Editorial"}
+                  **{t: "Programa e institución" for t in estudiantes.TIPOS_TESIS}, "Patente": "Oficina de patentes", "Traducción": "Editorial"}
 
 
 def bloque_revista(revista_id, anio, nueva, medio=None):

@@ -29,7 +29,7 @@ COLUMNAS = {
         "horas_otras": "Otras horas (h/mes)", "horas_extension_y_otras": "Extensión y otras (h/mes)",
         "horas_total": "Carga contratada (h/mes)", "n_cursos": "N.º de asignaturas dictadas como titular",
         "cursos": "Asignaturas dictadas (gestiones)", "n_tesis": "N.º de tesis dirigidas defendidas",
-        "tesis": "Tesis dirigidas defendidas",
+        "tesis": "Trabajos de grado y tesis dirigidos defendidos",
     },
     "capacitacion": {
         "anio": "Año en que concluyó", "apellidos": "Apellidos", "nombres": "Nombres", "titulo": "Capacitación",

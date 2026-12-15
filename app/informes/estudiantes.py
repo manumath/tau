@@ -3,18 +3,19 @@ Los periodos de estudio de cada persona están en
 app.comun.estudiantes."""
 from app.comun import vinculos
 from app.comun.db import get_db
-from app.comun.estudiantes import (NIVELES, TIPO_TESIS, es_estudiante_ref, estudiante_de, estudiante_en, ficha,
+from app.comun.estudiantes import (NIVELES, TIPOS_TESIS, es_estudiante_ref, estudiante_de, estudiante_en, ficha,
                                    graduado_de, periodos)
 from app.investigacion import actividades, productos, proyectos
 
 
 def tesis(desde_anio: int, hasta_anio: int) -> list[dict]:
-    """Tesis dirigidas del periodo con al menos un director del instituto vinculado en la fecha.
+    """Trabajos de grado y tesis dirigidos del periodo con al menos un director del instituto vinculado en la fecha.
     Cada una: producto, tesistas (con nivel), directores y estado (defendida / en curso)."""
     res = []
     for x in productos.obtener_varios(f["id"] for f in get_db().q(
             """SELECT p.id FROM producto p JOIN tipo_producto t ON t.id = p.tipo_id
-               WHERE t.nombre = ? AND p.anio BETWEEN ? AND ? ORDER BY p.anio, p.id""", [TIPO_TESIS, desde_anio, hasta_anio])):
+               WHERE t.nombre IN (?, ?) AND p.anio BETWEEN ? AND ? ORDER BY p.anio, p.id""",
+            [*TIPOS_TESIS, desde_anio, hasta_anio])):
         directores = [a for a in x["autores"] if a["interno"] and vinculos.en_fecha(a["id"], x["anio"], x["mes"])[0] == "si"]
         if not directores:
             continue

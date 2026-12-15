@@ -4,7 +4,7 @@ Es una **declaración propia** de quienes firman el producto: dónde se puede le
 disponibles. TAU no verifica los enlaces ni obliga a nada. Un producto sin fila en `producto_acceso` está «sin declarar»."""
 from datetime import date
 
-from app.comun import personas
+from app.comun import estudiantes, personas
 from app.comun.db import AHORA, auditar, get_db
 from app.investigacion import identificadores, productos
 
@@ -20,7 +20,7 @@ DATOS = {"publicados": "Datos o código publicados", "a_pedido": "Disponibles a 
          "reservados": "No se pueden compartir", "no_hay": "No hay datos ni código"}
 TONOS = {"abierto": "verde", "depositado": "verde", "embargo": "ambar", "cerrado": "gris", "no_aplica": "gris", None: "ambar"}
 ESTADOS_QUE_APLICAN = ("aceptado", "publicado")
-TIPOS_SIN_TEXTO = ("Presentación", "Tesis dirigida", "Patente")       # no son textos que se depositen
+TIPOS_SIN_TEXTO = ("Presentación", *estudiantes.TIPOS_TESIS, "Patente")       # no son textos que se depositen
 ANIOS_A_DECLARAR = 5                # «Mis pendientes» pide declarar lo de este año y los cuatro anteriores
 LARGO_NOTA = 500
 FILTROS = {"": "Todos", "sin_declarar": "Sin declarar", **TEXTOS}

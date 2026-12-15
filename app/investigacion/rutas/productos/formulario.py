@@ -10,7 +10,7 @@ from fasthtml.toaster import add_toast
 from monsterui.all import Button, ButtonT, Form, FormLabel, LabelInput, LabelTextArea, TextPresets, UkIcon
 
 from app.investigacion import msc, productos, proyectos, revistas
-from app.comun import personas
+from app.comun import personas, trabajos_grado
 from app.investigacion import filiacion as filiacion_mod
 from app.investigacion.componentes import msc as msc_ui
 from app.investigacion.componentes import personas as selector_personas
@@ -83,10 +83,11 @@ def form_producto(auth, d, autores_elegidos, indices_sel, errores=(), pid=None, 
         return LabelInput(etiqueta, id=nombre, value=d.get(nombre) or "", **kw)
 
     return Form(
-        banner_importacion(importado) if importado else ("" if pid else caja_importar()),
+        banner_importacion(importado) if importado else ("" if pid or d.get("_tramite") else caja_importar()),
         mensaje_error(*errores),
         Input(type="hidden", name="pid", value=pid or ""),
         aviso_preprint(d["_preprint"]) if d.get("_preprint") else "",
+        aviso_trabajo(d["_tramite"]) if d.get("_tramite") else "",
         Div(Div(FormLabel("Tipo", fr="tipo_id"),
                 Select(*[Option(t["nombre"], value=str(t["id"]),
                                 selected=str(t["id"]) == str(d.get("tipo_id")))
@@ -143,6 +144,15 @@ def form_producto(auth, d, autores_elegidos, indices_sel, errores=(), pid=None, 
         hx_target=f"#{ID_MODAL}", cls="space-y-4")
 
 
+def aviso_trabajo(perfil_id):
+    """Al registrar un trabajo de grado que se tramita en el sistema (PLAN §76, etapa 3): el producto queda ligado a él."""
+    return Div(Input(type="hidden", name="tramite", value=str(perfil_id)),
+               UkIcon("graduation-cap", height=14, width=14, cls="shrink-0 mt-0.5"),
+               Span("Datos tomados del trámite de grado. Al guardar, el producto queda ligado a él y el sistema le avisará "
+                    "cuando cambie su estado."),
+               cls="flex gap-1.5 text-sm rounded-md border border-border bg-muted/40 p-3")
+
+
 def aviso_preprint(pre):
     """Al registrar la versión publicada de un preprint ya registrado (PLAN.md §46)."""
     return Div(Input(type="hidden", name="preprint", value=str(pre["id"])),
@@ -177,7 +187,8 @@ def leer_formulario(form) -> dict:
             "autor": form.getlist("autor"), "filiacion": form.getlist("filiacion"),
             "indice": form.getlist("indice"), "agradece": form.getlist("agradece"),
             "proyecto": [int(x) for x in form.getlist("proyecto") if str(x).isdigit()],
-            "preprint": int(form["preprint"]) if str(form.get("preprint", "")).isdigit() else None}
+            "preprint": int(form["preprint"]) if str(form.get("preprint", "")).isdigit() else None,
+            "tramite": int(form["tramite"]) if str(form.get("tramite", "")).isdigit() else None}
 
 
 def msc_elegidos(valor) -> list[dict]:
@@ -196,13 +207,27 @@ def autores_de_refs(refs, filiaciones=None):
 # --- Rutas ------------------------------------------------------------------------------
 
 @rt("/productos/nuevo")
-def get(auth, proyecto: int = None):
+def get(auth, proyecto: int = None, tramite: int = None):
+    if tramite:
+        return _nuevo_desde_tramite(auth, tramite)
     tipo_articulo = next((t for t in productos.tipos() if t["nombre"] == "Artículo en revista"),
                          productos.tipos()[0])
     d = dict(tipo_id=tipo_articulo["id"], anio=date.today().year, estado_publicacion="publicado",
              revision="arbitrado", msc=msc.sugeridos_por_perfil([auth["id"]]), _msc_origen="su perfil")
     return modal_form(auth, d, autores_de_refs([f"i:{auth['id']}"]), [], preseleccion=proyecto)
 
+
+
+def _nuevo_desde_tramite(auth, perfil_id: int):
+    """El formulario lleno con un trabajo de grado que la persona tutora (PLAN §76, etapa 3)."""
+    x = trabajos_grado.datos_producto(perfil_id, auth["id"])
+    tipo = next((t for t in productos.tipos() if x and t["nombre"] == x["tipo"]), None)
+    if not x or not tipo:
+        return Response("No autorizado", status_code=403)
+    d = dict(tipo_id=tipo["id"], titulo=x["titulo"], anio=x["anio"], estado_publicacion=x["estado_publicacion"],
+             revision="sin_arbitraje", medio=x["medio"], msc=msc.sugeridos_por_perfil([auth["id"]]),
+             _msc_origen="su perfil", _tramite=perfil_id)
+    return modal_form(auth, d, autores_de_refs(x["autores"]), [])
 
 
 def _revista_propuesta(d, nueva, uid) -> str | None:
@@ -235,7 +260,7 @@ def preprint_editable(preprint_id, uid) -> dict | None:
 
 
 def _guardar(auth, sess, pid, datos, autor, indice, proyecto, filiacion=None, agradece=None, nueva=None,
-             preprint=None):
+             preprint=None, tramite=None):
     agradece = filiacion_mod.leer_agradece(agradece)
     nueva = nueva or {}
     pre = preprint_editable(preprint, auth["id"]) if pid is None else None
@@ -243,11 +268,14 @@ def _guardar(auth, sess, pid, datos, autor, indice, proyecto, filiacion=None, ag
     if not errores and (error := _revista_propuesta(d, nueva, auth["id"])):
         errores = [error]
     if errores:
-        return modal_form(auth, {**datos, **nueva, "_agradece": agradece, "_preprint": pre}, autores_de_refs(autor, filiacion),
+        return modal_form(auth, {**datos, **nueva, "_agradece": agradece, "_preprint": pre,
+                                 "_tramite": tramite if pid is None else None}, autores_de_refs(autor, filiacion),
                            indice or [], errores, pid, proyecto or [])
     nuevo = pid is None
     autor = [personas.materializar(r, auth["id"]) for r in autor]  # externos importados
     pid = productos.guardar(d, autor, auth["id"], pid, filiacion)
+    if nuevo and tramite and trabajos_grado.ligar(pid, tramite, auth["id"]):
+        auditar(auth["id"], "ligar_trabajo_grado", "producto", pid, f"trámite {tramite}")
     if pre and not productos.enlazar_version(pre["id"], pid):
         auditar(auth["id"], "enlazar_version", "producto", pre["id"], f"versión publicada: producto {pid}")
     for aviso in proyectos.sincronizar("producto", pid, proyecto or [], auth):
@@ -268,10 +296,14 @@ async def post(auth, sess, req):
 
 
 @rt("/productos/{pid}/editar")
-def get(auth, pid: int):
+def get(auth, pid: int, estado: str = ""):
+    """`estado=publicado`: llega desde el aviso de un trabajo de grado defendido, con el estado ya cambiado; la persona
+    revisa y guarda (PLAN §76, etapa 3)."""
     p = productos.obtener(pid)
     if not p or not productos.puede_editar(p, auth["id"]):
         return Response("No autorizado", status_code=403)
+    if estado == "publicado":
+        p = {**p, "estado_publicacion": "publicado"}
     return modal_form(auth, p, p["autores"], [str(i["id"]) for i in p["indices"]], pid=pid)
 
 

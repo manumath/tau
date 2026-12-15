@@ -4,7 +4,10 @@ from app.comun import estudiantes, notificaciones, permisos, usuarios
 from app.comun.db import AHORA, auditar, get_db, transaccion
 from app.servicios import grado
 
-MODALIDADES = {"cualquiera": "Proyecto de grado o tesis", **grado.MODALIDADES}
+def modalidades() -> dict[str, str]:
+    """Modalidades de un tema: las del trámite con sus nombres (PLAN §76, etapa 3) y «cualquiera»."""
+    propias = grado.todas_las_modalidades()
+    return ({"cualquiera": "Cualquiera: " + " o ".join(propias.values())} if len(propias) > 1 else {}) | propias
 ESTADOS = {"borrador": "Borrador", "publicado": "Publicado", "retirado": "Retirado"}
 ESTADOS_SOLICITUD = {"pendiente": "Pendiente", "aceptada": "Aceptada", "rechazada": "No aceptada", "retirada": "Retirada"}
 MAX_PENDIENTES = 3          # solicitudes pendientes de un estudiante a la vez
@@ -42,7 +45,8 @@ def validar(d: dict) -> tuple[dict, list[str]]:
     titulo = (d.get("titulo") or "").strip()
     if not titulo or len(titulo) > 300:
         errores.append("El título es obligatorio (hasta 300 caracteres).")
-    modalidad = d.get("modalidad") if d.get("modalidad") in MODALIDADES else "cualquiera"
+    propias = modalidades()
+    modalidad = d.get("modalidad") if d.get("modalidad") in propias else next(iter(propias))
     cupos = (d.get("cupos") or "1").strip()
     if not cupos.isdigit() or not 1 <= int(cupos) <= 10:
         errores.append("Los cupos son un número entero de 1 a 10.")

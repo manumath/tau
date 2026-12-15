@@ -136,11 +136,11 @@ Lo anterior más:
 | `grados` | `[{nivel, titulo, institucion, pais, anio}]`, del de mayor nivel al menor |
 | `gestion` | La gestión que se dicta hoy, `{codigo, nombre}` (p. ej. `I-2027`, «Primer semestre 2027»), o `null` si no hay ninguna en curso o el módulo de oferta está apagado. Una gestión en planificación no sale |
 | `materias` | Lo que dicta en esa gestión: `[{sigla, nombre, paralelo, rol}]`, con `rol` `titular` o `auxiliar`. Sin historial |
-| `tesis_dirigidas` | Trabajos **defendidos** que dirigió, del más reciente al más antiguo: `[{titulo, tesista, anio, nivel, programa}]`. `nivel` es «Licenciatura», «Maestría» o «Doctorado» |
+| `tesis_dirigidas` | Trabajos **defendidos** que dirigió, del más reciente al más antiguo: `[{titulo, tesista, anio, nivel, programa}]`. `nivel` es «Licenciatura» o «Maestría»; `programa`, el que registró el docente (p. ej. «Licenciatura en Matemática») |
 
-Las tesis salen de las «Tesis dirigidas» publicadas en Investigación (el docente figura después del tesista) y de los
-proyectos de grado defendidos de los que fue tutor; si un trabajo está en los dos lados, sale una vez. Un trabajo en curso
-no sale nunca.
+Los trabajos salen de los productos «Trabajo de Grado dirigido» y «Tesis de Maestría dirigida» publicados en Investigación
+(el docente figura después del tesista); el tipo da el nivel. Los que se tramitan en Servicios llegan ahí porque el sistema
+avisa al tutor para que los registre y los actualice (PLAN §76, etapa 3). Un trabajo en curso no sale nunca.
 
 ## Investigación
 
