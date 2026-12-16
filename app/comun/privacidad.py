@@ -38,7 +38,9 @@ TRATAMIENTOS: dict[str, Tratamiento] = {
         "con su nombre.",
         "Conocer la opinión de estudiantes, egresados, académicos y empleadores para mejorar la Carrera.",
         "La Dirección de Carrera y la Coordinación académica ven los resultados. De una encuesta anónima solo se muestran "
-        "resultados con 5 respuestas o más, y las respuestas abiertas nunca se devuelven a quienes respondieron.",
+        "resultados con 5 respuestas o más, y las respuestas abiertas nunca se devuelven a quienes respondieron. Del "
+        "seguimiento de egresados, la web de la Carrera publica solo porcentajes y promedios con 5 respuestas o más, sin "
+        "nombres ni respuestas abiertas.",
         "El enlace personal se borra al responder o al cerrarse la encuesta; las respuestas se conservan con la encuesta.",
         "Sus respuestas las ven la Dirección de Carrera y la Coordinación académica; si la encuesta es anónima, no se guarda "
         "quién respondió y solo se muestran resultados con 5 respuestas o más."),

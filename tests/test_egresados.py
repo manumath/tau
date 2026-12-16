@@ -245,3 +245,34 @@ def test_un_investigador_no_entra(app, grupo):
     c = TestClient(app)
     login(c, "inv@test.cl", PASS_TEMP)
     assert c.get("/docencia/egresados").status_code == 403
+
+
+# --- Web (PLAN §76, etapa 12) ----------------------------------------------------------------------------------------
+
+def test_cifras_de_egresados_para_la_web(app, grupo, monkeypatch):
+    """`/api/v1/egresados`: totales sin nombres; lo de la encuesta, solo con el mínimo de respuestas."""
+    egresados.activar_seguimiento(None)
+    egresados.programar(HOY)
+    _responder(_token_de("9000001"), situacion="Trabajo en mi área", posgrado="No", utilidad="5", satisfaccion="4",
+               sector="Docencia")
+    _responder(_token_de("9000002"), situacion="Busco trabajo", posgrado="Sí, en Bolivia", utilidad="3", satisfaccion="2",
+               sector="No trabajo")
+    _responder(_token_de("9000004"), situacion="Trabajo en mi área", posgrado="Sí, en el extranjero", utilidad="4",
+               satisfaccion="3", sector="Docencia")
+    c = TestClient(app)
+    r = c.get("/api/v1/egresados")
+    assert r.headers["access-control-allow-origin"] == "*"
+    d = r.json()
+    assert d["titulados"] == 5 and sum(x["titulados"] for x in d["por_anio"]) == 5
+    assert d["modalidades"] == [{"modalidad": "Tesis de grado", "titulados": 5}]
+    s = d["seguimiento"]
+    assert s["respondieron"] == 3 and s["trabajan"] is None and s["situacion"] is None and s["satisfaccion"] is None
+    for nombre in ("Ana", "Bea", "Dina", "Egresada", "correo.bo", "Madrid"):
+        assert nombre not in r.text
+    monkeypatch.setattr(egresados, "MIN_PUBLICO", 3)
+    s = c.get("/api/v1/egresados").json()["seguimiento"]
+    assert s["trabajan"] == 67 and s["en_su_area"] == 67 and s["con_posgrado"] == 67
+    assert s["satisfaccion"] == 3.0 and s["utilidad"] == 4.0
+    assert s["situacion"] == [{"respuesta": "Trabajo en mi área", "porcentaje": 67},
+                              {"respuesta": "Busco trabajo", "porcentaje": 33}]
+    assert s["sector"][0] == {"respuesta": "Docencia", "porcentaje": 67}

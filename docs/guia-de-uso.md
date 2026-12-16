@@ -1027,7 +1027,8 @@ dirigirse a estudiantes o a académicos) y «Desempeño de las autoridades y de 
 
 ### Egresados (Dirección de Carrera y Coordinación académica; la Comisión de calidad ve los indicadores)
 
-En **Estudiantes → Egresados** están los indicadores de quienes se titularon, el seguimiento y la lista de egresados.
+En **Estudiantes → Egresados** están los indicadores de quienes se titularon, el seguimiento y la lista de egresados. Las cifras
+(sin nombres, y las de la encuesta solo con 5 respuestas o más) salen también en la **página web de la Carrera**.
 
 - **Quién es egresado.** Quien tiene estado «titulado» con fecha de titulación: llega por el CSV de cohortes o con
   **Registrar titulación** (elija al estudiante, la fecha de titulación, la de egreso si es distinta y la modalidad). Al
@@ -1684,6 +1685,9 @@ se actualiza cada cierto tiempo (por ejemplo, cada hora), no al instante. Hay do
   los postulantes, las notas, la comisión ni los designados.
 - **Indicadores de calidad** que la Dirección de Carrera marcó como públicos, de los años cerrados.
 - **Calendario académico:** las gestiones del año con sus fechas; las que están en planificación salen como provisionales.
+- **Cifras de egresados:** titulados por año y por modalidad, el tiempo medio hasta titularse y, de la encuesta de
+  seguimiento, cuántos trabajan, en qué sector, cuántos siguen un posgrado y su satisfacción. Solo porcentajes y promedios,
+  sin nombres, y cada cifra de la encuesta solo cuando respondieron 5 egresados o más.
 
 **Sale solo si usted marca la casilla «Publicar en la web»** (sin marcar, que es lo habitual, queda dentro del sistema):
 

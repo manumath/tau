@@ -456,6 +456,7 @@ proyectos, líneas, calendario), y los comunicados, la normativa y las oportunid
 | `GET /api/v1/indicadores` | Indicadores de calidad públicos, de los años cerrados |
 | `GET /api/v1/calendario` | Gestiones del año en curso y del siguiente con sus fechas (`?anio=`) |
 | `GET /api/v1/normativa` | Normativa marcada «Publicar en la web», con su documento (`/{id}/documento`) |
+| `GET /api/v1/egresados` | Cifras de egresados: titulados por año, tiempo de titulación y seguimiento (con 5 respuestas o más) |
 | `GET /api/v1/oportunidades` | Becas, movilidad, pasantías, ayudantías y empleo marcados para la web y abiertos (`/{id}`) |
 
 La API responde con `Access-Control-Allow-Origin: *`, así la web de la Carrera y del Instituto puede consumirla (PLAN §76). El

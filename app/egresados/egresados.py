@@ -245,3 +245,59 @@ def indicadores(hoy: date | None = None) -> dict:
     return {"total": len(gente), "trienios": filas, "modalidades": {k: v for k, v in modalidades.items() if v},
             "respondieron": sum(1 for g in gente if g["externo_id"] in respuestas),
             "anios_medios": sum(f["anios_medios"] * f["titulados"] for f in filas) / len(gente) if gente else None}
+
+
+# --- Cifras para la web (PLAN §76, etapa 12) -------------------------------------------------------------------------
+
+MIN_PUBLICO = encuestas.MIN_ANONIMO     # respuestas mínimas para publicar una cifra de la encuesta de seguimiento
+
+
+def _reparto(valores: list[str]) -> list[dict] | None:
+    """Porcentaje de cada respuesta, de la más frecuente a la menos; None si responden menos de MIN_PUBLICO."""
+    if len(valores) < MIN_PUBLICO:
+        return None
+    cuenta: dict[str, int] = {}
+    for v in valores:
+        cuenta[v] = cuenta.get(v, 0) + 1
+    return [{"respuesta": v, "porcentaje": round(100 * n / len(valores))}
+            for v, n in sorted(cuenta.items(), key=lambda x: (-x[1], x[0]))]
+
+
+def cifras_publicas() -> dict:
+    """Cifras de los egresados para la web: solo totales, nunca una persona. Las que salen de la encuesta de seguimiento
+    (última respuesta de cada egresado) se publican solo con MIN_PUBLICO respuestas o más; si no, van en None."""
+    gente = titulados()
+    respuestas = ultimas_respuestas()
+    por_anio: dict[int, int] = {}
+    for g in gente:
+        por_anio[int(g["fecha_titulacion"][:4])] = por_anio.get(int(g["fecha_titulacion"][:4]), 0) + 1
+    anios = [(cohortes.ordinal(*cohortes.ciclo_de(g["fecha_titulacion"])) -
+              cohortes.ordinal(g["cohorte_anio"], g["cohorte_ciclo"])) / 2 for g in gente]
+    modalidades = {m: sum(g["modalidad_titulacion"] == m for g in gente) for m in cohortes.MODALIDADES}
+    resp = [respuestas[g["externo_id"]] for g in gente if g["externo_id"] in respuestas]
+
+    def valores(clave):
+        return [r[clave] for r in resp if r.get(clave)]
+
+    def porcentaje(clave, cuentan):
+        v = valores(clave)
+        return round(100 * sum(x in cuentan for x in v) / len(v)) if len(v) >= MIN_PUBLICO else None
+
+    def promedio(clave):
+        v = [int(x) for x in valores(clave) if str(x).isdigit()]
+        return round(sum(v) / len(v), 1) if len(v) >= MIN_PUBLICO else None
+
+    return {
+        "titulados": len(gente),
+        "por_anio": [{"anio": a, "titulados": n} for a, n in sorted(por_anio.items())],
+        "anios_hasta_titularse": round(sum(anios) / len(anios), 1) if anios else None,
+        "modalidades": [{"modalidad": cohortes.MODALIDADES[m], "titulados": n} for m, n in modalidades.items() if n],
+        "seguimiento": {
+            "respondieron": len(resp),
+            "trabajan": porcentaje("situacion", EMPLEO), "en_su_area": porcentaje("situacion", EN_EL_AREA),
+            "con_posgrado": porcentaje("posgrado", POSGRADO),
+            "satisfaccion": promedio("satisfaccion"), "utilidad": promedio("utilidad"),
+            "situacion": _reparto(valores("situacion")), "sector": _reparto(valores("sector")),
+            "primer_empleo": _reparto(valores("primer_empleo")),
+        },
+    }

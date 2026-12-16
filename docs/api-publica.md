@@ -26,6 +26,7 @@ TAU entrega por `/api/v1/*` la información que la Carrera y el Instituto public
 | [Trabajos de grado](#trabajos-de-grado) | `/trabajos-grado` | Los defendidos |
 | [Calendario académico](#calendario-académico) | `/calendario` | Gestiones con sus fechas |
 | [Normativa](#normativa) | `/normativa`, `/normativa/{id}/documento` | Lo marcado «Publicar en la web» |
+| [Egresados](#egresados) | `/egresados` | Cifras: titulados, tiempo de titulación y seguimiento |
 | [Oportunidades](#oportunidades) | `/oportunidades`, `/oportunidades/{id}` | Lo marcado, publicado y abierto |
 
 Todas las rutas empiezan con `/api/v1`. Lo que no es institucional por naturaleza (comunicados, normativa, oportunidades)
@@ -349,3 +350,23 @@ Becas, movilidad, pasantías, ayudantías de investigación y empleo que quien p
 | `postular` | Dirección de TAU donde se postula, con la cuenta |
 
 Nunca sale el contacto ni las postulaciones.
+
+## Egresados
+
+### `GET /api/v1/egresados`
+
+Solo **cifras** de los titulados de la licenciatura del programa propio: nunca el nombre ni otro dato de una persona.
+
+| Campo | Contenido |
+|---|---|
+| `titulados` | Total de titulados registrados |
+| `por_anio` | `[{anio, titulados}]`, del más antiguo al más reciente |
+| `anios_hasta_titularse` | Promedio de años desde el ingreso hasta la titulación (o `null`) |
+| `modalidades` | `[{modalidad, titulados}]`: «Tesis de grado», «Proyecto de grado», «Trabajo dirigido»… |
+| `seguimiento.respondieron` | Egresados que respondieron la encuesta de seguimiento (cuenta su respuesta más reciente) |
+| `seguimiento.trabajan`, `en_su_area`, `con_posgrado` | Porcentajes enteros (0 a 100) |
+| `seguimiento.satisfaccion`, `utilidad` | Promedio de 1 a 5 («Estoy satisfecho con la formación», «Lo aprendido me sirve») |
+| `seguimiento.situacion`, `sector`, `primer_empleo` | `[{respuesta, porcentaje}]`, de la más frecuente a la menos |
+
+Toda cifra del `seguimiento` llega como `null` mientras respondan **menos de 5** egresados a esa pregunta: la web debe
+mostrar «Aún no hay datos suficientes», nunca un cero. La ciudad y el país de la encuesta no salen (son texto libre).

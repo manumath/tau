@@ -4995,3 +4995,12 @@ abiertas, con la dirección de TAU para postular. Decisión del agente, confirma
 correo de una persona); quien quiera más información sigue el enlace o postula en TAU.
 Con las etapas 8 a 11, la web tiene lo básico de una carrera universitaria; quedan fuera los horarios y aulas de las
 materias, que TAU no registra.
+
+### Etapa 12 (hecha, 15-dic-2026): cifras de egresados
+Decisión del usuario (15-dic-2026): la web tiene una sección de egresados con cifras y con testimonios que piden un permiso
+aparte. `GET /api/v1/egresados` (`egresados.cifras_publicas`, ruta en `app/egresados/rutas/api_egresados.py`, módulo
+`egresados`): titulados por año y modalidad, años hasta titularse y, de la última respuesta de cada egresado a la encuesta
+de seguimiento, porcentajes (trabajan, en su área, con posgrado), promedios (satisfacción, utilidad) y repartos (situación,
+sector, primer empleo), cada uno solo con 5 respuestas o más (`MIN_PUBLICO`). No salen la ubicación (texto libre) ni las
+respuestas abiertas. El aviso de privacidad de «Encuestas» lo dice. Decisión del agente, a confirmar: las cifras salen
+solas, sin que la Dirección las marque, porque son agregadas y con el mínimo de 5.
