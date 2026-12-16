@@ -141,7 +141,7 @@ WantedBy=multi-user.target
 
 ```bash
 sudo systemctl daemon-reload && sudo systemctl enable --now tau
-journalctl -u portal -f        # registros del servicio
+journalctl -u tau -f          # registros del servicio
 ```
 
 Los registros del sistema también quedan en `data/registros/tau.log` (rotan a los 10 MB; se guardan 5

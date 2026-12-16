@@ -307,7 +307,7 @@ el 1-oct-2026 sin cambios.
 **Antes de producción** (ver [despliegue](docs/despliegue.md) o [Fly.io](docs/despliegue-fly.md)):
 - *(Hecho en la fase 1.)* Tailwind compilado localmente y htmx, Franken UI y KaTeX servidos por el
   propio sistema, sin CDN.
-- Configurar SMTP, `PORTAL_URL`, `PORTAL_SECRET_KEY`, `PORTAL_HTTPS_ONLY=1` y `PORTAL_CONTACTO`.
+- Configurar SMTP, `TAU_URL`, `TAU_SECRET_KEY`, `TAU_HTTPS_ONLY=1` y `TAU_CONTACTO`.
 - *(Hecho el 1-oct-2026.)* Revisar con el instituto las decisiones marcadas «(confirmar)».
 - Designar un suplente del responsable técnico y fijar la política de respaldos (diarios, fuera del
   servidor, con ensayo de restauración cada semestre). Propuesta para la reunión de despliegue:
