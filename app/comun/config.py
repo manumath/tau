@@ -84,6 +84,35 @@ SMTP_PUERTO = int(os.environ.get("TAU_SMTP_PUERTO", "587"))
 SMTP_USUARIO = os.environ.get("TAU_SMTP_USUARIO")
 SMTP_CLAVE = os.environ.get("TAU_SMTP_CLAVE")
 SMTP_STARTTLS = os.environ.get("TAU_SMTP_STARTTLS", "1") == "1"
+# «1» para un servidor con TLS implícito (puerto 465); en ese caso STARTTLS no se usa.
+SMTP_SSL = os.environ.get("TAU_SMTP_SSL", "0") == "1"
+
+
+def dominio_url() -> str:
+    """El dominio de la dirección pública (TAU_URL), p. ej. «tau.cmat.umsa.bo»; sirve para el Message-ID de los correos."""
+    from urllib.parse import urlsplit
+    return urlsplit(URL_BASE).hostname or "tau.local"
+
+
+def problemas_produccion() -> list[str]:
+    """Configuraciones que en producción (TAU_HTTPS_ONLY=1) dejarían el sistema mal puesto. Solo avisa: no impide arrancar."""
+    if not HTTPS_ONLY:
+        return []
+    from urllib.parse import urlsplit
+    avisos = []
+    partes = urlsplit(URL_BASE)
+    if partes.scheme != "https" or partes.hostname in (None, "localhost", "127.0.0.1", "::1"):
+        avisos.append(f"TAU_URL ({URL_BASE}) debe ser la dirección pública con https://: de ahí salen los enlaces de los correos.")
+    if not SECRET_KEY:
+        avisos.append("TAU_SECRET_KEY no está definida: las sesiones dependen del archivo .sesskey y no se pueden compartir ni rotar.")
+    if CORREO_MODO != "smtp":
+        avisos.append(f"TAU_CORREO_MODO es «{CORREO_MODO}»: nadie recibirá invitaciones, recuperaciones ni enlaces de ingreso.")
+    elif CORREO_REMITENTE.endswith(".test>") or SMTP_HOST == "localhost":
+        avisos.append("TAU_CORREO_REMITENTE o TAU_SMTP_HOST siguen con el valor de desarrollo.")
+    if SMTP_USUARIO and not (SMTP_STARTTLS or SMTP_SSL):
+        avisos.append("El SMTP envía usuario y clave sin cifrar: use TAU_SMTP_STARTTLS=1 o TAU_SMTP_SSL=1.")
+    return avisos
+
 
 # Modo solo lectura (mudanzas y mantenimiento): se puede consultar, pero ningún cambio se guarda.
 SOLO_LECTURA = os.environ.get("TAU_SOLO_LECTURA", "0") == "1"

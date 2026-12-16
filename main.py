@@ -144,6 +144,8 @@ def create_app(db_path=config.DB_PATH):
     app.add_middleware(LimiteCuerpo, maximo=config.MAX_CUERPO)  # 413 antes de leer un envío desmedido
     app.add_middleware(RegistroPeticiones)  # el último agregado es el más externo: registra todo lo demás
     registros.configurar()
+    for aviso in config.problemas_produccion():
+        registros.log.warning("Configuración de producción: %s", aviso)
 
     @app.get("/salud")
     def salud():

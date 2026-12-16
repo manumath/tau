@@ -38,15 +38,16 @@ def mensaje(para: str, asunto: str, cuerpo: str) -> EmailMessage:
     m["From"] = config.CORREO_REMITENTE
     m["To"] = para
     m["Subject"] = asunto
-    m["Message-ID"] = make_msgid(domain="tau.local")
+    m["Message-ID"] = make_msgid(domain=config.dominio_url())
     m.set_content(cuerpo + f"\n\n--\n{config.NOMBRE_COMPLETO}\n{config.URL_BASE}\n")
     return m
 
 
 def _smtp(m: EmailMessage):
     """Envía el mensaje; lanza la excepción de smtplib (o de red) si no se pudo."""
-    with smtplib.SMTP(config.SMTP_HOST, config.SMTP_PUERTO, timeout=20) as s:
-        if config.SMTP_STARTTLS:
+    clase = smtplib.SMTP_SSL if config.SMTP_SSL else smtplib.SMTP
+    with clase(config.SMTP_HOST, config.SMTP_PUERTO, timeout=20) as s:
+        if config.SMTP_STARTTLS and not config.SMTP_SSL:
             s.starttls()
         if config.SMTP_USUARIO:
             s.login(config.SMTP_USUARIO, config.SMTP_CLAVE or "")

@@ -5021,3 +5021,13 @@ Decisión del usuario (15-dic-2026): la ficha de la asignatura dice quién la di
 sin historial (como la decisión 2 de las fichas de docentes). Decisión del agente, a confirmar: salen solo los docentes con
 vínculo vigente con la Carrera, los mismos de `/api/v1/docentes`, para enlazar con su ficha y para que un auxiliar que es
 estudiante no aparezca con su nombre en la web.
+
+## §77 Puesta en producción en tau.cmat.umsa.bo (15-dic-2026)
+Auditoría del repositorio y preparación para publicar en `https://tau.cmat.umsa.bo` (`docs/despliegue-umsa.md`). Cambios: el
+`Message-ID` de los correos usa el dominio de `TAU_URL`; `TAU_SMTP_SSL` (TLS implícito); aviso al arrancar de una
+configuración de producción incompleta (`config.problemas_produccion`); `FORWARDED_ALLOW_IPS` configurable en `iniciar.sh`.
+**Correos `@fcpn.edu.bo` y `@umsa.bo`:** son factibles a la vez (no hay lista de dominios y ambos reciben en Google), pero cada
+correo es una cuenta; una persona con los dos queda duplicada. Por ahora, un correo principal por persona; propuesta para una
+etapa siguiente: correos alternos. El remitente
+no puede ser de esos dominios (DMARC `p=reject`): sale de `tau.cmat.umsa.bo` con su SPF/DKIM/DMARC, o por el relé de Google.
+Pendiente de la DTIC: registro DNS de `tau.cmat.umsa.bo` y del correo saliente.

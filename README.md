@@ -18,6 +18,7 @@ Nació en 2026 como «Portal de Investigación» del IIMAT. Los nombres técnico
 | [Importaciones](docs/importaciones.md) | Todas las cargas de datos (CSV, DOI, arXiv, BibTeX, OpenAlex): campos, claves de unión y orden de carga |
 | [Mantenimiento](docs/mantenimiento.md) | Para TI: cómo está armado, recetas (migraciones, pantallas, estilos, dependencias), operación y problemas frecuentes |
 | [Despliegue](docs/despliegue.md) | Instalación en un servidor propio, correo, respaldos, mudanzas y actualizaciones |
+| [Producción en tau.cmat.umsa.bo](docs/despliegue-umsa.md) | Auditoría, DNS, correo de `@umsa.bo` y `@fcpn.edu.bo` y lista de verificación |
 | [Despliegue en Fly.io](docs/despliegue-fly.md) | Alternativa sin servidor propio, y cómo mudarse después a uno |
 | [Guía del piloto](docs/piloto.md) | Piloto con usuarios reales: grupos escalonados, datos previos y su responsable, tareas por rol y opiniones. **En pausa desde el 15-nov-2026** |
 | [Gobernanza](docs/gobernanza.md) | Lo que se acuerda fuera del código: exportaciones de la DTIC, titularidad, alojamiento de datos, respaldo |
@@ -316,6 +317,7 @@ Variables de entorno (en producción, ver [despliegue](docs/despliegue.md)):
 | `TAU_CORREO_REMITENTE` | `TAU <no-responder@instituto.test>` | Remitente |
 | `TAU_SMTP_HOST` / `_PUERTO` / `_USUARIO` / `_CLAVE` | `localhost` / `587` / — / — | Servidor SMTP |
 | `TAU_SMTP_STARTTLS` | `1` | `0` para desactivar STARTTLS |
+| `TAU_SMTP_SSL` | `0` | `1` para TLS implícito (puerto 465); reemplaza a STARTTLS |
 | `TAU_SOLO_LECTURA` | `0` | `1` durante mudanzas o mantenimiento: se consulta, pero no se guardan cambios |
 | `TAU_INSTANCIA` | `instancias/ejemplo` | Carpeta con los datos y la marca de la unidad (PLAN §74): la carga `scripts/instalar.py` y de ella salen la marca y los parámetros mientras el sistema corre. En desarrollo con el seed: `instancias/cmat` |
 | `TAU_PERFIL` | `minimo` | Módulos con que arranca una base **nueva**: `minimo`, `instituto`, `carrera`, `carrera_instituto` o `completo`. Después manda Administración → Módulos (PLAN §73) |

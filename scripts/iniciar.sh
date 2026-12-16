@@ -26,9 +26,11 @@ if [ -z "$TAU_SECRET_KEY" ]; then
 fi
 
 # Detrás del proxy de Fly, uvicorn toma la IP y el esquema reales del cliente de las cabeceras
-# X-Forwarded-*. Se confía en cualquier origen porque el tráfico solo llega por ese proxy.
+# X-Forwarded-*. Se confía en cualquier origen porque el tráfico solo llega por ese proxy. Si el contenedor se
+# publica detrás de un proxy propio (p. ej. Caddy o nginx en el servidor), defina FORWARDED_ALLOW_IPS con la IP de
+# ese proxy: con «*», quien llegue directo al puerto podría falsear su IP y esquivar el bloqueo de intentos.
 # (Va como variable de entorno y no como opción, para que el «*» no lo expanda el shell.)
-export FORWARDED_ALLOW_IPS="*"
+export FORWARDED_ALLOW_IPS="${FORWARDED_ALLOW_IPS:-*}"
 # --no-access-log: el registro de peticiones lo lleva el sistema (app/comun/registros.py), sin la consulta
 # (?q=…), que puede traer nombres; el de uvicorn la incluiría y duplicaría cada línea.
 SERVIDOR="uvicorn main:app --host 0.0.0.0 --port 8080 --proxy-headers --no-access-log"
