@@ -4841,8 +4841,8 @@ comunicados y eventos, auxiliaturas, indicadores, repositorio de trabajos de gra
 El formato de cada respuesta y la lista de rutas están en `docs/api-publica.md`; el resumen para usuarios, en la guía
 («La página web de la Carrera y del Instituto»).
 
-**Estado al 15-dic-2026.** Pendientes de confirmar por el usuario: el resumen y el enlace en el repositorio (etapa 8), el
-archivo de la normativa servido por la API (etapa 10) y que el contacto de una oportunidad no salga (etapa 11). Fuera de
+**Estado al 15-dic-2026.** El usuario confirmó las decisiones del agente de las etapas 8, 10 y 11 (resumen y enlace en el
+repositorio, archivo de la normativa servido por la API, sin el contacto de las oportunidades). Fuera de
 alcance: horarios y aulas (TAU no los registra), fechas de inscripción y exámenes (etapa 9), el programa detallado de los
 eventos (decisión 7), los resultados de las auxiliaturas (etapa 6) y las tesis doctorales codirigidas.
 
@@ -4973,7 +4973,7 @@ y con la cifra oculta si su base es menor que 5. Con esta etapa la web tiene tod
 El usuario pidió (15-dic-2026) completar lo básico de una web universitaria: repositorio de trabajos de grado, calendario
 académico, normativa y oportunidades, paso por paso. `GET /api/v1/trabajos-grado` (`app/investigacion/trabajos_publico.py`,
 módulo `investigacion`): los trabajos defendidos de la misma fuente que la ficha de cada docente (decisión 1), con sus
-directores y, si se registraron, el resumen y el enlace al documento. Decisión del agente, a confirmar: el resumen y el
+directores y, si se registraron, el resumen y el enlace al documento. Decisión del agente, confirmada por el usuario el 15-dic-2026: el resumen y el
 enlace salen porque los registra quien dirige el trabajo para difundirlo.
 
 ### Etapa 9 (hecha, 15-dic-2026): calendario académico
@@ -4985,13 +4985,13 @@ guarda otras fechas del calendario (inscripciones, exámenes): si la web las nec
 Migración **0015**: `norma.web`, casilla «Publicar en la web» en el registro de la normativa (sin marcar por defecto).
 `GET /api/v1/normativa` (`app/calidad/rutas/api_normativa.py`, módulo `normativa`) entrega los documentos marcados, vigentes
 primero, con su documento: si la evidencia es un archivo, lo sirve `GET /api/v1/normativa/{id}/documento` solo mientras la
-norma esté marcada; si es un enlace, el enlace. Nunca la nota. Decisión del agente, a confirmar: publicar un documento
+norma esté marcada; si es un enlace, el enlace. Nunca la nota. Decisión del agente, confirmada por el usuario el 15-dic-2026: publicar un documento
 marcado publica también su archivo (un reglamento sin texto sirve de poco en la web).
 
 ### Etapa 11 (hecha, 15-dic-2026): oportunidades en la web
 Migración **0016**: `oportunidad.web`, casilla «Publicar también en la web» en el formulario (sin marcar por defecto).
 `GET /api/v1/oportunidades` (`app/servicios/rutas/api_oportunidades.py`, módulo `oportunidades`): las marcadas, publicadas y
-abiertas, con la dirección de TAU para postular. Decisión del agente, a confirmar: no sale el **contacto** (puede ser el
+abiertas, con la dirección de TAU para postular. Decisión del agente, confirmada por el usuario el 15-dic-2026: no sale el **contacto** (puede ser el
 correo de una persona); quien quiera más información sigue el enlace o postula en TAU.
 Con las etapas 8 a 11, la web tiene lo básico de una carrera universitaria; quedan fuera los horarios y aulas de las
 materias, que TAU no registra.
