@@ -1,7 +1,7 @@
 # Plan de modularización de TAU (propuesta, 15-nov-2026)
 
-Propuesta de trabajo, **no es una decisión del instituto** ni está en `PLAN.md`. Sigue a
-[liberacion-borrador.md](liberacion-borrador.md) y lo corrige en tres puntos (§2). Objetivo: que la misma base de
+Propuesta de trabajo, **no es una decisión del instituto** ni está en `PLAN.md`. Sigue a un
+borrador de liberación anterior (retirado del repositorio el 16-dic-2026; queda en el historial) y lo corrige en tres puntos (§2). Objetivo: que la misma base de
 código sirva a cualquier unidad de la UMSA, con lo mínimo activo por defecto y el resto habilitable desde un panel de
 Administración del sistema.
 
