@@ -571,7 +571,7 @@ wheels = [
 
 [[package]]
 name = "monsterui"
-version = "1.0.47"
+version = "1.0.48"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beautifulsoup4" },
@@ -581,9 +581,9 @@ dependencies = [
     { name = "mistletoe" },
     { name = "python-fasthtml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/77/1d/9a9d6d388ffcf70caee819dd765cf9d896287efea2e746ccef2de3ba472c/monsterui-1.0.47.tar.gz", hash = "sha256:fd283d96616fa5817b5540cb60d0545a865e3281b0c6f0f65e426a234a5a122b", size = 37851, upload-time = "2026-07-31T23:21:25.33Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c6/ec/c596993a4851b1d853147a092707e1f350fdb4b97c383e765199f64f47b0/monsterui-1.0.48.tar.gz", hash = "sha256:ff9d9684168fa64d573238ca5e3c3d86c98bddaeadad41ff9852399289f5ff24", size = 37868, upload-time = "2026-10-29T02:19:29.276Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7a/21/0e830d7ebee34adbfc5feed8cee2d7f66a62cb5247409d082239b3dfad7c/monsterui-1.0.47-py3-none-any.whl", hash = "sha256:aefd7036d4c362b3f721ba733812f94830e14eeadbe096a93fcbe41acd4afba7", size = 36972, upload-time = "2026-07-31T23:21:24.241Z" },
+    { url = "https://files.pythonhosted.org/packages/a2/ab/f76c7c1c3fa90559598cdd5d8724bdd621c7749a6be7ae17a3b32708e054/monsterui-1.0.48-py3-none-any.whl", hash = "sha256:450bca79ae6f0f4b0a926ea0144a809fb456da06624dafee941cbad642910f13", size = 37005, upload-time = "2026-10-29T02:19:27.717Z" },
 ]
 
 [[package]]
@@ -923,7 +923,7 @@ requires-dist = [
     { name = "fastmigrate", specifier = ">=0.5.3" },
     { name = "httpx2", specifier = ">=2.13.1" },
     { name = "lxml", specifier = ">=6.2.1" },
-    { name = "monsterui", specifier = ">=1.0.47" },
+    { name = "monsterui", specifier = ">=1.0.48" },
     { name = "openpyxl", specifier = ">=3.1.5" },
     { name = "pillow", specifier = ">=13.0.0" },
     { name = "python-fasthtml", specifier = ">=0.14.13" },
