@@ -445,7 +445,7 @@ proyectos, líneas, calendario), y los comunicados, la normativa y las oportunid
 | `GET /api/v1/productos` | Productos aceptados o publicados con algún autor de perfil público (`?anio=`) |
 | `GET /api/v1/planes` | Planes de estudio vigentes y en proceso de cierre |
 | `GET /api/v1/planes/{id}` | Plan completo: perfil de egreso, competencias, menciones, malla por semestre, electivas y totales |
-| `GET /api/v1/asignaturas/{sigla}` | Asignatura en los planes publicados, con su programa analítico publicado |
+| `GET /api/v1/asignaturas/{sigla}` | Asignatura en los planes publicados, con su programa analítico publicado y quién la dicta en la gestión en curso |
 | `GET /api/v1/docentes` | Docentes con vínculo vigente con la Carrera |
 | `GET /api/v1/docentes/{id}` | Docente: grados, materias de la gestión en curso y tesis defendidas que dirigió |
 | `GET /api/v1/trabajos-grado` | Repositorio de trabajos de grado defendidos (`?anio=`, `?nivel=`) |

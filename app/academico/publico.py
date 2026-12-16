@@ -11,7 +11,7 @@ Decisiones del 14-dic-2026:
 
 Las claves van sin tildes, para que se usen con comodidad desde otro programa; los textos, como en la interfaz.
 """
-from app.academico import competencias, gestiones, menciones, planes, programas
+from app.academico import competencias, docentes_publico, gestiones, menciones, planes, programas
 from app.comun import config, modulos
 from app.comun.db import get_db
 
@@ -173,6 +173,7 @@ def asignatura(sigla: str) -> dict | None:
             en_planes.append({"plan": {k: resumen[k] for k in ("id", "programa", "plan", "estado", "url")},
                               **{k: fila[k] for k in ("tipo", "tipo_texto", "semestre", "ciclo", "horas_semanales",
                                                       "horas_semestre", "creditos", "requisitos", "competencias")}})
+    gestion, docentes = docentes_publico.de_la_asignatura(a["id"])
     return {"sigla": a["sigla"], "nombre": a["nombre"], "departamento": a["departamento"],
             "de_la_carrera": bool(a["de_la_carrera"]), "linea_formativa": a["linea_formativa"],
-            "planes": en_planes, "programa": _programa(a["id"])}
+            "planes": en_planes, "programa": _programa(a["id"]), "gestion": gestion, "docentes": docentes}

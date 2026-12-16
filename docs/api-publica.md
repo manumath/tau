@@ -125,8 +125,12 @@ La sigla se acepta en mayúsculas o minúsculas.
 | `de_la_carrera` | `false` si la dicta otra unidad (Física, Informática…) |
 | `planes` | En qué planes publicados está y cómo: `[{plan: {id, programa, plan, estado, url}, tipo, tipo_texto, semestre, ciclo, horas_semanales, horas_semestre, creditos, requisitos, competencias: [{codigo, nivel, enunciado}]}]` |
 | `programa` | El programa analítico publicado más reciente, o `null`: `{gestion, version, publicado_en, objetivos, contenido: [unidades], metodologia, evaluacion, bibliografia: [referencias]}` |
+| `gestion` | La gestión en curso, `{codigo, nombre}` (p. ej., «I-2027», «Primer semestre 2027»), o `null` si no hay ninguna en curso |
+| `docentes` | Quién la dicta en esa gestión: `[{paralelo, rol, id, nombres, apellidos, grado, url}]`, por paralelo y con el titular primero; `rol` es `titular` o `auxiliar` y `url`, la ficha del docente. Sin historial |
 
-El programa no lleva el nombre de quien lo escribió (decisión del 14-dic-2026). No salen los borradores, los apuntes ni los
+El programa no lleva el nombre de quien lo escribió (decisión del 14-dic-2026). En `docentes` salen solo quienes tienen
+vínculo vigente con la Carrera (los mismos de `/api/v1/docentes`): un auxiliar que es estudiante no sale. Una gestión en
+planificación no cuenta como en curso: su asignación todavía puede cambiar. No salen los borradores, los apuntes ni los
 exámenes pasados.
 
 ## Docentes

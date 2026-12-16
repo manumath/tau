@@ -164,3 +164,37 @@ def test_calendario_academico(client):
     assert client.get("/api/v1/calendario").status_code == 200
     _apagar("oferta")
     assert client.get("/api/v1/calendario").status_code == 404
+
+
+def test_quien_dicta_la_asignatura_en_la_gestion_en_curso(client):
+    """`/api/v1/asignaturas/{sigla}` dice quién la dicta, por paralelo (PLAN §76, etapa 14): solo la gestión en curso y
+    solo docentes con vínculo vigente (como `/api/v1/docentes`)."""
+    planes = client.get("/api/v1/planes").json()
+    assert planes, "la instancia de las pruebas trae planes publicados"
+    ficha = client.get("/api/v1" + planes[0]["url"].split("/api/v1", 1)[1]).json()
+    sigla = next(a["sigla"] for s in ficha["semestres"] for a in s["asignaturas"] if a["sigla"])
+    db = get_db()
+    aid = db.q("SELECT id FROM asignatura WHERE sigla = ?", [sigla])[0]["id"]
+    assert client.get(f"/api/v1/asignaturas/{sigla}").json()["docentes"] == []        # sin gestión en curso
+    ada = _persona("ada@test.cl", "Ada", "Lovelace")
+    alan = _persona("alan@test.cl", "Alan", "Turing", categoria="contratado", hasta="2099-12-31")
+    sin_vinculo = _persona("aux@test.cl", "Auxiliar", "Estudiante", categoria=None)
+    gid = _gestion()
+
+    def paralelo(p, *docentes, retirada=False):
+        oid = db.t.oferta.insert(gestion_id=gid, asignatura_id=aid, paralelo=p,
+                                 retirada_en=date.today().isoformat() if retirada else None)["id"]
+        for uid, rol in docentes:
+            db.t.oferta_docente.insert(oferta_id=oid, usuario_id=uid, rol=rol)
+
+    paralelo("B", (alan, "titular"))
+    paralelo("A", (sin_vinculo, "auxiliar"), (ada, "titular"))
+    paralelo("C", (ada, "titular"), retirada=True)
+    d = client.get(f"/api/v1/asignaturas/{sigla}").json()
+    assert d["gestion"]["codigo"] == f"I-{date.today().year + 20}"
+    assert [(x["paralelo"], x["apellidos"], x["rol"]) for x in d["docentes"]] == [
+        ("A", "Lovelace", "titular"), ("B", "Turing", "titular")]
+    assert d["docentes"][0]["url"].endswith(f"/api/v1/docentes/{ada}") and "Estudiante" not in str(d["docentes"])
+    _apagar("oferta")
+    d = client.get(f"/api/v1/asignaturas/{sigla}").json()
+    assert d["gestion"] is None and d["docentes"] == []

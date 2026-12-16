@@ -55,6 +55,25 @@ def _materias(uid: int, g: dict | None) -> list[dict]:
             for m in oferta.materias_de(uid, g["id"], solo_titular=False)]
 
 
+def de_la_asignatura(aid: int) -> tuple[dict | None, list[dict]]:
+    """Quién dicta la asignatura en la gestión en curso (PLAN §76, etapa 14): (gestión, docentes por paralelo). Solo
+    quienes salen en `/api/v1/docentes` (vínculo vigente con la Carrera): un auxiliar estudiante no sale."""
+    g = gestion_en_curso()
+    if not g:
+        return None, []
+    vigentes = set(ids_vigentes())
+    filas = [f for f in get_db().q(
+        """SELECT d.usuario_id, o.paralelo, d.rol FROM oferta_docente d JOIN oferta o ON o.id = d.oferta_id
+           WHERE o.asignatura_id = ? AND o.gestion_id = ? AND o.retirada_en IS NULL AND d.hasta IS NULL
+           ORDER BY o.paralelo, d.rol <> 'titular', d.id""", [aid, g["id"]]) if f["usuario_id"] in vigentes]
+    usuarios = _usuarios(sorted({f["usuario_id"] for f in filas}))
+    gestion = {"codigo": gestiones.codigo(g), "nombre": gestiones.nombre(g)}
+    return gestion, [{"paralelo": f["paralelo"], "rol": f["rol"], "id": f["usuario_id"],
+                      "nombres": usuarios[f["usuario_id"]]["nombres"], "apellidos": usuarios[f["usuario_id"]]["apellidos"],
+                      "grado": usuarios[f["usuario_id"]]["grado"],
+                      "url": f"{config.URL_BASE}/api/v1/docentes/{f['usuario_id']}"} for f in filas]
+
+
 def _grado(g: dict) -> dict:
     return {"nivel": g["nivel_texto"], "titulo": g["titulo"], "institucion": g["institucion"], "pais": g["pais"],
             "anio": g["anio"]}

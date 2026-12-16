@@ -1682,7 +1682,8 @@ se actualiza cada cierto tiempo (por ejemplo, cada hora), no al instante. Hay do
 **Sale sola** (es información institucional):
 
 - **Planes de estudio** vigentes y en proceso de cierre, con su malla y el programa analítico publicado de cada asignatura
-  (sin el nombre de quien lo escribió). Los borradores y los planes cerrados no salen.
+  (sin el nombre de quien lo escribió). Los borradores y los planes cerrados no salen. En cada asignatura figura también
+  quién la dicta en la gestión en curso, por paralelo (solo docentes con vínculo vigente; un auxiliar estudiante no sale).
 - **Docentes** con vínculo vigente con la Carrera: nombre, cargo, grados, las materias de la gestión en curso y los trabajos de
   grado defendidos que dirigieron. La foto, el resumen y las publicaciones, solo si la persona activó su perfil público.
 - **Repositorio de trabajos de grado** defendidos, con su tesista, quienes lo dirigieron y, si se registraron, el resumen y el

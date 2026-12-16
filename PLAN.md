@@ -5014,3 +5014,10 @@ directorio» a quiénes **destacar**. `GET /api/v1/egresados/testimonios` y `/{i
 solo con permiso vigente y destacado; nombre, año de titulación, ocupación, institución, testimonio y foto, nunca correo ni
 ciudad. Retirar el permiso borra la foto y la marca: volver a darlo exige que la Dirección lo destaque otra vez. Tratamiento
 de privacidad nuevo «Testimonios de egresados en la web» (`egresados_web`), con su aviso en el formulario.
+
+### Etapa 14 (hecha, 15-dic-2026): quién dicta cada asignatura
+Decisión del usuario (15-dic-2026): la ficha de la asignatura dice quién la dicta. `/api/v1/asignaturas/{sigla}` suma
+`gestion` y `docentes` (`docentes_publico.de_la_asignatura`): por paralelo, titulares y auxiliares de la gestión en curso,
+sin historial (como la decisión 2 de las fichas de docentes). Decisión del agente, a confirmar: salen solo los docentes con
+vínculo vigente con la Carrera, los mismos de `/api/v1/docentes`, para enlazar con su ficha y para que un auxiliar que es
+estudiante no aparezca con su nombre en la web.
