@@ -262,7 +262,7 @@ scripts/seed.py                datos de ejemplo
 scripts/crear_admin.py         primer administrador en producción
 scripts/manual.py              manual de usuario de una instancia: capturas sobre datos de demostración y PDF (manual/ de la instancia)
 scripts/instancia_demo.py      qué instancia usan el seed, el manual y las mediciones (instancias/cmat si existe, si no la de ejemplo; o TAU_INSTANCIA)
-scripts/paquete.py             exportar e importar todos los datos (base, fotos, adjuntos, evidencias): respaldos y mudanzas
+scripts/paquete.py             exportar e importar todos los datos (base, fotos, adjuntos, evidencias, fotos de egresados): respaldos y mudanzas
 scripts/restaurar_prueba.sh    simulacro de restauración sobre una base temporal (docs/mantenimiento.md §5.3)
 scripts/medir.py               rendimiento de las pantallas y GET que escriben (docs/mantenimiento.md §5.11)
 scripts/estilos.sh             recompilar Tailwind (el tema de colores no se compila: lo sirve /tema.css desde app/comun/marca.py)
@@ -457,6 +457,7 @@ proyectos, líneas, calendario), y los comunicados, la normativa y las oportunid
 | `GET /api/v1/calendario` | Gestiones del año en curso y del siguiente con sus fechas (`?anio=`) |
 | `GET /api/v1/normativa` | Normativa marcada «Publicar en la web», con su documento (`/{id}/documento`) |
 | `GET /api/v1/egresados` | Cifras de egresados: titulados por año, tiempo de titulación y seguimiento (con 5 respuestas o más) |
+| `GET /api/v1/egresados/testimonios` | Testimonios de egresados con permiso para la web y destacados por la Dirección, con su foto |
 | `GET /api/v1/oportunidades` | Becas, movilidad, pasantías, ayudantías y empleo marcados para la web y abiertos (`/{id}`) |
 
 La API responde con `Access-Control-Allow-Origin: *`, así la web de la Carrera y del Instituto puede consumirla (PLAN §76). El

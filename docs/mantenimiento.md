@@ -139,7 +139,7 @@ Las de htmx, rutas y seguridad están en el README («Convenciones»). Además:
 
 ### 4.1 Agregar una migración
 
-1. Cree `migrations/NNNN-descripcion.sql` con el número siguiente (hoy la última es la `0016-oportunidades-en-la-web.sql`; la `0001-esquema.sql` es el esquema base del 16-nov-2026, PLAN §74). Un
+1. Cree `migrations/NNNN-descripcion.sql` con el número siguiente (hoy la última es la `0017-testimonios-de-egresados.sql`; la `0001-esquema.sql` es el esquema base del 16-nov-2026, PLAN §74). Un
    comentario inicial dice qué hace y por qué (con la sección de `PLAN.md`).
 2. SQL de SQLite. Para columnas nuevas, `ALTER TABLE … ADD COLUMN`; si la tabla necesita cambios
    que SQLite no admite, cree la tabla nueva, copie y renombre.
@@ -298,7 +298,7 @@ Dos mecanismos, que se complementan:
 
 - **Copia de la base** (`sqlite3 … ".backup …"` cada noche, o réplica continua con Litestream):
   ver `docs/despliegue.md`, sección 7.
-- **Paquete completo** (base, fotos, adjuntos y archivos de las evidencias en un `.tar.gz`), para restaurar o mudarse.
+- **Paquete completo** (base, fotos, adjuntos, archivos de las evidencias y fotos de los testimonios de egresados en un `.tar.gz`), para restaurar o mudarse.
   Hasta el 15-nov-2026 el paquete no llevaba la carpeta `evidencias/`: un paquete anterior a esa fecha se restaura, pero
   sin esos archivos (cópielos aparte desde la instalación de origen). Una carpeta de archivos nueva se agrega a
   `ARCHIVOS` en el script (`tests/test_paquete.py` lo exige):

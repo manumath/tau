@@ -35,7 +35,7 @@ from app.comun import config  # noqa: E402
 # Carpetas de archivos junto a la base y la consulta que dice cuáles se usan (tabla, columna). Toda carpeta nueva bajo
 # `db.dir_datos()` debe agregarse aquí, o se pierde al mudarse (las evidencias faltaron hasta el 15-nov-2026).
 ARCHIVOS = {"fotos": ("investigador", "foto"), "adjuntos": ("adjunto", "archivo"),
-            "evidencias": ("evidencia_calidad", "archivo")}
+            "evidencias": ("evidencia_calidad", "archivo"), "fotos_egresados": ("perfil_egresado", "foto")}
 CARPETAS = tuple(ARCHIVOS)
 TABLAS_CONTEO = ("usuario", "investigador", "producto", "actividad", "proyecto", "adjunto", "evidencia_calidad")
 

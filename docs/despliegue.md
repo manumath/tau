@@ -59,7 +59,7 @@ python3 -c "import secrets; print(secrets.token_hex(32))"
 | `TAU_CONTACTO` | Crossref atiende mejor las consultas que se identifican. |
 
 Las fotos, los adjuntos, los archivos de las evidencias de calidad, los registros y (en modo `archivo`) los correos se
-guardan en carpetas junto a la base: `/var/lib/tau/fotos`, `adjuntos`, `evidencias`, `registros` y `correos`.
+guardan en carpetas junto a la base: `/var/lib/tau/fotos`, `fotos_egresados`, `adjuntos`, `evidencias`, `registros` y `correos`.
 
 Variables que conviene revisar también: `TAU_DIRECCION` (pie del membrete), `TAU_AVISO_ERRORES` (aviso por correo
 de cada error) y, durante el piloto, `TAU_PILOTO=1` (`docs/piloto.md`). La lista completa está en el README.
@@ -184,7 +184,7 @@ Toda la información está en la base SQLite **y** en las carpetas de fotos, adj
 todo. Por ejemplo, con `crontab -e`, una copia diaria a las 3:00:
 
 ```
-0 3 * * * sqlite3 /var/lib/tau/tau.db ".backup /respaldos/tau-$(date +\%F).db" && rsync -a /var/lib/tau/fotos /var/lib/tau/adjuntos /var/lib/tau/evidencias /respaldos/archivos/
+0 3 * * * sqlite3 /var/lib/tau/tau.db ".backup /respaldos/tau-$(date +\%F).db" && rsync -a /var/lib/tau/fotos /var/lib/tau/fotos_egresados /var/lib/tau/adjuntos /var/lib/tau/evidencias /respaldos/archivos/
 ```
 
 `.backup` hace una copia consistente aunque el sistema esté en uso. Guarde los respaldos fuera

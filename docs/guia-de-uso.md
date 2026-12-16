@@ -1070,6 +1070,15 @@ cambia el tutor, el nuevo no ve las notas del anterior.
   solicitud (hasta 3 pendientes a la vez). El egresado la recibe como aviso y la **acepta o no** en su perfil. El correo de cada
   uno solo se comparte cuando el egresado acepta: a cada quien le llega el del otro.
 - El personal que gestiona egresados ve el directorio en **Egresados → Ver el directorio**.
+- **Testimonios en la página web.** Aparte del directorio, que es solo dentro del sistema, el egresado puede aceptar salir en
+  la **página web pública** de la Carrera: en **Mi perfil de egresado**, recuadro «En la página web de la Carrera», escribe su
+  testimonio (hasta 600 caracteres), sube una foto si quiere y marca «Acepto aparecer en la página web pública». Saldrían su
+  nombre, el año en que se tituló, a qué se dedica y dónde, el testimonio y la foto; nunca su correo ni su ciudad. Para
+  aceptar debe haber contado antes a qué se dedica. Al desmarcarlo deja de salir y se borra la foto.
+- **Elegir los testimonios** (Dirección de Carrera y Coordinación académica). Al final de **Ver el directorio** está
+  «Testimonios para la página web», con quienes dieron su permiso: **Destacar en la web** lo publica y **Quitar de la web** lo
+  retira. Solo sale quien dio su permiso **y** fue destacado; si después retira el permiso, sale de la web solo y, si vuelve a
+  darlo, hay que destacarlo otra vez.
 
 ### Anexo de seguimiento estudiantil (Dirección de Carrera, Coordinación académica, Gestión de datos y Comisión de calidad)
 
@@ -1688,6 +1697,8 @@ se actualiza cada cierto tiempo (por ejemplo, cada hora), no al instante. Hay do
 - **Cifras de egresados:** titulados por año y por modalidad, el tiempo medio hasta titularse y, de la encuesta de
   seguimiento, cuántos trabajan, en qué sector, cuántos siguen un posgrado y su satisfacción. Solo porcentajes y promedios,
   sin nombres, y cada cifra de la encuesta solo cuando respondieron 5 egresados o más.
+- **Testimonios de egresados:** solo de quienes aceptaron aparecer en la web y la Dirección de Carrera eligió (ver
+  «Directorio de egresados y mentoría»).
 
 **Sale solo si usted marca la casilla «Publicar en la web»** (sin marcar, que es lo habitual, queda dentro del sistema):
 

@@ -389,3 +389,64 @@ def test_pantalla_y_xlsx_del_anexo(app, direccion, buzon):
     usuarios.cambiar_password(_uid("inv@test.cl"), PASS_TEMP, temporal=False)
     i = _cliente(app, "inv@test.cl", PASS_TEMP)
     assert i.get("/informes/seguimiento-estudiantil").status_code == 403 and i.get("/informes/seguimiento-estudiantil/xlsx").status_code == 403
+
+
+# --- Testimonios para la web (PLAN §76, etapa 13) -----------------------------------------------------------------
+
+def _png():
+    from PIL import Image
+    b = io.BytesIO()
+    Image.new("RGB", (40, 40), "teal").save(b, "PNG")
+    return b.getvalue()
+
+
+def test_testimonios_en_la_web_con_permiso_aparte(app, direccion, buzon):
+    from app.comun import fotos
+    from app.egresados import testimonios
+    dina = _externo("8000004")
+    directorio.invitar(dina, None)
+    d = TestClient(app)
+    _ingresar(d, "dina@correo.bo", buzon)
+    _aceptar(d)
+    assert "Acepto aparecer en la página web pública" in d.get("/estudiante/perfil-egresado").text
+    r = d.post("/estudiante/perfil-egresado/web", data={"web": "on", "testimonio": "La Carrera me enseñó a pensar."})
+    assert "Cuente primero a qué se dedica" in r.text and testimonios.con_permiso() == []
+    # El directorio (dentro del sistema) no da permiso para la web.
+    assert directorio.guardar_perfil(dina, {"ocupacion": "Docente de matemática", "institucion": "Colegio Ejemplo",
+                                            "ciudad_pais": "Sucre, Bolivia", "visible": "on", "acepto": "on"}) == []
+    assert testimonios.con_permiso() == []
+    r = d.post("/estudiante/perfil-egresado/web", data={"web": "on", "testimonio": "La Carrera me enseñó a pensar."},
+               files={"foto": ("yo.png", _png(), "image/png")}, follow_redirects=False)
+    assert r.status_code == 303
+    foto = directorio.perfil(dina)["foto"]
+    assert fotos.ruta(foto, egresados=True).exists() and d.get("/estudiante/perfil-egresado/foto").status_code == 200
+    # Con permiso, pero sin que la Dirección lo elija, no sale.
+    api = TestClient(app)
+    assert api.get("/api/v1/egresados/testimonios").json() == []
+    r = direccion.get("/docencia/egresados/directorio")
+    assert "Testimonios para la página web (1)" in r.text and "La Carrera me enseñó a pensar." in r.text
+    assert direccion.get(f"/docencia/egresados/directorio/testimonios/{dina}/foto").status_code == 200
+    c = _cliente(app, "comite@test.cl")
+    assert c.post(f"/docencia/egresados/directorio/testimonios/{dina}/destacar", headers=HX).status_code == 403
+    assert c.get(f"/docencia/egresados/directorio/testimonios/{dina}/foto").status_code == 403
+    direccion.post(f"/docencia/egresados/directorio/testimonios/{dina}/destacar", headers=HX)
+    r = api.get("/api/v1/egresados/testimonios")
+    t = r.json()
+    assert [(x["nombre"], x["ocupacion"], x["institucion"], x["testimonio"]) for x in t] == [
+        ("Dina Titulada", "Docente de matemática", "Colegio Ejemplo", "La Carrera me enseñó a pensar.")]
+    assert t[0]["titulacion"] == int(get_db().q("SELECT fecha_titulacion f FROM estudiante WHERE externo_id = ?", [dina])[0]["f"][:4])
+    assert "dina@correo.bo" not in r.text and "Sucre" not in r.text
+    assert t[0]["foto"].endswith(f"/api/v1/egresados/testimonios/{dina}/foto")
+    r = api.get(f"/api/v1/egresados/testimonios/{dina}/foto")
+    assert r.status_code == 200 and r.headers["content-type"] == "image/jpeg" and r.content[:2] == b"\xff\xd8"
+    # Al retirar el permiso deja de salir, pierde la marca y se borra la foto.
+    d.post("/estudiante/perfil-egresado/web", data={"testimonio": "La Carrera me enseñó a pensar."})
+    p = directorio.perfil(dina)
+    assert p["web_consentimiento_en"] is None and p["web_destacado"] == 0 and p["foto"] is None
+    assert not fotos.ruta(foto, egresados=True).exists()
+    assert api.get("/api/v1/egresados/testimonios").json() == []
+    assert api.get(f"/api/v1/egresados/testimonios/{dina}/foto").status_code == 404
+    assert testimonios.destacar(dina, True, _uid("admin@test.cl"))[0].startswith("Ese egresado no dio permiso")
+    # Volver a aceptar no lo pone solo en la web: la Dirección debe elegirlo de nuevo.
+    d.post("/estudiante/perfil-egresado/web", data={"web": "on", "testimonio": "Otra vez."})
+    assert api.get("/api/v1/egresados/testimonios").json() == []

@@ -20,7 +20,10 @@ uv run python .claude/skills/captura-visual/capturar.py [opciones] RUTA [RUTA ..
 - `--base seed` (por omisión) crea una base con `scripts/seed.py`; `--base dev` copia
   `data/tau.db` con `.backup` (datos reales del usuario: solo para mirar, no para publicar).
   `--base RUTA` copia una base preparada (p. ej., un seed temporal al que se le agregó un caso que
-  el seed no trae, como una propuesta en borrador); la original no se toca.
+  el seed no trae, como una propuesta en borrador); la original no se toca. Si junto a esa base hay carpetas
+  `fotos`, `fotos_egresados`, `adjuntos` o `evidencias`, se copian también. Para ver la cuenta de un estudiante o
+  egresado (sin contraseña), emita en la base preparada un enlace (`tokens.emitir(uid, "acceso")`) y capture con
+  `--sin-sesion "/acceso/TOKEN|Ingresar" /estudiante/...`.
 - `--como EMAIL --clave CLAVE`: por omisión la cuenta admin de ejemplo del README.
 - Cuentas de ejemplo con contraseña temporal (Emmy, Alan, Sofía…): agregue `--clave-prueba` con
   una clave inventada; se fija **solo en la copia**.

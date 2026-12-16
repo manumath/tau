@@ -109,6 +109,17 @@ TRATAMIENTOS: dict[str, Tratamiento] = {
         "Mientras figure en el directorio; al desmarcar «Quiero figurar», deja de verse.",
         "Figurar es opcional: su perfil lo ven solo estudiantes y personal dentro del sistema, y su correo solo quien usted "
         "acepte ayudar."),
+    "egresados_web": Tratamiento(
+        "Testimonios de egresados en la web",
+        "Su nombre, el año en que se tituló, a qué se dedica y dónde (de su perfil de egresado), el testimonio que usted "
+        "escribe y, si la sube, su foto.",
+        "Mostrar a postulantes y al público qué hacen los egresados de la Carrera.",
+        "Cualquier persona, en la página web pública de la Carrera, solo si usted lo acepta y la Dirección de Carrera elige "
+        "su testimonio. Antes de eso, la Dirección de Carrera y la Coordinación académica lo ven para elegir. Nunca salen su "
+        "correo, su ciudad ni lo demás del directorio.",
+        "Mientras mantenga su permiso. Al retirarlo deja de salir en la web y se borra la foto.",
+        "Es opcional y aparte del directorio: si lo acepta y la Dirección lo elige, su nombre, ocupación, testimonio y foto "
+        "salen en la página web pública; puede retirarlo cuando quiera."),
     "empleadores": Tratamiento(
         "Empleadores",
         "Organización, sector y nombres, correo y cargo de la persona de contacto.",
@@ -174,6 +185,7 @@ FORMULARIOS = (
     ("app.servicios.rutas.auxiliaturas", "auxiliaturas"),       # postulación
     ("app.servicios.rutas.oportunidades", "oportunidades"),     # postulación
     ("app.egresados.rutas.directorio", "directorio"),           # perfil de egresado
+    ("app.egresados.rutas.directorio", "egresados_web"),        # testimonio para la web
     ("app.egresados.rutas.empleadores", "empleadores"),
     ("app.calidad.rutas.administrativos", "administrativos"),
     ("app.investigacion.rutas.perfil", "perfil"),

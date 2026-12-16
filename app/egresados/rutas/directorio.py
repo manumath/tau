@@ -1,14 +1,14 @@
 """Directorio de egresados y mentoría (PLAN §50). Lo ven los estudiantes y egresados con cuenta (en `/estudiante/…`) y el personal que
 gestiona egresados (en `/docencia/egresados/directorio`). El egresado edita su perfil y responde las solicitudes desde su cuenta."""
 import fasthtml.common as fh
-from fasthtml.common import A, APIRouter, Div, Li, Option, P, Redirect, Response, Select, Span, Ul
+from fasthtml.common import A, APIRouter, Div, FileResponse, Img, Li, Option, P, Redirect, Response, Select, Span, Ul
 from fasthtml.toaster import add_toast
 from monsterui.all import H2, H3, Button, ButtonT, Card, Form, LabelCheckboxX, LabelInput, TextPresets, UkIcon
 
-from app.comun import estudiantes, permisos, vinculos
+from app.comun import estudiantes, fotos, permisos, vinculos
 from app.comun.componentes.layout import ID_MODAL, aviso_privacidad, mensaje_error, modal, pagina, campo
 from app.comun.componentes.registros import insignia
-from app.egresados import directorio
+from app.egresados import directorio, testimonios
 
 rt = APIRouter()
 BASE = "/estudiante"
@@ -137,6 +137,33 @@ def _form_perfil(externo, d, errores=()):
         Button("Guardar mi perfil", type="submit", cls=ButtonT.primary), method="post", action=f"{BASE}/perfil-egresado", cls="space-y-4")
 
 
+def _foto(src, nombre):
+    return Img(src=src, alt=f"Foto de {nombre}", width="96", height="96", cls="w-24 h-24 rounded-md object-cover")
+
+
+def _form_web(externo, p, errores=()):
+    """Permiso aparte para la página web pública (PLAN §76, etapa 13), distinto del directorio."""
+    return Form(
+        H3("En la página web de la Carrera", cls="text-base font-semibold"),
+        P("La Carrera muestra en su página web pública algunos testimonios de egresados. Si acepta, y la Dirección de Carrera "
+          "elige el suyo, cualquier persona verá en internet su nombre, el año en que se tituló, a qué se dedica y dónde "
+          "(de su perfil), este testimonio y, si la sube, su foto. Nunca su correo ni su ciudad. Puede retirarlo cuando quiera: "
+          "se quita de la web y se borra la foto.", cls=TextPresets.muted_sm),
+        mensaje_error(*errores),
+        campo("Su testimonio (hasta 600 caracteres)",
+              fh.Textarea(p.get("testimonio") or "", name="testimonio", rows="4", maxlength=str(testimonios.MAX_TESTIMONIO),
+                          placeholder="Qué le dejó la Carrera, qué hace hoy, un consejo para quienes empiezan…", cls="uk-textarea")),
+        Div(_foto(f"{BASE}/perfil-egresado/foto", "usted"), LabelCheckboxX("Quitar la foto", id="quitar_foto"),
+            cls="flex items-center gap-4") if p.get("foto") else "",
+        campo("Foto (opcional; JPG, PNG o WebP, hasta 5 MB)",
+              fh.Input(type="file", name="foto", accept="image/jpeg,image/png,image/webp", cls="uk-input")),
+        LabelCheckboxX("Acepto aparecer en la página web pública de la Carrera con estos datos", id="web",
+                       checked=bool(p.get("web_consentimiento_en"))),
+        aviso_privacidad("egresados_web"),
+        Button("Guardar", type="submit", cls=ButtonT.primary), method="post", action=f"{BASE}/perfil-egresado/web",
+        enctype="multipart/form-data", cls="space-y-4")
+
+
 def _solicitud_recibida(s):
     return Li(
         Div(Div(Span(f"{s['nombres']} {s['apellidos']}", cls="font-medium"), insignia(s["estado"].capitalize(), TONOS[s["estado"]]),
@@ -164,7 +191,7 @@ def get(auth):
         H2("Mi perfil de egresado"),
         P("Figurar en el directorio es opcional. Puede cambiar de opinión cuando quiera: al desmarcar «Quiero figurar», deja de verse.",
           cls=(TextPresets.muted_sm, "max-w-3xl mb-6")),
-        Div(Card(_form_perfil(externo, p)),
+        Div(Div(Card(_form_perfil(externo, p)), Card(_form_web(externo, p)), cls="space-y-6"),
             Card(H3(f"Solicitudes de estudiantes ({len(recibidas)})", cls="text-base font-semibold mb-2"),
                  Ul(*[_solicitud_recibida(s) for s in recibidas], cls="divide-y divide-border") if recibidas
                  else P("Todavía nadie le pidió ayuda.", cls=TextPresets.muted_sm)),
@@ -185,6 +212,40 @@ async def post(auth, req, sess):
         return pagina("Mi perfil de egresado", H2("Mi perfil de egresado"), Card(_form_perfil(externo, d, errores)), usuario=auth, seccion="estudiante")
     add_toast(sess, "Perfil guardado.", "success")
     return Redirect(f"{BASE}/perfil-egresado")
+
+
+@rt(f"{BASE}/perfil-egresado/web")
+async def post(auth, req, sess):
+    externo, error = _cuenta(auth)
+    if error:
+        return error
+    f = await req.form()
+    d = {k: str(f.get(k) or "") for k in ("testimonio", "web", "quitar_foto")}
+    jpeg, errores = None, []
+    archivo = f.get("foto")
+    if archivo is not None and getattr(archivo, "filename", ""):
+        try:
+            jpeg = fotos.procesar(await archivo.read(fotos.MAX_BYTES + 1))
+        except ValueError as e:
+            errores = [str(e)]
+    errores = errores or testimonios.guardar(externo, d, jpeg)
+    if errores:
+        p = {**(directorio.perfil(externo) or {}), "testimonio": d["testimonio"]}
+        return pagina("Mi perfil de egresado", H2("Mi perfil de egresado"), Card(_form_web(externo, p, errores)),
+                      usuario=auth, seccion="estudiante")
+    add_toast(sess, "Guardado." if d["web"] else "Guardado: no aparece en la página web.", "success")
+    return Redirect(f"{BASE}/perfil-egresado")
+
+
+@rt(f"{BASE}/perfil-egresado/foto")
+def get(auth):
+    externo, error = _cuenta(auth)
+    if error:
+        return error
+    p = directorio.perfil(externo)
+    if not p or not p["foto"] or not fotos.ruta(p["foto"], egresados=True).exists():
+        return Response(status_code=404)
+    return FileResponse(fotos.ruta(p["foto"], egresados=True), media_type="image/jpeg", headers={"Cache-Control": "private"})
 
 
 def _responder(auth, sess, sid, aceptar):
@@ -223,7 +284,56 @@ def get(auth, q: str = "", ofrece: str = ""):
           f"{ind['aceptadas']} aceptada(s).", cls=(TextPresets.muted_sm, "mb-4")),
         _filtros(q, ofrece, STAFF),
         Div(*[_tarjeta(p, False) for p in lista], cls="grid grid-cols-1 lg:grid-cols-2 gap-4") if lista
-        else P("Aún no hay egresados en el directorio.", cls=(TextPresets.muted_sm, "py-6")), usuario=auth, seccion="docencia")
+        else P("Aún no hay egresados en el directorio.", cls=(TextPresets.muted_sm, "py-6")),
+        _testimonios(), usuario=auth, seccion="docencia")
+
+
+def _testimonio(t):
+    nombre = f"{t['nombres']} {t['apellidos']}"
+    accion = "quitar" if t["web_destacado"] else "destacar"
+    return Li(
+        Div(_foto(f"{STAFF}/testimonios/{t['id']}/foto", nombre) if t["foto"] else "",
+            Div(Div(Span(nombre, cls="font-medium"), insignia("En la web", "verde") if t["web_destacado"] else "",
+                    cls="flex flex-wrap items-center gap-2"),
+                P(" · ".join(x for x in (f"Titulación {t['fecha_titulacion'][:4]}", t["ocupacion"], t["institucion"]) if x),
+                  cls=TextPresets.muted_sm),
+                P(t["testimonio"], cls="text-sm whitespace-pre-line"), cls="space-y-1 min-w-0"), cls="flex items-start gap-4 min-w-0"),
+        Form(Button("Quitar de la web" if t["web_destacado"] else "Destacar en la web", type="submit",
+                    cls=(ButtonT.default if t["web_destacado"] else ButtonT.primary, ButtonT.sm)),
+             method="post", action=f"{STAFF}/testimonios/{t['id']}/{accion}", cls="shrink-0"),
+        cls="flex items-start justify-between gap-3 py-3")
+
+
+def _testimonios():
+    lista = testimonios.con_permiso()
+    return Card(
+        H3(f"Testimonios para la página web ({len(lista)})", cls="text-base font-semibold"),
+        P("Egresados que aceptaron aparecer en la página web pública de la Carrera. Solo salen los que usted destaca, y dejan de "
+          "salir si retiran su permiso.", cls=(TextPresets.muted_sm, "mb-2")),
+        Ul(*[_testimonio(t) for t in lista], cls="divide-y divide-border") if lista
+        else P("Todavía nadie dio su permiso.", cls=TextPresets.muted_sm), cls="mt-6")
+
+
+@rt(f"{STAFF}/testimonios/{{externo_id}}/{{accion}}")
+def post(auth, sess, externo_id: int, accion: str):
+    if not _gestiona(auth):
+        return Response("No autorizado", status_code=403)
+    if accion not in ("destacar", "quitar"):
+        return Response(status_code=404)
+    errores = testimonios.destacar(externo_id, accion == "destacar", auth["id"])
+    add_toast(sess, errores[0] if errores else ("Destacado en la web." if accion == "destacar" else "Quitado de la web."),
+              "error" if errores else "success")
+    return Redirect(STAFF)
+
+
+@rt(f"{STAFF}/testimonios/{{externo_id}}/foto")
+def get(auth, externo_id: int):
+    if not _gestiona(auth):
+        return Response("No autorizado", status_code=403)
+    t = next((x for x in testimonios.con_permiso() if x["id"] == externo_id), None)
+    if not t or not t["foto"] or not fotos.ruta(t["foto"], egresados=True).exists():
+        return Response(status_code=404)
+    return FileResponse(fotos.ruta(t["foto"], egresados=True), media_type="image/jpeg", headers={"Cache-Control": "private"})
 
 
 @rt(f"{STAFF}/invitar/{{externo_id}}")

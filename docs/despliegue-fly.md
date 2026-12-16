@@ -10,7 +10,7 @@ Archivos del proyecto que usa: `Dockerfile`, `fly.toml`, `litestream.yml` y `scr
 ## Cómo queda armado
 
 ```
-Usuarios ──HTTPS──▶ Fly.io ──▶ Máquina (1)  ── volumen /data: tau.db, fotos/, adjuntos/, evidencias/
+Usuarios ──HTTPS──▶ Fly.io ──▶ Máquina (1)  ── volumen /data: tau.db, fotos/, fotos_egresados/, adjuntos/, evidencias/
                                    │
                                    └─ Litestream ──▶ Tigris (almacenamiento de objetos de Fly):
                                                      copia continua de tau.db
@@ -118,7 +118,7 @@ CSRF). Si además se entra por `NOMBRE.fly.dev`, agréguela con
 
 ## Mudarse a un servidor propio sin perder nada
 
-Todo lo que el sistema sabe está en cuatro lugares del volumen: `tau.db`, `fotos/`, `adjuntos/` y `evidencias/`.
+Todo lo que el sistema sabe está en cinco lugares del volumen: `tau.db`, `fotos/`, `fotos_egresados/`, `adjuntos/` y `evidencias/`.
 El **paquete de datos** (`scripts/paquete.py`) los lleva juntos en un archivo, con un manifiesto
 que se verifica al importar. Se conservan cuentas (con sus contraseñas, que viajan como hash),
 perfiles, productos, actividades, proyectos con sus propuestas y estados, adjuntos, fotos, evidencias

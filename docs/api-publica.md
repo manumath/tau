@@ -26,7 +26,7 @@ TAU entrega por `/api/v1/*` la información que la Carrera y el Instituto public
 | [Trabajos de grado](#trabajos-de-grado) | `/trabajos-grado` | Los defendidos |
 | [Calendario académico](#calendario-académico) | `/calendario` | Gestiones con sus fechas |
 | [Normativa](#normativa) | `/normativa`, `/normativa/{id}/documento` | Lo marcado «Publicar en la web» |
-| [Egresados](#egresados) | `/egresados` | Cifras: titulados, tiempo de titulación y seguimiento |
+| [Egresados](#egresados) | `/egresados`, `/egresados/testimonios` | Cifras sin nombres; testimonios con permiso y elegidos |
 | [Oportunidades](#oportunidades) | `/oportunidades`, `/oportunidades/{id}` | Lo marcado, publicado y abierto |
 
 Todas las rutas empiezan con `/api/v1`. Lo que no es institucional por naturaleza (comunicados, normativa, oportunidades)
@@ -370,3 +370,20 @@ Solo **cifras** de los titulados de la licenciatura del programa propio: nunca e
 
 Toda cifra del `seguimiento` llega como `null` mientras respondan **menos de 5** egresados a esa pregunta: la web debe
 mostrar «Aún no hay datos suficientes», nunca un cero. La ciudad y el país de la encuesta no salen (son texto libre).
+
+### `GET /api/v1/egresados/testimonios`
+
+Testimonios de egresados que **aceptaron aparecer en la web** (un permiso aparte del directorio, que es solo dentro de TAU)
+y que la Dirección de Carrera **destacó**. Del más reciente en titularse al más antiguo. `[{id, nombre, titulacion,
+ocupacion, institucion, testimonio, foto}]`:
+
+| Campo | Contenido |
+|---|---|
+| `nombre` | Nombres y apellidos |
+| `titulacion` | Año en que se tituló |
+| `ocupacion`, `institucion` | A qué se dedica y dónde, como lo escribió en su perfil (`institucion` puede ser `null`) |
+| `testimonio` | Su texto, hasta 600 caracteres |
+| `foto` | `GET /api/v1/egresados/testimonios/{id}/foto` (JPEG cuadrado de 400 px), o `null` |
+
+Si la persona retira su permiso, desaparece de la respuesta y su foto deja de servirse (404): la web, al reconstruirse, la
+quita. Nunca salen el correo, la ciudad ni lo demás del directorio.

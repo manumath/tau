@@ -8,5 +8,5 @@ MODULOS = (
         "Titulación, seguimiento de egresados por hitos, directorio opcional y registro de empleadores.",
         area="Estudiantes", requiere=("estudiantes", "encuestas"), rutas=("app.egresados.rutas",),
         acciones=("gestionar_egresados",), aportes={"menu": aportes.menu, "mantenimiento": aportes.MANTENIMIENTO},
-        privacidad=("directorio", "empleadores")),
+        privacidad=("directorio", "egresados_web", "empleadores")),
 )

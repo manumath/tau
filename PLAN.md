@@ -5004,3 +5004,13 @@ de seguimiento, porcentajes (trabajan, en su área, con posgrado), promedios (sa
 sector, primer empleo), cada uno solo con 5 respuestas o más (`MIN_PUBLICO`). No salen la ubicación (texto libre) ni las
 respuestas abiertas. El aviso de privacidad de «Encuestas» lo dice. Decisión del agente, a confirmar: las cifras salen
 solas, sin que la Dirección las marque, porque son agregadas y con el mínimo de 5.
+
+### Etapa 13 (hecha, 15-dic-2026): testimonios de egresados
+Migración **0017**: `perfil_egresado.web_consentimiento_en`, `testimonio`, `foto` y `web_destacado`. El permiso para la web es
+aparte del directorio (que sigue solo dentro del sistema, PLAN §50): el egresado lo da en «Mi perfil de egresado», con su
+testimonio (hasta 600 caracteres) y una foto opcional (carpeta `fotos_egresados`, en el paquete de respaldo), y antes debe
+haber dicho a qué se dedica. Quien gestiona egresados (Dirección de Carrera y Coordinación académica) elige en «Ver el
+directorio» a quiénes **destacar**. `GET /api/v1/egresados/testimonios` y `/{id}/foto` (`app/egresados/testimonios.py`):
+solo con permiso vigente y destacado; nombre, año de titulación, ocupación, institución, testimonio y foto, nunca correo ni
+ciudad. Retirar el permiso borra la foto y la marca: volver a darlo exige que la Dirección lo destaque otra vez. Tratamiento
+de privacidad nuevo «Testimonios de egresados en la web» (`egresados_web`), con su aviso en el formulario.

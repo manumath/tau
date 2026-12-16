@@ -164,6 +164,9 @@ las acciones (por hash) están fijadas ahí; al cambiarlas, ver `docs/mantenimie
 - **Tutoría (PLAN §49):** las notas de las reuniones son confidenciales: las ve el tutor autor y la Dirección de Carrera
   (con auditoría); nunca van a informes, exportaciones ni a la pantalla de la Comisión de calidad. **Directorio de egresados (PLAN §50):** opcional y
   solo dentro del sistema; el correo de un estudiante y el de un egresado solo se comparten cuando el egresado acepta una solicitud.
+  Sus **testimonios en la web** (PLAN §76, etapa 13) piden un permiso aparte (`perfil_egresado.web_consentimiento_en`) y que la
+  Dirección los destaque (`web_destacado`); retirar el permiso borra la foto y la marca (`app/egresados/testimonios.py`). Las
+  cifras públicas de egresados (`egresados.cifras_publicas`) nunca nombran a nadie y exigen 5 respuestas.
 - **Egresados (PLAN §50):** egresado = estudiante con estado «titulado» y fecha de titulación (se deduce). El seguimiento
   (encuestas con `encuesta.hito`) invita solo al último hito cumplido; los indicadores se calculan por `pregunta.clave` y
   muestran siempre el n. No cambie las opciones de las preguntas con clave en la plantilla de egresados.
@@ -218,7 +221,7 @@ las acciones (por hash) están fijadas ahí; al cambiarlas, ver `docs/mantenimie
 - **Ningún GET escribe** (salvo el registro que la regla pide) y las listas largas van de 50 en 50 (`registros.cargar_mas`);
   `scripts/medir.py --escrituras` y `--inflar` lo revisan (`docs/mantenimiento.md` §5.11).
 
-- **Archivos junto a la base:** toda carpeta nueva bajo `db.dir_datos()` (hoy `fotos`, `adjuntos`, `evidencias`) se agrega
+- **Archivos junto a la base:** toda carpeta nueva bajo `db.dir_datos()` (hoy `fotos`, `fotos_egresados`, `adjuntos`, `evidencias`) se agrega
   a `ARCHIVOS` de `scripts/paquete.py` con su tabla y columna, o se pierde al respaldar o mudarse (las evidencias faltaron
   hasta el 15-nov-2026); `tests/test_paquete.py` lo vigila.
 - **`data/tau.db` es la base del servidor de desarrollo del usuario**, que aplica solas las

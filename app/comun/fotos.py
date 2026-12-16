@@ -18,8 +18,9 @@ FORMATOS = {"JPEG", "PNG", "WEBP"}
 Image.MAX_IMAGE_PIXELS = 40_000_000  # evita "bombas" de descompresión
 
 
-def dir_fotos() -> Path:
-    d = dir_datos() / "fotos"
+def dir_fotos(egresados: bool = False) -> Path:
+    """Fotos de perfil de investigadores, o (`egresados`) de los testimonios de egresados para la web (PLAN §76)."""
+    d = dir_datos() / "fotos_egresados" if egresados else dir_datos() / "fotos"
     d.mkdir(parents=True, exist_ok=True)
     return d
 
@@ -42,18 +43,18 @@ def procesar(contenido: bytes) -> bytes:
     return salida.getvalue()
 
 
-def guardar(uid: int, jpeg: bytes, anterior: str | None) -> str:
+def guardar(uid: int, jpeg: bytes, anterior: str | None, egresados: bool = False) -> str:
     """Guarda con nombre nuevo (sirve de cache-busting) y borra la anterior."""
     nombre = f"{uid}-{secrets.token_hex(4)}.jpg"
-    (dir_fotos() / nombre).write_bytes(jpeg)
-    borrar(anterior)
+    (dir_fotos(egresados) / nombre).write_bytes(jpeg)
+    borrar(anterior, egresados)
     return nombre
 
 
-def borrar(nombre: str | None):
+def borrar(nombre: str | None, egresados: bool = False):
     if nombre:
-        (dir_fotos() / Path(nombre).name).unlink(missing_ok=True)
+        (dir_fotos(egresados) / Path(nombre).name).unlink(missing_ok=True)
 
 
-def ruta(nombre: str) -> Path:
-    return dir_fotos() / Path(nombre).name
+def ruta(nombre: str, egresados: bool = False) -> Path:
+    return dir_fotos(egresados) / Path(nombre).name

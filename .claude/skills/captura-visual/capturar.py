@@ -62,6 +62,11 @@ def preparar_base(base: str, carpeta: Path) -> Path:
             sys.exit(f"No existe {origen}: use --base seed.")
         # Copia consistente aunque el servidor de desarrollo esté en uso.
         subprocess.run(["sqlite3", str(origen), f".backup '{db}'"], check=True)
+        if base != "dev":
+            # Una base preparada a mano puede traer sus archivos (fotos, adjuntos…) en carpetas a su lado.
+            for sub in ("fotos", "fotos_egresados", "adjuntos", "evidencias"):
+                if (origen.parent / sub).is_dir():
+                    shutil.copytree(origen.parent / sub, carpeta / sub, dirs_exist_ok=True)
     else:
         subprocess.run([sys.executable, "scripts/seed.py"], cwd=RAIZ, env=entorno, check=True,
                        stdout=subprocess.DEVNULL)
