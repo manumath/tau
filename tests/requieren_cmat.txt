@@ -1,5 +1,5 @@
 # Pruebas que dependen de los datos de la Carrera de Matemática (instancias/cmat, que no se versiona en el repositorio
-# público; PLAN §74). Con otra instancia se omiten. Generada el 17-nov-2026 con: TAU_INSTANCIA=instancias/ejemplo pytest.
+# público; PLAN §74). Con otra instancia se omiten. Generada el 17-nov-2026 con: TAU_INSTANCIA=instancias/ejemplo pytest; ampliada el 16-dic-2026 con 36 pruebas nuevas (CI en rojo desde el 17-nov).
 # Una prueba nueva que dependa de esos datos se agrega aquí; una que ya no dependa, se quita.
 tests/test_acciones_masivas.py::test_copiar_la_oferta_del_anio_anterior
 tests/test_acciones_masivas.py::test_fijar_titular_reemplaza_y_respeta_la_temporada
@@ -14,9 +14,19 @@ tests/test_actividades_mejora.py::test_plazo_de_la_accion_sigue_a_sus_actividade
 tests/test_actividades_mejora.py::test_puede_avanzar
 tests/test_actividades_mejora.py::test_responsable_pide_y_la_direccion_resuelve
 tests/test_actividades_mejora.py::test_validaciones
+tests/test_administrativos.py::test_encuesta_a_administrativos_solo_activos
+tests/test_administrativos.py::test_permisos
+tests/test_administrativos.py::test_registro_y_estado
 tests/test_adscripcion.py::test_el_perfil_no_edita_cargo_ni_unidad
 tests/test_adscripcion.py::test_unidad_o_grupo_en_orden
 tests/test_agradecimiento.py::test_informe_de_proyecto_con_requisitos
+tests/test_api_instituto.py::test_comunicados_solo_con_la_casilla
+tests/test_api_instituto.py::test_con_los_modulos_apagados
+tests/test_api_instituto.py::test_convocatorias_a_auxiliaturas
+tests/test_api_instituto.py::test_lineas_con_sus_integrantes
+tests/test_api_instituto.py::test_proyectos_institucionales_sin_monto_ni_estudiantes_sueltos
+tests/test_atenciones_apoyo.py::test_pantallas_y_privacidad
+tests/test_atenciones_apoyo.py::test_registrar_validar_y_eliminar
 tests/test_auth.py::test_nombre_del_sistema
 tests/test_autoevaluacion.py::test_eliminar_en_curso
 tests/test_autoevaluacion.py::test_permisos
@@ -60,6 +70,7 @@ tests/test_auxiliaturas_reglamento.py::test_un_requisito_opcional_no_impide_envi
 tests/test_auxiliaturas_reglamento.py::test_uno_de_los_docentes_es_el_titular_de_la_materia
 tests/test_auxiliaturas_reglamento.py::test_validar_guarda_los_datos_del_art_11
 tests/test_auxiliaturas_reglamento.py::test_ver_los_requisitos_no_escribe
+tests/test_avance.py::test_pantallas_por_rol
 tests/test_avisar_y_auditoria.py::test_quien_puede_avisar
 tests/test_busqueda.py::test_busca_en_todo_y_respeta_permisos
 tests/test_calidad.py::test_chequeos
@@ -75,8 +86,12 @@ tests/test_categorias.py::test_csv_crea_cuentas_con_categoria
 tests/test_categorias.py::test_la_base_rechaza_categorias_desconocidas
 tests/test_cohortes.py::test_carga_rechaza_archivo_sin_filas_validas
 tests/test_cohortes.py::test_el_plan_se_busca_entre_las_licenciaturas
+tests/test_cohortes.py::test_el_plan_se_busca_entre_los_programas
 tests/test_cohortes.py::test_tablero_y_carga_por_la_direccion_de_carrera
+tests/test_cohortes.py::test_un_mismo_ru_en_licenciatura_y_maestria
 tests/test_cohortes.py::test_un_nombre_de_plan_ambiguo_no_se_adivina
+tests/test_competencias.py::test_pantalla_y_edicion_por_rol
+tests/test_competencias.py::test_plan_cerrado_y_vigente
 tests/test_cortes_mejora.py::test_abrir_congela_y_ordena_lo_que_pide_atencion
 tests/test_cortes_mejora.py::test_avisos_de_actividades
 tests/test_cortes_mejora.py::test_pantallas_y_permisos
@@ -132,6 +147,7 @@ tests/test_ensayo_piloto.py::test_aviso_de_la_evaluacion_docente_sin_fechas_iso
 tests/test_ensayo_piloto.py::test_el_responsable_adjunta_la_evidencia_en_su_avance
 tests/test_ensayo_piloto.py::test_la_direccion_elige_del_repositorio_entero
 tests/test_ensayo_piloto.py::test_otra_persona_no_adjunta_evidencias_a_una_actividad_ajena
+tests/test_equidad_cobertura.py::test_pantalla_de_unidades_por_rol
 tests/test_estudiantes.py::test_periodos_y_estados
 tests/test_evidencias_calidad.py::test_documento_con_huella_y_criterios
 tests/test_evidencias_calidad.py::test_enlace_vencido
@@ -158,6 +174,10 @@ tests/test_formularios_auxiliaturas.py::test_cada_formulario_se_abre_y_se_imprim
 tests/test_formularios_auxiliaturas.py::test_formulario_de_habilitacion_y_acta_final
 tests/test_formularios_auxiliaturas.py::test_formulario_de_meritos_segun_la_modalidad
 tests/test_formularios_auxiliaturas.py::test_los_formularios_no_son_para_cualquiera_ni_para_las_convocatorias_antiguas
+tests/test_gestion_plan.py::test_compromisos_y_actividades_sin_apoyo
+tests/test_gestion_plan.py::test_ejecucion_por_fuente_y_por_anio
+tests/test_gestion_plan.py::test_informe_anual
+tests/test_gestion_plan.py::test_pantallas_y_permisos
 tests/test_gestiones.py::test_agregar_y_retirar_materia
 tests/test_gestiones.py::test_borrar_solo_en_planificacion
 tests/test_gestiones.py::test_concluir_y_reabrir
@@ -191,6 +211,7 @@ tests/test_indicadores_calidad.py::test_meta_semaforo_y_cumplimiento
 tests/test_indicadores_calidad.py::test_permisos_del_tablero
 tests/test_indicadores_calidad.py::test_tablero_filtra_por_estado_y_pliega_las_dimensiones
 tests/test_indicadores_calidad.py::test_xlsx_del_tablero
+tests/test_indicadores_publicos.py::test_la_api_entrega_lo_mismo_que_la_pagina
 tests/test_indicadores_publicos.py::test_la_direccion_marca_que_se_publica
 tests/test_indicadores_publicos.py::test_solo_lo_marcado_de_los_anios_cerrados
 tests/test_informes.py::test_memoria_solo_admin_y_descargas
@@ -219,6 +240,7 @@ tests/test_marco_calidad.py::test_otra_unidad_no_gestiona_el_marco_de_la_carrera
 tests/test_marco_calidad.py::test_validaciones
 tests/test_marco_calidad.py::test_xlsx_con_las_columnas_de_carga
 tests/test_mejora.py::test_avisos_de_vencimiento
+tests/test_mejora.py::test_cumplimiento_de_las_recomendaciones
 tests/test_mejora.py::test_debilidades_y_recomendaciones
 tests/test_mejora.py::test_flujo_basico
 tests/test_mejora.py::test_indicador_acciones_cumplidas
@@ -249,6 +271,11 @@ tests/test_msc_productos.py::test_seccion_del_principal[11-XX-11]
 tests/test_msc_productos.py::test_seccion_del_principal[11M06-11]
 tests/test_msc_productos.py::test_validar
 tests/test_navegacion.py::test_cada_rol_ve_sus_grupos
+tests/test_normativa.py::test_el_indicador_de_sesiones_es_automatico_en_el_marco
+tests/test_normativa.py::test_normativa_en_la_web
+tests/test_normativa.py::test_permisos
+tests/test_normativa.py::test_registrar_filtrar_y_eliminar
+tests/test_normativa.py::test_sesiones_y_el_indicador
 tests/test_oferta.py::test_asignacion_docente
 tests/test_oferta.py::test_crear_gestiones_oferta_las_troncales
 tests/test_oferta.py::test_cursos_de_temporada_solo_titulares
@@ -328,6 +355,9 @@ tests/test_propuestas.py::test_rechazo_y_retiro
 tests/test_propuestas.py::test_requisitos_para_enviar_y_botones_que_esperan
 tests/test_propuestas.py::test_sin_continuidad_concluye_en_septiembre
 tests/test_propuestas.py::test_solo_admin_decide
+tests/test_reclamos.py::test_atencion_trazable
+tests/test_reclamos.py::test_indicador
+tests/test_reclamos.py::test_pantallas_por_rol
 tests/test_rendimiento.py::test_pantallas
 tests/test_roles.py::test_administradores_reciben_los_dos_roles
 tests/test_roles.py::test_asignar_valida
@@ -361,6 +391,11 @@ tests/test_servicios_estudiante.py::test_pantallas_de_oportunidades
 tests/test_servicios_estudiante.py::test_pantallas_de_orientacion_y_buzon
 tests/test_servicios_estudiante.py::test_preguntas_frecuentes_y_servicios
 tests/test_servicios_estudiante.py::test_subir_buscar_y_retirar_un_recurso
+tests/test_trabajos_grado.py::test_el_tutor_registra_y_actualiza_su_producto
+tests/test_trabajos_grado.py::test_la_maestria_la_gestiona_tambien_el_instituto
+tests/test_trabajos_grado.py::test_programa_y_nombre_del_trabajo_por_nivel
+tests/test_trabajos_grado.py::test_quien_cursa_dos_programas_elige
+tests/test_trabajos_grado.py::test_trabajo_reprobado_pide_revisar_el_producto
 tests/test_tutoria_directorio.py::test_asignar_a_una_cohorte_solo_a_quien_no_tiene_tutor
 tests/test_tutoria_directorio.py::test_cambiar_de_tutor_cierra_la_asignacion_anterior
 tests/test_tutoria_directorio.py::test_directorio_del_personal
@@ -380,6 +415,7 @@ tests/test_tutoria_directorio.py::test_quien_no_es_tutor_no_ve_tutoria
 tests/test_tutoria_directorio.py::test_solicitud_de_mentoria_comparte_el_correo_solo_al_aceptar
 tests/test_tutoria_directorio.py::test_solo_el_tutor_registra_y_ve_sus_reuniones
 tests/test_tutoria_directorio.py::test_solo_los_docentes_con_vinculo_pueden_ser_tutores
+tests/test_tutoria_directorio.py::test_testimonios_en_la_web_con_permiso_aparte
 tests/test_unidades.py::test_dependencia_unica
 tests/test_unidades.py::test_importar_historial
 tests/test_unidades.py::test_jerarquia
