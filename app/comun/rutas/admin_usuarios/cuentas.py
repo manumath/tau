@@ -10,7 +10,7 @@ from fasthtml.toaster import add_toast
 from monsterui.all import (H2, Button, ButtonT, Form, FormLabel, Input, LabelCheckboxX, LabelInput, Table, Th,
                            TextPresets, UkIcon)
 
-from app.comun import config, correo, permisos, tokens, usuarios, vinculos
+from app.comun import config, correo, correo_alterno, permisos, tokens, usuarios, vinculos
 from app.comun.componentes.avisos_emergentes import aviso_con_deshacer
 from app.comun.componentes.layout import ID_MODAL, mensaje_error, modal, pagina
 from app.comun.componentes.registros import url_filtrada
@@ -175,6 +175,8 @@ def post(auth, nombres: str = "", apellidos: str = "", email: str = "", categori
         errores.append("Ingrese un correo válido.")
     elif usuarios.por_email(datos["email"]):
         errores.append("Ya existe una cuenta con ese correo.")
+    elif (e := correo_alterno.error_dominio(datos["email"])):
+        errores.append(e)
     if sin_acceso and es_admin:
         errores.append("Una persona sin acceso no puede tener roles de administración.")
     if datos["categoria"] and datos["categoria"] not in vinculos.CATEGORIAS:

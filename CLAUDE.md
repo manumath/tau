@@ -153,6 +153,9 @@ las acciones (por hash) están fijadas ahí; al cambiarlas, ver `docs/mantenimie
   Investigador» con carga de investigación, si no «Docente»; unidad = proyectos que dirige, en que
   participa, detalle de extensión y de gestión del vínculo, o «Carrera de Matemática».
 - Fecha de nacimiento: la ve la administración y la propia persona; los informes usan tramos.
+- **Correo de la cuenta (PLAN §77):** el correo **principal** (`usuario.email`) es el único al que se escribe; el **alterno**
+  (`correo_alterno`, uno por persona, verificado por enlace) solo sirve para ingresar y recuperar. Busque cuentas por correo siempre con
+  `usuarios.por_email` (resuelve los dos), cuente los intentos fallidos por el principal y nunca envíe nada al alterno salvo su verificación.
 - **Cuentas de estudiante (PLAN §49):** sin contraseña, ingresan por enlace al correo (`/acceso`) y solo llegan a
   `/estudiante`, `/avisos`, `/logout` y `/piloto` (comentarios del piloto) (`auth.RUTAS_ESTUDIANTE`): una ruta nueva del personal queda cerrada para ellos
   sin tocar nada, pero toda ruta nueva de `/estudiante` debe sacar la ficha de `estudiantes.cuenta_de(auth["id"])`, nunca de

@@ -41,7 +41,7 @@ def test_el_esquema_base_no_trae_datos_de_ninguna_unidad(tmp_path):
             "0008-gestion-del-plan.sql", "0009-reclamos.sql", "0010-fondos-y-asistentes.sql", "0011-atenciones-de-apoyo.sql",
             "0012-trabajos-de-grado.sql", "0013-ru-por-nivel.sql", "0014-comunicados-en-la-web.sql",
             "0015-normativa-en-la-web.sql", "0016-oportunidades-en-la-web.sql",
-            "0017-testimonios-de-egresados.sql"]
+            "0017-testimonios-de-egresados.sql", "0018-correo-alterno.sql"]
 
 
 def test_instalar_la_instancia_de_ejemplo_y_usar_el_sistema(tmp_path):

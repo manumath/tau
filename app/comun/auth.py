@@ -16,7 +16,7 @@ from app.comun.seguridad import errores_password, verificar_password
 # Los archivos estáticos (/static) no pasan por aquí: están montados aparte (componentes/recursos.py).
 RUTAS_PUBLICAS = [r"/login", r"/favicon\.ico", r"/salud", r"/manifest\.webmanifest", r"/tema\.css",
                   r"/recuperar", r"/recuperar/[\w\-]+", r"/acceso", r"/acceso/[\w\-]+", r"/encuesta/[\w\-]+",
-                  r"/publico", r"/publico/.*", r"/api/v1/.*"]
+                  r"/publico", r"/publico/.*", r"/api/v1/.*", r"/verificar-correo/[\w\-]+"]
 # Rutas permitidas mientras la contraseña es temporal.
 RUTAS_CAMBIO_PASS = {"/cambiar-password", "/logout"}
 # Lo único que ve una cuenta solo de estudiante: su seguimiento, sus avisos y salir (PLAN §49).
@@ -199,17 +199,19 @@ def post(req, sess, htmx, email: str = "", password: str = ""):
 
     if usuarios.ip_bloqueada(ip):
         return fallo(f"Demasiados intentos fallidos desde esta red. Espere {config.LOGIN_VENTANA_MIN} minutos.")
-    if usuarios.bloqueado(email):
+    usuario = usuarios.por_email(email)
+    # Los fallos se cuentan por la cuenta (su correo principal), no por lo escrito: con un alterno no hay doble cupo.
+    clave = usuario["email"] if usuario else email
+    if usuarios.bloqueado(clave):
         # Recuperar la contraseña por correo también desbloquea la cuenta: nadie puede dejar a otro sin acceso.
         return fallo(f"Demasiados intentos fallidos. Espere {config.LOGIN_VENTANA_MIN} minutos "
                      "o use «¿Olvidó su contraseña?» para recibir un enlace por correo.")
-    usuario = usuarios.por_email(email)
     ok = verificar_password(usuario["pass_hash"] if usuario else None, password or "")
     if not ok or not usuario["activo"]:
-        usuarios.registrar_intento(email, ip, False)
+        usuarios.registrar_intento(clave, ip, False)
         return fallo("Correo o contraseña incorrectos.")
 
-    usuarios.registrar_intento(email, ip, True)
+    usuarios.registrar_intento(clave, ip, True)
     usuarios.registrar_acceso(usuario["id"])
     sess.clear()  # evita fijación de sesión
     sess["uid"], sess["sv"] = usuario["id"], usuario["sesion_version"]

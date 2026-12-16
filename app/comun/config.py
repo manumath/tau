@@ -114,6 +114,10 @@ def problemas_produccion() -> list[str]:
     return avisos
 
 
+# Dominio del correo principal de las cuentas nuevas (p. ej. «fcpn.edu.bo»); vacío = cualquiera. Quien tenga otro
+# (p. ej. @umsa.bo) lo agrega como correo alterno (app/comun/correo_alterno.py, PLAN §77).
+DOMINIO_PRINCIPAL = os.environ.get("TAU_DOMINIO_PRINCIPAL", "").strip().lower().lstrip("@")
+
 # Modo solo lectura (mudanzas y mantenimiento): se puede consultar, pero ningún cambio se guarda.
 SOLO_LECTURA = os.environ.get("TAU_SOLO_LECTURA", "0") == "1"
 # Módulos con que arranca una base **nueva** (PLAN §73): minimo, instituto, carrera, carrera_instituto o completo

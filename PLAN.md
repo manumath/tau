@@ -5026,8 +5026,11 @@ estudiante no aparezca con su nombre en la web.
 Auditoría del repositorio y preparación para publicar en `https://tau.cmat.umsa.bo` (`docs/despliegue-umsa.md`). Cambios: el
 `Message-ID` de los correos usa el dominio de `TAU_URL`; `TAU_SMTP_SSL` (TLS implícito); aviso al arrancar de una
 configuración de producción incompleta (`config.problemas_produccion`); `FORWARDED_ALLOW_IPS` configurable en `iniciar.sh`.
-**Correos `@fcpn.edu.bo` y `@umsa.bo`:** son factibles a la vez (no hay lista de dominios y ambos reciben en Google), pero cada
-correo es una cuenta; una persona con los dos queda duplicada. Por ahora, un correo principal por persona; propuesta para una
-etapa siguiente: correos alternos. El remitente
+**Correos `@fcpn.edu.bo` y `@umsa.bo`** (decisión del usuario, 15-dic-2026): el principal es `@fcpn.edu.bo`; cada persona puede
+agregar ella misma **un correo alterno** (`@umsa.bo`) en «Mis correos» (`/mis-correos`, migración **0018**, `app/comun/correo_alterno.py`).
+Solo vale tras abrir el enlace que se envía a esa dirección; con cualquiera de los dos se ingresa y se recupera la contraseña, y los
+avisos salen al principal. Los fallos de ingreso se cuentan por cuenta. `TAU_DOMINIO_PRINCIPAL` (vacío por omisión) exige el dominio
+en el alta de cuentas (formulario y CSV). Decisión del agente, a confirmar: uno por persona, sin límite de dominio del alterno, y los
+estudiantes quedan fuera. El remitente
 no puede ser de esos dominios (DMARC `p=reject`): sale de `tau.cmat.umsa.bo` con su SPF/DKIM/DMARC, o por el relé de Google.
 Pendiente de la DTIC: registro DNS de `tau.cmat.umsa.bo` y del correo saliente.

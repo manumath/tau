@@ -317,6 +317,7 @@ Variables de entorno (en producción, ver [despliegue](docs/despliegue.md)):
 | `TAU_CORREO_REMITENTE` | `TAU <no-responder@instituto.test>` | Remitente |
 | `TAU_SMTP_HOST` / `_PUERTO` / `_USUARIO` / `_CLAVE` | `localhost` / `587` / — / — | Servidor SMTP |
 | `TAU_SMTP_STARTTLS` | `1` | `0` para desactivar STARTTLS |
+| `TAU_DOMINIO_PRINCIPAL` | (vacío) | Dominio del correo principal de las cuentas nuevas (p. ej. `fcpn.edu.bo`); quien use otro lo agrega como correo alterno en «Mis correos» (PLAN §77) |
 | `TAU_SMTP_SSL` | `0` | `1` para TLS implícito (puerto 465); reemplaza a STARTTLS |
 | `TAU_SOLO_LECTURA` | `0` | `1` durante mudanzas o mantenimiento: se consulta, pero no se guardan cambios |
 | `TAU_INSTANCIA` | `instancias/ejemplo` | Carpeta con los datos y la marca de la unidad (PLAN §74): la carga `scripts/instalar.py` y de ella salen la marca y los parámetros mientras el sistema corre. En desarrollo con el seed: `instancias/cmat` |

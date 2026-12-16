@@ -37,15 +37,20 @@ dirección que no registró recibe «Correo o contraseña incorrectos», y si la
 direcciones se crean **dos cuentas** (la detección de duplicados por mismo ORCID/apellido existe, pero es manual).
 Para estudiantes (enlace al correo registrado en el CSV de Seguimiento Académico) pasa lo mismo.
 
-Recomendación, en orden:
+**Decisión del 15-dic-2026:** el correo **principal** es `@fcpn.edu.bo` y cada persona puede agregar **un correo alterno**
+(p. ej. `@umsa.bo`) ella misma en «Mis correos»:
 
-1. **Ahora (sin código):** un **correo principal por persona**, el institucional que la Dirección registra, y avisarlo en
-   la invitación. Aceptar ambos dominios en general.
-2. **Etapa siguiente (a decidir):** correos alternos: se puede ingresar y pedir recuperación con cualquiera, pero los
-   avisos salen siempre al principal. Resuelve el caso de quien tiene las dos direcciones sin duplicar cuentas.
-3. **No recomendado:** forzar un solo dominio: hay docentes y estudiantes con correos personales o de otra facultad.
+- El alterno **no vale hasta que la persona abre el enlace** que se envía a esa dirección (vale un día, se confirma con un
+  botón y solo una vez): nadie puede registrar el correo de otro, y un alterno pendiente no reserva la dirección.
+- Con cualquiera de los dos se ingresa y se pide «¿Olvidó su contraseña?»; el enlace y los avisos salen **siempre al principal**.
+- Los fallos de ingreso se cuentan por cuenta: usar el alterno no da más intentos.
+- Una dirección no puede ser a la vez el principal de una cuenta y el alterno de otra, ni el alterno de dos personas.
+- `TAU_DOMINIO_PRINCIPAL=fcpn.edu.bo` hace que el alta de una cuenta (formulario y CSV) exija ese dominio; la
+  invitación de una persona externa (p. ej. un invitado con otro correo) exige dejar la variable vacía o crearla antes.
+- Los estudiantes (ingreso por enlace al correo del CSV de Seguimiento Académico) no usan «Mis correos».
 
-Averigüe con la DTIC si `@fcpn.edu.bo` y `@umsa.bo` son **alias de un mismo buzón**.
+Averigüe con la DTIC si `@fcpn.edu.bo` y `@umsa.bo` son **alias de un mismo buzón**: si lo son, el alterno solo sirve
+para escribir la dirección que cada quien recuerde.
 
 ## 4. Correo saliente desde `tau.cmat.umsa.bo`
 
@@ -75,6 +80,7 @@ TAU_CONTACTO=<correo de soporte>
 TAU_AVISO_ERRORES=<correo de TI>
 TAU_INSTANCIA=/ruta/a/instancias/cmat   # fuera del repositorio
 TAU_PERFIL=completo
+TAU_DOMINIO_PRINCIPAL=fcpn.edu.bo
 ```
 
 ## 5. DNS, TLS y proxy

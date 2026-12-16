@@ -16,7 +16,7 @@ import re
 import secrets
 from datetime import date
 
-from app.comun import usuarios, vinculos
+from app.comun import correo_alterno, usuarios, vinculos
 from app.comun.db import auditar, sin_tildes
 from app.comun.seguridad import password_temporal
 
@@ -164,6 +164,9 @@ def leer(contenido: bytes) -> tuple[list[dict], list[str]]:
             problemas.append("categoría no válida (titular, contratado, interino, invitado o externo)")
         elif f["categoria"] and f["es_investigador"] is False:
             problemas.append("solo los investigadores tienen categoría")
+        if (_RE_EMAIL.match(f["email"]) and not usuarios.por_email(f["email"])
+                and (e := correo_alterno.error_dominio(f["email"]))):
+            problemas.append(e.rstrip("."))
         if f["email"] in vistos:
             problemas.append("correo repetido en el archivo")
         vistos.add(f["email"])

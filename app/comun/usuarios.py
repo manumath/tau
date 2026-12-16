@@ -14,7 +14,11 @@ def por_id(uid: int) -> dict | None:
 
 
 def por_email(email: str) -> dict | None:
+    """La cuenta con ese correo, sea el principal o su correo alterno verificado (PLAN §77)."""
     filas = get_db().q(f"SELECT {_COLUMNAS} FROM usuario u WHERE u.email = ?", [email.strip()])
+    if not filas:
+        filas = get_db().q(f"""SELECT {_COLUMNAS} FROM usuario u JOIN correo_alterno c ON c.usuario_id = u.id
+                              WHERE c.email = ? AND c.verificado_en IS NOT NULL""", [email.strip()])
     return filas[0] if filas else None
 
 

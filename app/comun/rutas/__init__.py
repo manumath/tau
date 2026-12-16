@@ -5,7 +5,7 @@ se agrega a MODULOS. La importación es diferida para no crear ciclos al importa
 """
 from importlib import import_module
 
-MODULOS = ("admin_usuarios", "estudiantes", "admin_auditoria", "modulos", "unidades", "privacidad", "fotos", "piloto", "mis_datos", "avisos", "agenda", "instalable",)
+MODULOS = ("admin_usuarios", "estudiantes", "admin_auditoria", "modulos", "unidades", "privacidad", "fotos", "piloto", "mis_datos", "mis_correos", "avisos", "agenda", "instalable",)
 
 
 def routers() -> list:

@@ -47,6 +47,9 @@ la asignación docente y la carga horaria.
   correo», escriba su correo y abra el enlace que recibe (vale 30 minutos y una sola vez). Ven solo «Mi seguimiento».
 - Para cambiar su contraseña: menú con su nombre (arriba a la derecha; en el teléfono, el círculo con sus
   iniciales) → «Cambiar contraseña».
+- **Correo alterno:** su correo principal (el que la Dirección registró, p. ej. `@fcpn.edu.bo`) es donde llegan los avisos. Si
+  también usa otro (p. ej. `@umsa.bo`), agréguelo en el menú con su nombre → «Mis correos»: le enviamos un enlace a esa dirección
+  y, al confirmarlo, puede ingresar y recuperar su contraseña con cualquiera de las dos. Los avisos siguen llegando al principal.
 - **Tema claro u oscuro:** menú con su nombre → «Tema»: *Claro*, *Oscuro* o *Sistema* (sigue la
   configuración de su computadora o teléfono). La elección se guarda en ese navegador.
 
