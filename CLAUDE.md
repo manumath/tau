@@ -25,7 +25,7 @@ la fase 0): no proponga Django, PostgreSQL ni SPA salvo que el usuario lo pida.
 
 ```bash
 uv run python main.py                 # servidor de desarrollo (puerto 5001, lo suele tener abierto el usuario)
-uv run pytest -q                      # ~1.120 pruebas, cada una con base temporal (copia de una plantilla ya migrada)
+uv run pytest -q                      # ~1.270 pruebas, cada una con base temporal (copia de una plantilla ya migrada)
 uv run pytest -q --navegador          # + ~50 flujos en Chrome (Playwright); todo junto, unos 7 minutos
 uvx ruff check app scripts tests main.py   # reglas en pyproject.toml; debe quedar sin avisos
 scripts/estilos.sh                    # recompilar Tailwind tras usar una clase nueva
@@ -210,7 +210,10 @@ las acciones (por hash) están fijadas ahí; al cambiarlas, ver `docs/mantenimie
   el botón de enviar y su módulo va en `privacidad.FORMULARIOS`. Si cambia quién ve un dato o cuánto se conserva, cambie el
   texto en `app/comun/privacidad.py` en el mismo commit: de ahí salen el aviso y la página `/publico/privacidad`.
 - **API pública (PLAN §76):** la web de la Carrera y del Instituto (Astro) consume `/api/v1/*`. Responda con
-  `app/comun/api.json_publico` y documente cada campo en `docs/api-publica.md`; dentro de `v1` solo se agregan campos. Lo que
+  `app/comun/api.json_publico` y documente cada campo en `docs/api-publica.md` (y la ruta en la tabla del README); dentro de
+  `v1` solo se agregan campos. Un contenido que no es institucional por naturaleza (comunicados, normativa, oportunidades)
+  sale solo si alguien marcó «Publicar en la web» (columna `web`, sin marcar por defecto); nunca contactos, notas internas,
+  postulantes ni designados. Lo que
   no es público en TAU (borradores, datos personales, autores de programas) no sale por aquí.
 - **Ningún GET escribe** (salvo el registro que la regla pide) y las listas largas van de 50 en 50 (`registros.cargar_mas`);
   `scripts/medir.py --escrituras` y `--inflar` lo revisan (`docs/mantenimiento.md` §5.11).

@@ -13,6 +13,25 @@ TAU entrega por `/api/v1/*` la información que la Carrera y el Instituto public
 - **Estabilidad:** dentro de `v1` solo se **agregan** campos; nunca se quitan ni cambian de sentido. Un cambio incompatible
   sería `v2`.
 
+## Rutas
+
+| Sección | Rutas | Qué sale |
+|---|---|---|
+| [Plan de estudios](#plan-de-estudios) | `/planes`, `/planes/{id}`, `/asignaturas/{sigla}` | Planes vigentes y en proceso de cierre |
+| [Docentes](#docentes) | `/docentes`, `/docentes/{id}` | Docentes con vínculo vigente con la Carrera |
+| [Investigación](#investigación) | `/investigadores`, `/investigadores/{id}`, `/productos` | Quienes activaron su perfil público |
+| [Instituto](#instituto) | `/proyectos`, `/lineas`, `/comunicados` (y `/{id}`) | Proyectos institucionales, líneas vigentes, comunicados marcados |
+| [Auxiliaturas](#auxiliaturas) | `/auxiliaturas`, `/auxiliaturas/{id}` | Convocatorias publicadas y concluidas |
+| [Indicadores de calidad](#indicadores-de-calidad) | `/indicadores` | Los públicos, de los años cerrados |
+| [Trabajos de grado](#trabajos-de-grado) | `/trabajos-grado` | Los defendidos |
+| [Calendario académico](#calendario-académico) | `/calendario` | Gestiones con sus fechas |
+| [Normativa](#normativa) | `/normativa`, `/normativa/{id}/documento` | Lo marcado «Publicar en la web» |
+| [Oportunidades](#oportunidades) | `/oportunidades`, `/oportunidades/{id}` | Lo marcado, publicado y abierto |
+
+Todas las rutas empiezan con `/api/v1`. Lo que no es institucional por naturaleza (comunicados, normativa, oportunidades)
+sale solo si quien lo registra marcó **«Publicar en la web»**; nada sale por defecto. Los horarios y aulas de las materias
+no están: TAU no los registra.
+
 ## Cómo la usa Astro
 
 La web pide los datos **al construirse**, no en cada visita, y genera páginas estáticas. Si TAU no responde, la web sigue

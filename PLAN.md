@@ -4831,13 +4831,20 @@ actividades 4.2 y 4.7. Decisiones tomadas al implementarla (por confirmar): las 
 que el tutor o la Dirección registran lo que ellas hicieron (con su nombre en «quién atendió»); registrar y eliminar quedan
 en auditoría, pero consultar el resumen no (el caso ya lo ven el tutor y la Dirección); solo se registra en casos no cerrados.
 
-## 76. La web de la Carrera y del Instituto consume TAU (en curso, 14-dic-2026)
+## 76. La web de la Carrera y del Instituto consume TAU (14 y 15-dic-2026; etapas 1 a 11 hechas)
 
 La web pública de la CMAT y el IIMAT se migra de WordPress *headless* a Astro y debe tomar de TAU la información que hoy se
 copia a mano. TAU la entrega por su **API pública de solo lectura** (`/api/v1/*`, sin sesión, `Access-Control-Allow-Origin: *`).
 Astro la consulta **al construir el sitio** (cada cierto tiempo) y no en cada visita: la web sigue en pie aunque TAU no
-responda. Se habilita por secciones: plan de estudios, perfiles de docentes, Instituto (proyectos, actividades, producción).
-El formato de cada respuesta está en `docs/api-publica.md`.
+responda. Se habilitó por secciones (etapas 1 a 11): plan de estudios, docentes, trabajos de grado, proyectos, líneas,
+comunicados y eventos, auxiliaturas, indicadores, repositorio de trabajos de grado, calendario, normativa y oportunidades.
+El formato de cada respuesta y la lista de rutas están en `docs/api-publica.md`; el resumen para usuarios, en la guía
+(«La página web de la Carrera y del Instituto»).
+
+**Estado al 15-dic-2026.** Pendientes de confirmar por el usuario: el resumen y el enlace en el repositorio (etapa 8), el
+archivo de la normativa servido por la API (etapa 10) y que el contacto de una oportunidad no salga (etapa 11). Fuera de
+alcance: horarios y aulas (TAU no los registra), fechas de inscripción y exámenes (etapa 9), el programa detallado de los
+eventos (decisión 7), los resultados de las auxiliaturas (etapa 6) y las tesis doctorales codirigidas.
 
 ### Etapa 1 (hecha, 14-dic-2026): plan de estudios
 `GET /api/v1/planes`, `/api/v1/planes/{id}` y `/api/v1/asignaturas/{sigla}`; lógica en `app/academico/publico.py`, rutas en

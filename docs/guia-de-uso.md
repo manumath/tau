@@ -25,6 +25,7 @@ la asignación docente y la carga horaria.
 - [Informes](#informes)
 - [Administración](#administración)
 - [Inteligencia artificial con criterio humano](#inteligencia-artificial-con-criterio-humano)
+- [La página web de la Carrera y del Instituto](#la-página-web-de-la-carrera-y-del-instituto)
 - [Preguntas frecuentes](#preguntas-frecuentes)
 
 ## Ingreso y contraseña
@@ -698,7 +699,8 @@ equivalente. TAU no guarda materias cursadas ni notas: las equivalencias son del
 enero del año siguiente: VER-2026 se dicta en enero de 2027 y se cuenta con la gestión 2026). «Crear
 las gestiones del año» propone fechas que se ajustan al calendario aprobado y oferta ambos
 semestres (I y II) con todas las troncales de las licenciaturas (obligatorias y proyecto de grado de
-la Carrera), en el paralelo A y sin docente.
+la Carrera), en el paralelo A y sin docente. Las fechas de las gestiones forman el **calendario académico** de la página
+web de la Carrera (las que están en planificación salen como provisionales).
 
 Cada gestión tiene un **estado**: *en planificación* (se arma su oferta y se asignan los docentes; se edita libremente y
 **se puede borrar** con su oferta, salvo que ya tenga convocatorias a auxiliaturas), *activa* (el semestre está en marcha) y
@@ -1110,7 +1112,8 @@ cambia; si lo cancela, la web lo muestra como cancelado. La web se actualiza cad
 Siguen el **Reglamento Específico de Auxiliares Académicos del Pregrado de la UMSA** (Res. HCU 424/2023, modificada por la 364/2025), que dejó
 sin efecto el Reglamento General de 2021. Las auxiliaturas son **solo de los semestres regulares (I y II)**: no se convocan en las
 temporadas de invierno y verano. Las convocatorias que se hicieron con el reglamento anterior conservan sus reglas (se indica en cada
-una) y no se recalculan.
+una) y no se recalculan. Las convocatorias publicadas y concluidas aparecen en la **página web de la Carrera**, con el enlace
+para postular; los postulantes, las notas y los designados no salen.
 
 1. **Nueva convocatoria:** gestión (I o II), modalidad (**docencia, investigación, interacción social o Beca Tesis**; las tres últimas las gestiona también la Dirección del Instituto), primera o segunda convocatoria, fechas de
    publicación, cierre de la recepción y examen escrito, lugar de los exámenes, **lugar y horario de recepción de los documentos**
@@ -1660,6 +1663,37 @@ en el menú con su nombre (arriba a la derecha).
   marco de calidad.
 - **Percepción:** una vez por gestión, la Dirección o la Coordinación pueden crear la encuesta anónima «Percepción del
   uso de la IA en TAU» desde Encuestas (plantilla).
+
+## La página web de la Carrera y del Instituto
+
+La página web pública de la Carrera y del Instituto toma de TAU buena parte de su información; nadie la copia a mano. La web
+se actualiza cada cierto tiempo (por ejemplo, cada hora), no al instante. Hay dos clases de información:
+
+**Sale sola** (es información institucional):
+
+- **Planes de estudio** vigentes y en proceso de cierre, con su malla y el programa analítico publicado de cada asignatura
+  (sin el nombre de quien lo escribió). Los borradores y los planes cerrados no salen.
+- **Docentes** con vínculo vigente con la Carrera: nombre, cargo, grados, las materias de la gestión en curso y los trabajos de
+  grado defendidos que dirigieron. La foto, el resumen y las publicaciones, solo si la persona activó su perfil público.
+- **Repositorio de trabajos de grado** defendidos, con su tesista, quienes lo dirigieron y, si se registraron, el resumen y el
+  enlace al documento. Un trabajo en curso no sale nunca.
+- **Proyectos institucionales** vigentes y finalizados, con sus participantes, la fuente de financiamiento (no el monto) y las
+  contrapartes; los estudiantes, solo si son asistentes designados. Y las **líneas de investigación** vigentes con sus
+  integrantes.
+- **Convocatorias a auxiliaturas** publicadas y concluidas, con lo que dice la convocatoria y el enlace para postular; nunca
+  los postulantes, las notas, la comisión ni los designados.
+- **Indicadores de calidad** que la Dirección de Carrera marcó como públicos, de los años cerrados.
+- **Calendario académico:** las gestiones del año con sus fechas; las que están en planificación salen como provisionales.
+
+**Sale solo si usted marca la casilla «Publicar en la web»** (sin marcar, que es lo habitual, queda dentro del sistema):
+
+- **Comunicados y eventos** (Servicios → Comunicados y eventos).
+- **Normativa** (Calidad → Normativa y sesiones), con su archivo o enlace; la nota no sale nunca.
+- **Oportunidades** (Servicios → Oportunidades), mientras estén publicadas y abiertas; el contacto y las postulaciones no
+  salen.
+
+Los horarios y aulas de las materias no salen: TAU no los registra. Lo que se publica y por cuánto tiempo está también en
+**Sus datos y su privacidad**.
 
 ## Preguntas frecuentes
 

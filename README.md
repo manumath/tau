@@ -429,8 +429,10 @@ la versión aplicada y ejecuta solo las nuevas al arrancar.
 
 ## Partes públicas y API
 
-Lo público se limita a quienes activaron «Perfil público» en «Mi perfil» y a los indicadores que la Dirección de Carrera
-marcó como públicos en el marco de calidad (solo años cerrados, sin cifras con base menor que 5: `app/calidad/publico.py`).
+Lo público se limita a quienes activaron «Perfil público» en «Mi perfil», a los indicadores que la Dirección de Carrera
+marcó como públicos en el marco de calidad (solo años cerrados, sin cifras con base menor que 5: `app/calidad/publico.py`) y a
+lo que la web de la Carrera y del Instituto toma de la API (PLAN §76): lo institucional sale solo (planes, docentes,
+proyectos, líneas, calendario), y los comunicados, la normativa y las oportunidades, solo con la casilla «Publicar en la web».
 
 | Ruta | Contenido |
 |---|---|
@@ -446,6 +448,15 @@ marcó como públicos en el marco de calidad (solo años cerrados, sin cifras co
 | `GET /api/v1/asignaturas/{sigla}` | Asignatura en los planes publicados, con su programa analítico publicado |
 | `GET /api/v1/docentes` | Docentes con vínculo vigente con la Carrera |
 | `GET /api/v1/docentes/{id}` | Docente: grados, materias de la gestión en curso y tesis defendidas que dirigió |
+| `GET /api/v1/trabajos-grado` | Repositorio de trabajos de grado defendidos (`?anio=`, `?nivel=`) |
+| `GET /api/v1/proyectos` | Proyectos institucionales vigentes y finalizados, con participantes y fuente (`/{id}` para uno) |
+| `GET /api/v1/lineas` | Líneas de investigación vigentes con sus integrantes y proyectos (`/{id}` para una) |
+| `GET /api/v1/comunicados` | Comunicados y eventos marcados «Publicar en la web» (`/{id}` para uno) |
+| `GET /api/v1/auxiliaturas` | Convocatorias a auxiliaturas publicadas y concluidas, sin postulantes ni designados (`/{id}`) |
+| `GET /api/v1/indicadores` | Indicadores de calidad públicos, de los años cerrados |
+| `GET /api/v1/calendario` | Gestiones del año en curso y del siguiente con sus fechas (`?anio=`) |
+| `GET /api/v1/normativa` | Normativa marcada «Publicar en la web», con su documento (`/{id}/documento`) |
+| `GET /api/v1/oportunidades` | Becas, movilidad, pasantías, ayudantías y empleo marcados para la web y abiertos (`/{id}`) |
 
 La API responde con `Access-Control-Allow-Origin: *`, así la web de la Carrera y del Instituto puede consumirla (PLAN §76). El
 formato de cada respuesta está en [docs/api-publica.md](docs/api-publica.md); las respuestas se arman con `app/comun/api.py`.
