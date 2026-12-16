@@ -21,7 +21,7 @@ continuo (Litestream) y paquete de datos verificable; contenedor sin privilegios
 | 3 | Nada avisaba de una configuración de producción a medias (URL en `localhost`, sin `TAU_SECRET_KEY`, correo en modo `archivo`, remitente `.test`, SMTP con clave sin cifrar). | **Corregido**: `config.problemas_produccion()`; con `TAU_HTTPS_ONLY=1` el arranque los deja en el registro como «Configuración de producción: …». No impide arrancar. |
 | 4 | `iniciar.sh` forzaba `FORWARDED_ALLOW_IPS="*"`: si el puerto del contenedor queda alcanzable sin pasar por el proxy, cualquiera falsea su IP y esquiva el bloqueo por IP. | **Corregido**: ahora es el valor por omisión y se puede fijar a la IP del proxy. |
 | 5 | `tau.cmat.umsa.bo` **no tiene registros DNS** (no hay comodín en `cmat.umsa.bo`). `cmat.umsa.bo` es un CNAME de `iimat.umsa.bo` (200.7.170.138). | **Pendiente (DTIC/UMSA)**, ver §4. |
-| 6 | La auditoría de dependencias (`pip-audit` sobre `uv.lock`) no se corrió: descarga una herramienta. | **Pendiente**: correrla antes de publicar. |
+| 6 | `pip-audit` (16-dic-2026) halló 49 avisos en `pillow` 12.3.0 (44; decodifica las fotos que suben los usuarios), `oauthlib` y `soupsieve` (los trae FastHTML y TAU no los usa). | **Corregido**: pillow 13.0.0, oauthlib 4.0.1, soupsieve 4.1.5; `pip-audit` sin avisos y suite con navegador en verde. |
 | 7 | HSTS sin `preload`/`includeSubDomains`. | Se deja así a propósito: otras páginas de `*.umsa.bo` no son de TAU. |
 | 8 | `docs/.Rhistory`, `PLAN.html` y `PLAN_files/` están sin versionar en el equipo de desarrollo. | Sin tocar: no los suba (revise `.gitignore`). |
 
@@ -109,7 +109,7 @@ tau.cmat.umsa.bo {
 - [ ] `uv run python scripts/instalar.py` y `crear_admin.py` (nunca `seed.py`); `data/` no está en el repositorio.
 - [ ] «¿Olvidó su contraseña?» llega a una cuenta `@umsa.bo` **y** a una `@fcpn.edu.bo` (bandeja, no spam), con el
       enlace a `https://tau.cmat.umsa.bo`. Encabezados del mensaje: `spf=pass`, `dkim=pass`, `dmarc=pass`.
-- [ ] `uvx pip-audit` (o equivalente) sobre `uv.lock` sin vulnerabilidades altas.
+- [ ] `uv export --no-dev --frozen -o /tmp/req.txt && uvx pip-audit -r /tmp/req.txt --no-deps` sin avisos (repetirlo antes de cada despliegue).
 - [ ] Respaldo nocturno o Litestream funcionando y una restauración de prueba hecha (`scripts/restaurar_prueba.sh`).
 - [ ] CI en verde (`pytest --navegador`) sobre el commit que se despliega.
 - [ ] Aviso de privacidad (`/publico/privacidad`) revisado por la Dirección antes de invitar a usuarios reales.
