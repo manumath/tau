@@ -786,7 +786,7 @@ wheels = [
 
 [[package]]
 name = "python-fasthtml"
-version = "0.14.13"
+version = "0.15.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beautifulsoup4" },
@@ -798,10 +798,11 @@ dependencies = [
     { name = "python-multipart" },
     { name = "starlette" },
     { name = "uvicorn", extra = ["standard"] },
+    { name = "websockets" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/60/f4/629163a02e136a1077b2c36acad13b7d6e2864469970b0fe310c4024440b/python_fasthtml-0.14.13.tar.gz", hash = "sha256:fbdef364d3824f5db2f40e0884b4541f00b2d7ec925e5e1e62949b2ede7daf5d", size = 80229, upload-time = "2026-09-03T01:18:39.846Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e5/60/a78efbacedb6514a932a24abcfc4b4ee9a0c6b8ad4fea7182b7c1c14e236/python_fasthtml-0.15.3.tar.gz", hash = "sha256:70e7f212665694238ec03931fc630eedab1c678dbdeed6370fb7df93b7d60045", size = 96903, upload-time = "2026-12-11T02:46:29.989Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/97/fa/771f53bbf9d1e5733de7851638f97fae8369a31a4b154c1d8640bfefb857/python_fasthtml-0.14.13-py3-none-any.whl", hash = "sha256:549a9ee3d1aceb41158ee2e47670faf0e7ae39b901bb333ff5ce7b799b07d8bd", size = 83656, upload-time = "2026-09-03T01:18:38.201Z" },
+    { url = "https://files.pythonhosted.org/packages/66/a1/966b9d3a50cc590e104774279dfe09bb5105616cae285c169879f39f0125/python_fasthtml-0.15.3-py3-none-any.whl", hash = "sha256:26b9b52ac6d94cd56c1cbd5f4ccdc6009700a33a5d00fdc0d97b3dceb054c000", size = 100024, upload-time = "2026-12-11T02:46:28.379Z" },
 ]
 
 [[package]]
@@ -926,7 +927,7 @@ requires-dist = [
     { name = "monsterui", specifier = ">=1.0.48" },
     { name = "openpyxl", specifier = ">=3.1.5" },
     { name = "pillow", specifier = ">=13.0.0" },
-    { name = "python-fasthtml", specifier = ">=0.14.13" },
+    { name = "python-fasthtml", specifier = ">=0.15.3" },
 ]
 
 [package.metadata.requires-dev]
