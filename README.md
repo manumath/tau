@@ -379,11 +379,12 @@ la versión aplicada y ejecuta solo las nuevas al arrancar.
   pregunta, rojo si destruye algo). Para lo reversible, en lugar de confirmar, responda con
   `aviso_con_deshacer(sess, mensaje, hx_post=…, hx_vals=…)` (`componentes/avisos_emergentes.py`), cuya
   petición debe ser explícita e idempotente (p. ej., `activo=1`, no «alternar»).
-- **Navegación** (`app/navegacion.py`, PLAN §53): menú lateral agrupado y plegable en pantallas grandes; en el
-  teléfono, pestañas abajo y «Más», que abre el mismo menú. Cada módulo aporta sus ítems (`menu` y `menu_estudiante` en
+- **Navegación** (`app/navegacion.py`, PLAN §53): menú lateral agrupado y plegable en pantallas grandes (con más
+  de `layout.MENU_CORTO` enlaces, los grupos empiezan plegados; PLAN §78); en el teléfono, pestañas abajo y «Más», que abre el mismo menú. Cada módulo aporta sus ítems (`menu` y `menu_estudiante` en
   `app/<paquete>/aportes.py`, con grupo y orden; PLAN §73): una pantalla nueva entra al menú ahí, con la misma condición
   de permiso que su ruta, y `navegacion.py` solo junta los de los módulos activos. `layout.py` solo dibuja (`comun` no importa
-  de los otros paquetes): `main.py` le entrega `MENU` y `MENU_MOVIL`.
+  de los otros paquetes): `main.py` le entrega `MENU` y `MENU_MOVIL`. Un grupo nuevo necesita su ícono (`menu.ICONOS_GRUPO`) y sus dos reglas en
+  `estilos/entrada.css` (`tests/test_navegacion.py` avisa).
 - **Búsqueda global** (`app/busqueda.py`): un grupo nuevo es una función `(q, auth, límite)` en `BUSQUEDA` del
   `aportes.py` de su paquete, que debe filtrar por lo que la persona puede abrir. Los pendientes y las cifras del inicio
   (`app/inicio.py`) entran igual: `inicio` y `cifras` en `aportes.py`.

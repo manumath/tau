@@ -32,7 +32,9 @@ def _fila(p: dict, hoy: date):
     return Li(Div(Div(Div(titulo, cls="text-sm font-medium"),
                       Div(" · ".join(x for x in (p["detalle"], f"vence el {formato.fecha(p['cuando'])}" if p["cuando"] else "")
                                      if x), cls=TextPresets.muted_sm), cls="min-w-0 flex-1"),
-                  insignia(*SITUACIONES[s]) if s in SITUACIONES else "", _tipo(p["tipo"]), cls="flex items-start gap-3 py-2"))
+                  Div(insignia(*SITUACIONES[s]) if s in SITUACIONES else "", _tipo(p["tipo"]), cls="flex shrink-0 gap-2"),
+                  # En el teléfono, las etiquetas bajo el texto: al lado lo dejaban en media columna.
+                  cls="flex flex-col gap-1 py-2 sm:flex-row sm:items-start sm:gap-3"))
 
 
 def lista_pendientes(lista: list[dict], hoy: date):
@@ -40,6 +42,20 @@ def lista_pendientes(lista: list[dict], hoy: date):
     if not lista:
         return Card(P(UkIcon("circle-check", height=16, width=16, cls="inline mr-1"), "No tiene nada pendiente.", cls="text-sm"))
     return Card(Ul(*[_fila(p, hoy) for p in lista], cls="divide-y divide-border"))
+
+
+def proximas_fechas(eventos: list[dict], hoy: date, base: str, n: int = 3):
+    """Las `n` fechas que siguen, con enlace al calendario completo: para los inicios (PLAN §78)."""
+    def fila(e):
+        dia = "Hoy" if e["fecha"] == hoy.isoformat() else formato.fecha(e["fecha"], anio=False)
+        titulo = A(e["titulo"], href=e["href"], cls="hover:underline") if e["href"] else e["titulo"]
+        return Li(Span(dia, cls="w-14 shrink-0 text-sm font-semibold text-primary"),
+                  Div(Div(titulo, cls="text-sm"), Div(e["hora"], cls=TextPresets.muted_sm) if e["hora"] else "", cls="min-w-0"),
+                  cls="flex items-start gap-3 py-2")
+    return Div(Div(H3("Próximas fechas", cls="text-base font-semibold"),
+                   A("Ver calendario", href=base, cls="text-sm text-primary hover:underline"),
+                   cls="mb-3 flex items-baseline justify-between gap-2"),
+               Card(Ul(*[fila(e) for e in eventos[:n]], cls="-my-2 divide-y divide-border")))
 
 
 def dias_de(dias: str) -> int:

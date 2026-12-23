@@ -130,7 +130,7 @@ def test_el_estudiante_no_entra_al_area_del_personal(sofia, ruta):
 
 def test_el_estudiante_solo_ve_su_navegacion(sofia):
     r = sofia.get("/estudiante")
-    assert 'href="/estudiante"' in r.text and "Mi seguimiento" in r.text
+    assert 'href="/estudiante"' in r.text and "Hola, Sofía" in r.text
     for tabu in ("/investigadores", "/docencia", "/admin", "/buscar", "/mis-datos", "/cambiar-password"):
         assert f'href="{tabu}' not in r.text, tabu
 
@@ -152,6 +152,7 @@ def test_hay_que_aceptar_el_uso_de_datos_antes_de_registrar(client, estudiantes_
     _ingresar(client, "sofia@correo.bo", buzon)
     r = client.get("/estudiante")
     assert "Antes de empezar" in r.text and "No registra sus materias ni sus notas" in r.text
+    assert 'id="menu-lateral"' not in r.text and 'action="/logout"' in r.text      # sin menú que no abre nada; puede salir
     assert client.post("/estudiante/actividades", data=_form()).status_code == 403
     assert client.get("/estudiante/actividades/nueva", headers=HX).status_code == 403
     _aceptar(client)

@@ -14,6 +14,8 @@ from app.comun.componentes.layout import campo_busqueda, pagina
 
 rt = APIRouter()
 MINIMO = 2
+# Las secciones del menú también se buscan (PLAN §78): main.py pone aquí navegacion.secciones, como con layout.MENU.
+SECCIONES = lambda q, auth, limite: []  # noqa: E731
 EN_SUGERENCIAS, EN_PAGINA = 4, 30
 
 
@@ -26,7 +28,8 @@ def buscar(q: str, auth: dict, limite: int) -> list[dict]:
     """[{titulo, icono, items: [{texto, href, detalle}]}], solo los grupos con resultados."""
     if len(q.strip()) < MINIMO:
         return []
-    grupos = [{"titulo": t, "icono": i, "items": f(q, auth, limite)} for _, t, i, f in grupos_activos()]
+    grupos = [{"titulo": t, "icono": i, "items": f(q, auth, limite)} for _, t, i, f in
+              [(0, "Secciones", "compass", SECCIONES), *grupos_activos()]]
     return [g for g in grupos if g["items"]]
 
 
@@ -68,7 +71,7 @@ def get(auth, q: str = ""):
         "Buscar",
         H2("Buscar"),
         Div(campo_busqueda(q, sugerencias=False), cls="max-w-xl my-4"),
-        P("Escriba al menos dos letras: busca en " + _lista([t.lower() for _, t, _, _ in grupos_activos()]) + "."
+        P("Escriba al menos dos letras: busca en " + _lista(["las secciones del menú"] + [t.lower() for _, t, _, _ in grupos_activos()]) + "."
           if len(q.strip()) < MINIMO else
           f"Sin resultados para «{q.strip()}»." if not grupos else
           f"Hasta {EN_PAGINA} resultados por grupo.", cls=(TextPresets.muted_sm, "mb-4")),

@@ -221,7 +221,7 @@ def mi_parte(auth, volver: str):
                                  Div(f"{t['accion_codigo'] + ' · ' if t['accion_codigo'] else ''}vence el "
                                      f"{formato.fecha(t['plazo'])} · avance "
                                      f"{'—' if t['avance'] is None else str(round(t['avance'])) + ' %'}",
-                                     cls=TextPresets.muted_sm), cls="min-w-0 flex-1"),
+                                     cls=TextPresets.muted_sm), cls="min-w-0 basis-full sm:flex-1"),
                              insignia_semaforo(t["semaforo"]),
                              Button("Registrar avance", type="button", cls=(ButtonT.default, ButtonT.xs),
                                     hx_get=f"{_url(t['id'])}/avance?volver={volver}", hx_target=f"#{ID_MODAL}"),

@@ -102,7 +102,7 @@ las acciones (por hash) están fijadas ahí; al cambiarlas, ver `docs/mantenimie
   renuevan. Un envío **anónimo** del buzón no guarda `externo_id`, solo el día, no se audita y su ruta (`registros.RUTAS_ANONIMAS`) no
   lleva el usuario en el registro: no la ligue con la cuenta en ninguna consulta nueva. El retorno de una encuesta nunca muestra
   respuestas abiertas y, si es anónima, exige `MIN_ANONIMO`. Toda ruta nueva de `/estudiante/*` saca la ficha de la cuenta
-  (`_requiere`) y no de la dirección; el menú del estudiante lo aportan los módulos (`menu_estudiante` en su `aportes.py`; grupos «Mi carrera» y «Servicios») y la barra del
+  (`_requiere`) y no de la dirección; el menú del estudiante lo aportan los módulos (`menu_estudiante` en su `aportes.py`; grupos «Mi carrera», «Participar» y «Ayuda»; PLAN §78) y la barra del
   teléfono usa `PRIORIDAD_MOVIL_ESTUDIANTE`. Las constancias las emite Kardex: TAU no las genera.
 - **Servicios del docente (PLAN §68):** «Mis pendientes», el calendario, las preferencias de oferta y los programas son solo de la persona
   (siempre `auth["id"]`, nunca un id de la dirección). La **lista de curso** la ven solo los docentes del paralelo, con auditoría, ni siquiera la
@@ -252,6 +252,10 @@ las acciones (por hash) están fijadas ahí; al cambiarlas, ver `docs/mantenimie
   Sobre el panel del color principal (menú lateral, lienzo de las páginas sin sesión; PLAN §63) la marca va en blanco
   (`isotipo(blanco=True)`) y el texto con `text-lateral-foreground`; una página sin sesión pone su contenido en una
   tarjeta (`Card`), nunca suelto sobre el lienzo. El color decorativo de la marca es `acento`, no `destructive`.
+- **Carga cognitiva (PLAN §78):** los inicios muestran primero lo urgente y tres asuntos por bloque (`bandeja.con_resto`); no
+  agregue tarjetas que solo digan «nada todavía» ni enlaces a la vista fuera del menú. Un grupo nuevo del menú pide ícono y
+  estilos (README, «Navegación»). Un `<details>` que HTMX reemplaza lleva `id` y `data-recordar`, y el botón que se reemplaza
+  a sí mismo, `id` (para que conserve el foco). El texto que explica una pantalla va en una o dos líneas.
 - **Accesibilidad (PLAN §62):** etiquete los campos con `layout.campo("Texto", control)`, no con `FormLabel` suelto; el
   texto de color usa tono 700 u 800 con su variante `dark:` (los 500 y 600 no llegan a 4,5:1 sobre blanco).
   `tests/navegador/test_accesibilidad_pantallas.py` lo vigila (también un solo `<h1>` y ninguna fecha ISO a la vista):

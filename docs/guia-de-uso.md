@@ -43,8 +43,8 @@ la asignación docente y la carga horaria.
 - **«Salir» cierra su sesión en todos sus equipos** (computadora, teléfono). Cambiar la contraseña cierra las demás
   sesiones y mantiene abierta la del equipo en que la cambió; si la administración la restablece, se cierran todas.
   Si cree que alguien usó su cuenta, cambie la contraseña.
-- **Estudiantes:** no tienen contraseña. En la pantalla de ingreso use «¿Es estudiante? Ingrese con un enlace a su
-  correo», escriba su correo y abra el enlace que recibe (vale 30 minutos y una sola vez). Ven solo «Mi seguimiento».
+- **Estudiantes:** no tienen contraseña. En la pantalla de ingreso elija la pestaña **«Estudiantes»**, escriba su
+  correo y abra el enlace que recibe (vale 30 minutos y una sola vez). Ven solo su portal.
 - Para cambiar su contraseña: menú con su nombre (arriba a la derecha; en el teléfono, el círculo con sus
   iniciales) → «Cambiar contraseña».
 - **Correo alterno:** su correo principal (el que la Dirección registró, p. ej. `@fcpn.edu.bo`) es donde llegan los avisos. Si
@@ -112,8 +112,10 @@ En una pantalla grande, el **menú lateral** reúne todo lo que usted puede abri
 semestre, planes, oferta, carga horaria y, para quien prepara el semestre, gestiones), **Estudiantes** (cohortes, encuestas, tutoría, egresados),
 **Aseguramiento de la Calidad** (informes y calidad de datos) y **Administración** (usuarios, auditoría, revistas, líneas, tipos e
 índices). Cada persona ve solo los grupos que le corresponden. El botón junto a «TAU» lo **pliega** a solo íconos
-(útil con tablas anchas); el sistema recuerda la elección en ese navegador. Cada grupo se **pliega** tocando su
-título (la flecha lo indica); el grupo de la página abierta se ve siempre, y con el menú en solo íconos se ven todos.
+(útil con tablas anchas); el sistema recuerda la elección en ese navegador. Si su menú tiene muchos enlaces, los grupos
+empiezan **plegados** y solo se ve abierto el de la página en que está: toque el título de un grupo para abrirlo (queda
+abierto en ese navegador hasta que lo pliegue). Con el menú en solo íconos se ven todos. Si no sabe en qué grupo está una
+pantalla, escriba su nombre en la búsqueda.
 
 En el **teléfono**, abajo hay una barra con el inicio y sus tres secciones principales; **«Más»** abre el menú
 completo (se cierra con la ✕, tocando fuera o con Escape). Arriba quedan la búsqueda, la campana de avisos y su
@@ -121,7 +123,8 @@ nombre, con su perfil, la contraseña, el tema (claro u oscuro) y «Salir».
 
 ## Buscar
 
-El campo **«Buscar…»** de la barra superior (o la tecla **/**) busca a la vez personas, productos (por
+El campo de búsqueda de la barra superior (o la tecla **/**) lleva a cualquier **sección del menú** («carga», «encuestas»…;
+no hacen falta las tildes) y busca a la vez personas, productos (por
 título, DOI o arXiv), actividades, proyectos y asignaturas; quien administra cuentas, también las cuentas
 que no son de investigadores. Muestra pocos resultados por grupo mientras escribe; **Enter** (o «Ver
 todos») abre la página de resultados. Solo aparece lo que usted puede abrir: por ejemplo, los proyectos en
@@ -138,10 +141,11 @@ Lo que se puede revertir no pregunta: el aviso que aparece ofrece **«Deshacer»
 
 Al ingresar, **Pendientes** reúne en una sola lista lo que requiere su atención, con enlace directo y un
 subtítulo por cada rol que usted tenga (solo aparecen los que tienen algo pendiente; si no hay nada, dice
-«Todo al día»):
+«Todo al día»). En cada bloque va primero lo urgente y se ven tres asuntos; **«Ver N más»** muestra el resto:
 
 - **Lo mío** (todos): pendientes por revisar en sus proyectos, propuestas aceptadas con condiciones,
-  publicaciones sin filiación declarada, la convocatoria abierta y su docencia del semestre.
+  publicaciones sin filiación declarada, la convocatoria abierta, su docencia del semestre y lo de «Mis pendientes»
+  que ya venció o vence en los próximos siete días.
 - **Dirección de Carrera** (o Coordinación académica): materias sin docente titular en el semestre,
   docentes con la carga por revisar, vínculos que terminan en los próximos 30 días sin un periodo
   nuevo registrado, docentes con vínculo vigente sin carga contratada y cuántas etapas faltan para
@@ -153,7 +157,7 @@ subtítulo por cada rol que usted tenga (solo aparecen los que tienen algo pendi
 - **Fichas académicas** (Gestión de datos): académicos vinculados sin grado registrado.
 - **Calidad de datos** (quien la ve): cuántos registros faltan completar.
 
-Debajo, unas **cifras** con enlace: su producción del año, proyectos vigentes y perfil (si investiga) y, para
+A un lado (debajo, en el teléfono), sus tres **próximas fechas** del calendario y unas **cifras** con enlace: su producción del año, proyectos vigentes y perfil (si investiga) y, para
 quien ve los informes institucionales, el cuerpo académico del año y el informe de I+D+i. A los módulos se llega
 por el menú.
 
@@ -855,11 +859,12 @@ ficha en lugar de crear otra. Se vuelve a cargar el archivo cada vez que cambie 
 (definición habitual de los modelos de calidad de la región). El sistema considera matriculado a un estudiante desde su cohorte hasta su
 último ciclo matriculado; no registra los congelamientos intermedios.
 
-### Portal del estudiante («Mi seguimiento»)
+### Portal del estudiante
 
-Quien tiene cuenta de estudiante ve **Mi seguimiento**, **Comunicados**, **Auxiliaturas**, **Grado** y **Avisos**; no entra al resto del sistema (vea «Servicios» más abajo). Arriba de su ficha, **Le toca a usted** lista lo que tiene pendiente: eventos por confirmar, un perfil observado, una postulación sin enviar o postulantes por calificar si integra un tribunal. La primera vez
-lee y acepta el uso de sus datos. Ve su ficha (RU, cohorte, plan y estado), su participación en la
-investigación (tesis, proyectos y actividades del instituto) y su **actividad estudiantil**: ayudantías,
+Quien tiene cuenta de estudiante ve solo su portal; no entra al resto del sistema. En su **Inicio**, **Le toca a usted** lista lo que tiene pendiente: eventos por confirmar, un perfil observado, una postulación sin enviar o postulantes por calificar si integra un tribunal. La primera vez
+lee y acepta el uso de sus datos (o sale sin aceptar). Ve su ficha (RU, cohorte, plan y estado), sus **próximas fechas**,
+**Mi avance** en el plan según lo que marcó, su tutor(a), su participación en la investigación (tesis, proyectos y
+actividades del instituto), si figura en alguna, y su **actividad estudiantil**: ayudantías,
 olimpiadas, congresos, pasantías, becas, movilidad, semilleros, charlas, voluntariado y otras. Cada una lleva
 título, fechas, institución, descripción y, si quiere, evidencia (PDF, PNG o JPG de hasta 20 MB). El estado
 puede ser «Por verificar», «Verificada» o «Con observaciones»; si el estudiante corrige una actividad o cambia
@@ -868,16 +873,19 @@ materias ni notas.
 
 ### Más servicios del estudiante
 
-El menú del estudiante se agrupa en **Mi carrera** y **Servicios**. Cada servicio nuevo aparece en su grupo.
+El menú del estudiante tiene Inicio, Calendario y Avisos, y tres grupos: **Mi carrera** (plan de estudios, evaluación
+docente, biblioteca, temas y trabajo de grado), **Participar** (comunicados, auxiliaturas, oportunidades y encuestas) y
+**Ayuda** (tutoría, apoyo, orientación y buzón). Cada servicio nuevo aparece en su grupo.
 
 **Mi plan de estudios** (Mi carrera): la malla del plan del estudiante, por semestre, con sus horas y requisitos. El
-estudiante marca (el botón junto a cada asignatura) lo que aprobó, solo como **ayuda personal**: TAU no tiene sus notas y lo
+estudiante marca (el botón junto a cada asignatura, o **«Aprobé todo este semestre»**) lo que aprobó, solo como **ayuda personal**: TAU no tiene sus notas y lo
 oficial lo emite Kardex. El sistema calcula cuántas obligatorias aprobó y qué **puede cursar ahora** (las que tienen sus
-requisitos aprobados; el trabajo final se habilita con todas las demás). Las marcas son **privadas**: no van a informes ni
+requisitos aprobados; el trabajo final se habilita con todas las demás). Los semestres están plegados, con su avance en el
+título; se abre solo el que le toca. Las marcas son **privadas**: no van a informes ni
 a la Dirección. «Compartir mi avance con mi tutor(a)» las muestra al tutor en su ficha de tutoría (tarjeta «Avance en su
 plan»). Si el plan del estudiante aún no está registrado, la pantalla lo dice y pide avisar a la Dirección de Carrera.
 
-**Calendario** (Mi carrera): las fechas del estudiante en un solo lugar, por mes, para los próximos 30, 90 o 180 días: el
+**Calendario**: las fechas del estudiante en un solo lugar, por mes, para los próximos 30, 90 o 180 días: el
 inicio y el término de cada semestre o curso de temporada, el cierre y el examen de las convocatorias a auxiliaturas, los
 eventos a los que lo convocan (o que son para todos) y, de su trabajo de grado, el vencimiento de la revisión del tribunal, la
 reunión y la defensa. **Llevar a mi calendario (.ics)** descarga el calendario del año para Google Calendar, Outlook o el
@@ -1065,11 +1073,11 @@ cambia el tutor, el nuevo no ve las notas del anterior.
 - **Invitar.** En **Estudiantes → Egresados**, «Invitar» (o «Invitar al directorio a quienes faltan», hasta 50) crea la cuenta del
   egresado, sin contraseña, y le manda un enlace de ingreso válido por 7 días. Figurar es **opcional**.
 - **Perfil.** El egresado ingresa con el enlace, acepta el uso general de sus datos y abre **Mi perfil de egresado** (es lo
-  primero que ve en «Mi seguimiento»; su actividad estudiantil queda como «Mi actividad cuando estudiaba»): a qué se
+  primero que ve en su inicio; su actividad estudiantil queda como «Mi actividad cuando estudiaba»): a qué se
   dedica, dónde, áreas de interés y qué ofrece (charlas, mentoría, pasantías, orientación sobre posgrados, ofertas de empleo).
   Solo figura si marca «Quiero figurar» y acepta que lo vean estudiantes y personal de la Carrera dentro del sistema; puede
   retirarse cuando quiera.
-- **Pedir ayuda.** Los estudiantes con cuenta ven el **Directorio de egresados** desde «Mi seguimiento», buscan y envían una
+- **Pedir ayuda.** Los estudiantes con cuenta ven el **Directorio de egresados** desde su inicio, buscan y envían una
   solicitud (hasta 3 pendientes a la vez). El egresado la recibe como aviso y la **acepta o no** en su perfil. El correo de cada
   uno solo se comparte cuando el egresado acepta: a cada quien le llega el del otro.
 - El personal que gestiona egresados ve el directorio en **Egresados → Ver el directorio**.

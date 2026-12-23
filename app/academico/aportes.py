@@ -34,7 +34,7 @@ def menu_oferta(auth):
 
 def portal_evaluacion(auth):
     """En el portal del estudiante (el módulo de evaluación docente se declara en este paquete)."""
-    return [("Servicios", 20, item("evaluacion", "Evaluación docente", "/estudiante/evaluacion", "clipboard-check"))]
+    return [("Mi carrera", 30, item("evaluacion", "Evaluación docente", "/estudiante/evaluacion", "clipboard-check"))]
 
 
 def _asignaturas(q, auth, limite):

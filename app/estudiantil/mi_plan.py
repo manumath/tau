@@ -43,6 +43,19 @@ def marcar(externo_id: int, asignatura_id: int, plan_id: int) -> bool | None:
     return True
 
 
+def marcar_semestre(externo_id: int, semestre: int, plan_id: int) -> int | None:
+    """Marca como aprobadas las asignaturas de un semestre del plan que faltaban (nunca desmarca). → cuántas marcó, o None si
+    el plan no tiene ese semestre."""
+    del_semestre = [f["asignatura_id"] for f in get_db().q("""SELECT asignatura_id FROM plan_asignatura
+        WHERE plan_id = ? AND semestre = ? AND asignatura_id IS NOT NULL""", [plan_id, semestre])]
+    if not del_semestre:
+        return None
+    faltan = sorted(set(del_semestre) - aprobadas(externo_id))
+    for aid in faltan:
+        get_db().t.estudiante_aprobada.insert(externo_id=externo_id, asignatura_id=aid)
+    return len(faltan)
+
+
 def avance(externo_id: int, plan: dict) -> dict:
     """Avance del estudiante en el plan: por semestre, cada asignatura con su estado (aprobada, disponible para cursar o
     bloqueada por un requisito), el avance en las obligatorias y las electivas aprobadas."""

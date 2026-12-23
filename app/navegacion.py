@@ -5,11 +5,13 @@ orden en que van; aquí solo se juntan los de los módulos activos y se ordenan.
 paquete. `main.py` se lo entrega al layout (`layout.MENU = navegacion.menu`). Cada ítem respeta el mismo permiso que la
 pantalla a la que lleva; el servidor vuelve a comprobarlo en la ruta.
 """
+import unicodedata
+
 from app.comun import modulos
 
 # Orden de los grupos; uno que no esté aquí va al final.
 GRUPOS = (None, "Investigación", "Docencia", "Estudiantes", "Servicios", "Calidad", "Administración")
-GRUPOS_ESTUDIANTE = (None, "Mi carrera", "Servicios")
+GRUPOS_ESTUDIANTE = (None, "Mi carrera", "Participar", "Ayuda")
 # Las tres secciones de la barra de abajo en el teléfono (además de Inicio y «Más»): las primeras que la persona ve.
 PRIORIDAD_MOVIL_ESTUDIANTE = ("estudiante", "plan", "calendario", "oportunidades", "comunicados", "grado")
 PRIORIDAD_MOVIL = ("productos", "proyectos", "mia", "investigadores", "informes", "usuarios", "cohortes")
@@ -32,6 +34,20 @@ def menu(auth: dict) -> list[tuple[str | None, list[dict]]]:
     if auth.get("solo_estudiante"):
         return _armar("menu_estudiante", GRUPOS_ESTUDIANTE, auth)
     return _armar("menu", GRUPOS, auth)
+
+
+def _llano(texto: str) -> str:
+    return unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode().lower()
+
+
+def secciones(q: str, auth: dict, limite: int) -> list[dict]:
+    """Las secciones del menú de la persona cuyo nombre (o el de su grupo) contiene lo escrito, sin distinguir tildes: la
+    búsqueda también sirve para ir a una pantalla (PLAN §78). Primero las que coinciden por su nombre."""
+    q = _llano(q.strip())
+    todas = [(grupo, i) for grupo, items in menu(auth) for i in items]
+    por_nombre = [x for x in todas if q in _llano(x[1]["texto"])]
+    por_grupo = [x for x in todas if x not in por_nombre and x[0] and _llano(x[0]).startswith(q)]
+    return [{"texto": i["texto"], "href": i["href"], "detalle": grupo} for grupo, i in (por_nombre + por_grupo)[:limite]]
 
 
 def movil(auth: dict) -> list[dict]:

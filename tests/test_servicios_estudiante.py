@@ -1,4 +1,5 @@
 """PLAN §67: servicios nuevos del estudiante. Reutiliza las cuentas y el ingreso de test_portal_estudiante."""
+import re
 from app.academico import planes
 from app.comun import permisos, unidades, usuarios
 from app.comun.db import get_db
@@ -56,6 +57,27 @@ def test_mi_plan_pantalla_y_privacidad(client, sofia):
     assert "todavía no está registrado" in client.get("/estudiante/plan").text
 
 
+def test_marcar_un_semestre_entero(client, sofia):
+    """PLAN §78: marca lo que falta del semestre, nunca desmarca, y abre el semestre que sigue."""
+    plan, ext = _con_plan(), _externo("1111111")
+    assert "Marcar mis materias" in client.get("/estudiante").text                   # el inicio invita a empezar
+    mi_plan.marcar(ext, _aid("MAT-111"), plan["id"])
+    r = client.post("/estudiante/plan/semestre/1", headers=HX)
+    primero = mi_plan.avance(ext, plan)["semestres"][0]
+    assert all(f["estado"] == "aprobada" for f in primero["filas"] if f["asignatura_id"]) and "Completo" in r.text
+    abiertos = [d for d in re.findall(r"<details[^>]*>", r.text) if " open" in d]
+    assert len(abiertos) == 1 and 'id="plan-2"' in abiertos[0]
+    hechas = mi_plan.avance(ext, plan)["hechas"]
+    client.post("/estudiante/plan/semestre/1", headers=HX)
+    assert mi_plan.avance(ext, plan)["hechas"] == hechas
+    assert client.post("/estudiante/plan/semestre/99", headers=HX).status_code == 404
+    r = client.get("/estudiante").text
+    assert f"{hechas} de" in r and "Solo usted lo ve" in r                          # y después muestra el avance
+    mi_plan.fijar_comparte(ext, True)
+    r = client.get("/estudiante").text
+    assert "Lo ven usted y su tutor(a)" in r and "Solo usted lo ve" not in r
+
+
 def test_el_tutor_ve_el_avance_solo_si_el_estudiante_lo_comparte(client, sofia, estudiantes_cargados):
     _con_plan()
     ext = _externo("1111111")
@@ -82,7 +104,7 @@ def test_el_tutor_ve_el_avance_solo_si_el_estudiante_lo_comparte(client, sofia, 
 
 def test_el_menu_del_estudiante_esta_agrupado(client, sofia):
     r = client.get("/estudiante")
-    for texto in ("Mi carrera", "Mi plan de estudios", "Servicios", "Comunicados", "Auxiliaturas"):
+    for texto in ("Mi carrera", "Mi plan de estudios", "Participar", "Ayuda", "Comunicados", "Auxiliaturas"):
         assert texto in r.text
     assert "Más" in r.text                                                          # la barra del teléfono
 

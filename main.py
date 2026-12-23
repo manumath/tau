@@ -34,7 +34,7 @@ from app.comun.componentes.recursos import montar as montar_estaticos
 from app.comun.db import get_db, init_db
 from app.inicio import rt as rutas_inicio
 from app.busqueda import rt as rutas_busqueda
-from app import manifiestos, navegacion
+from app import busqueda, manifiestos, navegacion
 from app.comun.componentes import layout
 from app.ia import catalogo as _catalogo_ia  # noqa: E402,F401  registra las funciones de IA
 from app.academico import rutas as rutas_academico
@@ -108,6 +108,7 @@ def create_app(db_path=config.DB_PATH):
     modulos.sembrar(config.PERFIL)   # solo escribe en una base nueva o si hay un módulo nuevo
     # Menú de navegación: lo arma app/navegacion.py (sabe qué ve cada rol en todos los paquetes).
     layout.MENU, layout.MENU_MOVIL = navegacion.menu, navegacion.movil
+    busqueda.SECCIONES = navegacion.secciones         # la búsqueda también lleva a las secciones del menú
     if not config.SOLO_LECTURA and modulos.activo("investigacion"):
         institucionales.mantenimiento(forzar=True)
     app, _ = fast_app(

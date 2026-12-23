@@ -5034,3 +5034,35 @@ en el alta de cuentas (formulario y CSV). Decisión del agente, a confirmar: uno
 estudiantes quedan fuera. El remitente
 no puede ser de esos dominios (DMARC `p=reject`): sale de `tau.cmat.umsa.bo` con su SPF/DKIM/DMARC, o por el relé de Google.
 Pendiente de la DTIC: registro DNS de `tau.cmat.umsa.bo` y del correo saliente.
+
+## 78. Menos carga cognitiva para cada usuario (23-dic-2026)
+Pedido del usuario: analizar la experiencia, reducir la sobrecarga de quien tiene cuenta y de los estudiantes (que ingresan sin
+contraseña) y mejorar lo visual y la interacción sin salir de la marca. Se recorrieron las pantallas de cada rol con la base de
+las pruebas de navegador, en computadora y teléfono, contando lo que cada quien tiene a la vista. Sin migraciones.
+
+| Qué se midió | Antes | Después |
+|---|---|---|
+| Enlaces del menú a la vista en el inicio: Dirección (las dos) | 47 | 3 y 6 grupos |
+| … Administración · docente · estudiante | 33 · 28 · 16 | 3 y 5 grupos · 3 y 5 · 3 y 3 |
+| Palabras en el inicio de la Dirección | 195 | 148 |
+| «Mi plan de estudios»: palabras a la vista | 1.664 | 228 |
+
+- **Menú:** con más de 12 enlaces (`layout.MENU_CORTO`) los grupos empiezan plegados y solo se abre el de la página actual, que
+  ya viene marcado del servidor (sin salto al cargar). Se recuerdan los que la persona abre. Cambia lo de §54 (abiertos por
+  omisión). Las elecciones guardadas antes (`tau-grupos`) dejan de usarse. En el teléfono se quita el botón de menú de arriba,
+  que repetía «Más», y la barra de abajo ya no marca «Inicio» en páginas que no están en ella.
+- **Búsqueda:** también lleva a las secciones del menú, sin tildes y por el nombre del grupo.
+- **Inicio del personal:** lo urgente primero, tres asuntos por bloque y «Ver N más»; lo vencido o por vencer de «Mis
+  pendientes» sube a «Lo mío»; a un lado, las tres próximas fechas y las cifras.
+- **Estudiante:** el inicio saluda y muestra lo que le toca, las próximas fechas, su avance y su tutor; la tarjeta de
+  investigación aparece solo si figura en algo. El menú pasa de dos grupos a tres: Mi carrera, Participar y Ayuda.
+- **«Mi plan de estudios»:** semestres plegables con su avance, abierto el que toca; «Aprobé todo este semestre» marca lo que
+  falta y nunca desmarca; compartir con el tutor se guarda al marcarlo.
+- **Ingreso:** dos pestañas, «Docentes y personal» y «Estudiantes», en lugar de una línea al pie. El consentimiento va por
+  preguntas (el mismo contenido), sin un menú que todavía no abre nada y con «Ahora no, salir».
+- **Interacción:** fundido breve entre páginas, con el menú quieto; aparición suave de lo que se abre; botones de solo ícono de
+  32 px. Nada se mueve con «reducir movimiento». Tras una respuesta, el foco del teclado vuelve al botón que se pulsó.
+
+**Decisiones del agente, a confirmar por el usuario:** (1) los grupos plegados por omisión y el límite de 12 enlaces; (2) los
+nombres «Participar» y «Ayuda» y qué va en cada grupo; (3) «Inicio» en lugar de «Mi seguimiento»; (4) el consentimiento por
+preguntas: conviene que la Dirección de Carrera lo lea, aunque no cambia lo que dice.

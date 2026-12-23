@@ -1,9 +1,9 @@
 """Autenticación: Beforeware de sesión, login, logout y cambio de contraseña."""
 import re
 
-from fasthtml.common import A, APIRouter, Beforeware, Div, P, Redirect, Response
+from fasthtml.common import A, APIRouter, Beforeware, Div, Nav, P, Redirect, Response
 from fasthtml.toaster import add_toast
-from monsterui.all import (H2, Button, ButtonT, Card, Form, LabelInput, TextPresets)
+from monsterui.all import (H2, Button, ButtonT, Card, Form, LabelInput, TextPresets, UkIcon)
 
 from app.comun import academicos, config, correo, estudiantes, permisos, tokens, usuarios
 from app.comun.componentes.layout import logotipo, mensaje_error, pagina
@@ -65,7 +65,7 @@ def _cargar_usuario(req, sess):
         return Redirect("/login")
     usuario["roles"] = permisos.roles_vigentes(uid)
     req.scope["auth"] = usuario
-    ruta = req.url.path
+    ruta = usuario["ruta"] = req.url.path      # el menú marca la sección actual (layout.menu_lateral)
     if usuario["debe_cambiar_pass"] and ruta not in RUTAS_CAMBIO_PASS:
         return Redirect("/cambiar-password")
     usuario["solo_estudiante"] = estudiantes.solo_estudiante(usuario)
@@ -161,15 +161,25 @@ def form_login(email: str = "", error: str = ""):
         Button("Ingresar", cls=(ButtonT.primary, "w-full"), type="submit"),
         P(A("¿Olvidó su contraseña?", href="/recuperar", cls="text-primary hover:underline"),
           cls=(TextPresets.muted_sm, "text-center")),
-        P("¿Es estudiante? ", A("Ingrese con un enlace a su correo", href="/acceso", cls="text-primary hover:underline"),
-          cls=(TextPresets.muted_sm, "text-center")),
         method="post", action="/login", hx_post="/login", hx_swap="outerHTML",
         cls="space-y-4", id="form-login")
 
 
-def _tarjeta_acceso(titulo, subtitulo, *contenido):
+# Las dos puertas de ingreso (PLAN §78): antes la del estudiante era una línea al pie del formulario del personal.
+PUERTAS = (("/login", "Docentes y personal", "briefcase"), ("/acceso", "Estudiantes", "graduation-cap"))
+
+
+def _puertas(actual):
+    return Nav(*[A(UkIcon(icono, height=16, width=16, cls="hidden shrink-0 sm:block"), texto, href=href, aria_current="page" if href == actual else None,
+                   cls="flex items-center justify-center gap-1.5 whitespace-nowrap rounded px-1 py-2 text-sm font-medium "
+                       + ("bg-background text-foreground shadow-sm" if href == actual else "text-muted-foreground hover:text-foreground"))
+                 for href, texto, icono in PUERTAS], aria_label="Quién ingresa", cls="grid grid-cols-2 gap-1 rounded-md bg-muted p-1")
+
+
+def _tarjeta_acceso(titulo, subtitulo, *contenido, puerta=None):
     return Card(
         Div(Div(*logotipo("w-60"), cls="flex justify-center pb-4 mb-2 border-b border-border"),
+            _puertas(puerta) if puerta else "",
             H2(titulo, cls="text-center text-xl"),
             P(subtitulo, cls=(TextPresets.muted_sm, "text-center")),
             cls="space-y-2 mb-6"),
@@ -177,8 +187,7 @@ def _tarjeta_acceso(titulo, subtitulo, *contenido):
 
 
 def _pagina_login(form):
-    return pagina("Ingreso", _tarjeta_acceso(config.NOMBRE_SISTEMA, config.DESCRIPCION_SISTEMA,
-                                             form))
+    return pagina("Ingreso", _tarjeta_acceso(config.NOMBRE_SISTEMA, config.DESCRIPCION_SISTEMA, form, puerta="/login"))
 
 
 @rt("/login")
@@ -357,8 +366,6 @@ def form_acceso(email="", error=None):
         LabelInput("Correo con el que está registrado(a)", id="email", type="email", value=email, required=True,
                    autocomplete="username", autofocus=True),
         Button("Enviar enlace", cls=(ButtonT.primary, "w-full"), type="submit"),
-        P(A("Volver al ingreso", href="/login", cls="text-primary hover:underline"),
-          cls=(TextPresets.muted_sm, "text-center")),
         method="post", action="/acceso", hx_post="/acceso", hx_swap="outerHTML", cls="space-y-4", id="form-acceso")
 
 
@@ -367,7 +374,7 @@ def get(sess):
     if sess.get("uid"):
         return Redirect("/")
     return pagina("Ingreso de estudiantes", _tarjeta_acceso(
-        "Ingreso de estudiantes", "Le enviaremos un enlace a su correo; no necesita contraseña.", form_acceso()))
+        "Ingreso de estudiantes", "Le enviaremos un enlace a su correo; no necesita contraseña.", form_acceso(), puerta="/acceso"))
 
 
 @rt("/acceso")
@@ -382,10 +389,12 @@ def post(req, htmx, email: str = ""):
                       f"(vale una vez y durante 30 minutos):\n\n{enlace}\n\n"
                       "Si no lo solicitó, ignore este mensaje: nadie puede ingresar sin el enlace.")
         auditar(u["id"], "solicitar_acceso_enlace", "usuario", u["id"], req.client.host if req.client else None)
-    listo = Div(P("Si el correo corresponde a un estudiante registrado, le enviamos un enlace para ingresar. "
-                  "Revise su bandeja de entrada (y la de spam).", cls="text-sm"),
-                P(A("Volver al ingreso", href="/login", cls="text-primary hover:underline"),
-                  cls=(TextPresets.muted_sm, "text-center mt-4")), id="form-acceso")
+    listo = Div(Div(UkIcon("mail-check", height=32, width=32), cls="flex justify-center text-primary"),
+                P("Si el correo corresponde a un estudiante registrado, le enviamos un enlace para ingresar. Vale una vez y "
+                  "durante 30 minutos.", cls="text-sm"),
+                P("¿No le llegó? Revise la carpeta de spam o ", A("pruebe con otro correo", href="/acceso",
+                                                                  cls="text-primary hover:underline"), ".",
+                  cls=TextPresets.muted_sm), role="status", id="form-acceso", cls="space-y-3 text-center")
     return listo if htmx.request else pagina("Ingreso de estudiantes", _tarjeta_acceso(
         "Ingreso de estudiantes", "Revise su correo.", listo))
 

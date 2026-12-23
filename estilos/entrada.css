@@ -74,14 +74,31 @@
   }
   .pestanas-movil .enlace-menu[aria-current="page"] { @apply bg-transparent; }
   .lateral .icono-desplegar { @apply hidden; }
-  /* Grupos plegados (html[data-grupos~=clave], lo pone static/js/disposicion-inicial.js antes de pintar); el
-     de la página actual (.actual) queda abierto. Una regla por grupo de app/navegacion.py. */
-  html[data-grupos~="investigacion"] [data-grupo="investigacion"]:not(.actual) > ul,
-  html[data-grupos~="docencia"] [data-grupo="docencia"]:not(.actual) > ul,
-  html[data-grupos~="estudiantes"] [data-grupo="estudiantes"]:not(.actual) > ul,
-  html[data-grupos~="servicios"] [data-grupo="servicios"]:not(.actual) > ul,
-  html[data-grupos~="calidad"] [data-grupo="calidad"]:not(.actual) > ul,
-  html[data-grupos~="administracion"] [data-grupo="administracion"]:not(.actual) > ul { @apply hidden; }
+  /* Grupos (PLAN §78): en un menú largo empiezan plegados (.plegado, lo pone el servidor), salvo el de la página actual
+     (.actual). Los que la persona dejó abiertos están en html[data-abiertos~=clave] y los que cerró en un menú corto,
+     en data-cerrados: los pone static/js/disposicion-inicial.js antes de pintar. Una regla por grupo de
+     app/navegacion.py (tests/test_navegacion.py lo vigila). */
+  .menu-grupo { @apply mt-1; }
+  .menu-grupo > ul { @apply ml-3 border-l border-lateral-foreground/15 pl-2 pb-1; }
+  .menu-grupo.plegado:not(.actual) > ul { @apply hidden; }
+  html[data-abiertos~="investigacion"] [data-grupo="investigacion"].plegado > ul,
+  html[data-abiertos~="docencia"] [data-grupo="docencia"].plegado > ul,
+  html[data-abiertos~="estudiantes"] [data-grupo="estudiantes"].plegado > ul,
+  html[data-abiertos~="servicios"] [data-grupo="servicios"].plegado > ul,
+  html[data-abiertos~="calidad"] [data-grupo="calidad"].plegado > ul,
+  html[data-abiertos~="administracion"] [data-grupo="administracion"].plegado > ul,
+  html[data-abiertos~="mi-carrera"] [data-grupo="mi-carrera"].plegado > ul,
+  html[data-abiertos~="participar"] [data-grupo="participar"].plegado > ul,
+  html[data-abiertos~="ayuda"] [data-grupo="ayuda"].plegado > ul { @apply block; }
+  html[data-cerrados~="investigacion"] [data-grupo="investigacion"]:not(.plegado):not(.actual) > ul,
+  html[data-cerrados~="docencia"] [data-grupo="docencia"]:not(.plegado):not(.actual) > ul,
+  html[data-cerrados~="estudiantes"] [data-grupo="estudiantes"]:not(.plegado):not(.actual) > ul,
+  html[data-cerrados~="servicios"] [data-grupo="servicios"]:not(.plegado):not(.actual) > ul,
+  html[data-cerrados~="calidad"] [data-grupo="calidad"]:not(.plegado):not(.actual) > ul,
+  html[data-cerrados~="administracion"] [data-grupo="administracion"]:not(.plegado):not(.actual) > ul,
+  html[data-cerrados~="mi-carrera"] [data-grupo="mi-carrera"]:not(.plegado):not(.actual) > ul,
+  html[data-cerrados~="participar"] [data-grupo="participar"]:not(.plegado):not(.actual) > ul,
+  html[data-cerrados~="ayuda"] [data-grupo="ayuda"]:not(.plegado):not(.actual) > ul { @apply hidden; }
   .grupo-plegable[aria-expanded="false"] .flecha-grupo { @apply -rotate-90; }
 
   @media (min-width: 1024px) {
@@ -95,7 +112,7 @@
     html[data-lateral="plegado"] .lateral .lateral-grupo { @apply sr-only; }
     /* Solo íconos: todos los grupos a la vista (plegarlos ahí escondería íconos sin decir cuáles). */
     html[data-lateral="plegado"] .lateral .grupo-plegable { @apply hidden; }
-    html[data-lateral="plegado"] .lateral .menu-grupo > ul { @apply block; }
+    html[data-lateral="plegado"] .lateral .menu-grupo > ul { @apply ml-0 !block border-0 p-0; }
     html[data-lateral="plegado"] .lateral .enlace-menu { @apply relative justify-center px-0; }
     /* Contadores (propuestas por revisar…): sobre el ícono, en chico. */
     html[data-lateral="plegado"] .lateral .enlace-menu > span:not(.lateral-texto) {
@@ -170,6 +187,11 @@ details[open] > summary .plegable-icono { transform: rotate(90deg); }
 /* Botones: el ícono nunca va pegado al texto (antes dependía de que cada botón pidiera su separación). */
 .uk-btn { gap: 0.375rem; }
 
+/* Botones de solo ícono sin la clase base: 32 px para tocarlos sin errar (WCAG 2.5.8 pide 24; PLAN §78). */
+.uk-btn-icon:not(.uk-btn) {
+  display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 0.375rem;
+}
+
 /* Título de cada pantalla: la cinta roja inclinada de las portadas y rótulos del manual, en chico. */
 .columna-contenido main h1::before {
   content: ""; display: inline-block; width: 0.3em; height: 0.82em; margin-right: 0.45em; vertical-align: -0.06em;
@@ -210,3 +232,20 @@ details[open] > summary .plegable-icono { transform: rotate(90deg); }
 .migas a:hover { text-decoration: underline; }
 .migas [aria-current="page"] { color: hsl(var(--foreground)); }
 
+
+/* --- Movimiento e interacción (PLAN.md §78) ----------------------------------------------------------------------
+   Discreto y solo donde orienta: entre páginas el contenido se funde (el menú y la barra quedan quietos), lo que se abre
+   aparece desde su encabezado y lo que se puede pulsar responde. Nada se mueve con «reducir movimiento». */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 120ms; }
+  @media (min-width: 1024px) { .lateral { view-transition-name: menu-lateral; } }
+  .barra-superior { view-transition-name: barra-superior; }
+  .pestanas-movil { view-transition-name: pestanas-movil; }
+  @keyframes tau-aparecer { from { opacity: 0; transform: translateY(-4px); } }
+  details[open] > summary ~ * { animation: tau-aparecer 160ms ease-out; }
+  [data-fondo-modal] > [role=dialog] { animation: tau-aparecer 160ms ease-out; }
+  .uk-btn { transition: background-color 120ms, border-color 120ms, color 120ms, transform 80ms; }
+  .uk-btn:active { transform: scale(0.98); }
+  progress, [role=progressbar] > * { transition: width 300ms ease-out; }
+}

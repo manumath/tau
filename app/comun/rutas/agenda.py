@@ -48,8 +48,7 @@ def get(auth):
     return pagina(
         "Mis pendientes",
         H2("Mis pendientes"),
-        P("Lo que espera de usted, en un solo lugar: su docencia, sus proyectos y productos, los trámites y tribunales en "
-          "que participa y su parte del plan de mejora. Solo usted ve esta lista; no se guarda.",
+        P("Lo que espera de usted en docencia, investigación, trámites y plan de mejora. Solo usted ve esta lista.",
           cls=(TextPresets.muted_sm, "mb-4 max-w-3xl")),
         *calendario.bloques(auth, PENDIENTES),
         agenda.lista_pendientes(pendientes(auth, hoy), hoy),
@@ -61,8 +60,7 @@ def get(auth):
 def get(auth, dias: str = "90"):
     n, hoy = agenda.dias_de(dias), date.today()
     return pagina("Mi calendario", H2("Mi calendario"),
-                  P("Sus fechas en un solo lugar: el semestre, la convocatoria de proyectos, los plazos y las defensas de los "
-                    "trámites en que participa, sus actividades, las reuniones programadas y los eventos a que lo convocan.",
+                  P("Sus fechas en un solo lugar: el semestre, los plazos, las defensas, las reuniones y los eventos.",
                     cls=(TextPresets.muted_sm, "mb-4 max-w-3xl")),
                   *agenda.calendario_por_meses(eventos(auth, hoy, hoy + timedelta(days=n)), hoy, n, CALENDARIO),
                   usuario=auth)

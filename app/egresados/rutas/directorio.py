@@ -64,7 +64,7 @@ def get(auth, q: str = "", ofrece: str = ""):
     lista = [p for p in directorio.visibles(q, ofrece) if p["externo_id"] != externo]
     return pagina(
         "Directorio de egresados",
-        A(UkIcon("arrow-left", height=14, width=14), "Mi seguimiento", href=BASE, cls="inline-flex items-center gap-1 text-sm text-primary hover:underline mb-4"),
+        A(UkIcon("arrow-left", height=14, width=14), "Inicio", href=BASE, cls="inline-flex items-center gap-1 text-sm text-primary hover:underline mb-4"),
         H2("Directorio de egresados"),
         P("Egresados de la Carrera que aceptaron figurar aquí y ofrecen apoyo: charlas, mentoría, pasantías, orientación sobre posgrados u "
           "ofertas de empleo. Solo lo ven estudiantes y personal de la Carrera. Su correo se comparte con la persona solo si acepta su pedido.",
@@ -187,7 +187,7 @@ def get(auth):
     recibidas = directorio.recibidas(externo)
     return pagina(
         "Mi perfil de egresado",
-        A(UkIcon("arrow-left", height=14, width=14), "Mi seguimiento", href=BASE, cls="inline-flex items-center gap-1 text-sm text-primary hover:underline mb-4"),
+        A(UkIcon("arrow-left", height=14, width=14), "Inicio", href=BASE, cls="inline-flex items-center gap-1 text-sm text-primary hover:underline mb-4"),
         H2("Mi perfil de egresado"),
         P("Figurar en el directorio es opcional. Puede cambiar de opinión cuando quiera: al desmarcar «Quiero figurar», deja de verse.",
           cls=(TextPresets.muted_sm, "max-w-3xl mb-6")),

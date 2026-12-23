@@ -3,8 +3,15 @@
 from fasthtml.common import Span
 
 
-def item(clave, texto, href, icono, insignia=None) -> dict:
-    return {"clave": clave, "texto": texto, "href": href, "icono": icono, "insignia": insignia}
+# Ícono de cada grupo del menú (PLAN §78): con los grupos plegados, el encabezado es lo que se ve.
+ICONOS_GRUPO = {"Investigación": "microscope", "Docencia": "presentation", "Estudiantes": "users-round", "Servicios": "megaphone",
+                "Calidad": "badge-check", "Administración": "settings-2",
+                "Mi carrera": "graduation-cap", "Participar": "megaphone", "Ayuda": "life-buoy"}
+
+
+def item(clave, texto, href, icono, insignia=None, corto=None) -> dict:
+    """`corto`: el nombre en la barra de abajo del teléfono, si `texto` no cabe (unos 13 caracteres)."""
+    return {"clave": clave, "texto": texto, "href": href, "icono": icono, "insignia": insignia, "corto": corto or texto}
 
 
 def contador(id_, url):

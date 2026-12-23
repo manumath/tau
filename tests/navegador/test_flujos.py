@@ -425,22 +425,32 @@ def test_grupos_del_menu_plegables(page):
     page.goto("/productos")
     lateral = page.get_by_role("navigation", name="Menú principal")
     docencia = lateral.get_by_role("button", name="Docencia")
-    expect(docencia).to_have_attribute("aria-expanded", "true")
-    docencia.click()
-    expect(docencia).to_have_attribute("aria-expanded", "false")
+    expect(docencia).to_have_attribute("aria-expanded", "false")                 # empieza plegado (PLAN §78)
     expect(lateral.get_by_role("link", name="Planes de estudio")).to_be_hidden()
-    page.reload()
-    expect(lateral.get_by_role("link", name="Planes de estudio")).to_be_hidden()
+    expect(lateral.get_by_role("link", name="Productos")).to_be_visible()        # el de la página actual, abierto
     page.get_by_role("button", name="Plegar o desplegar el menú").click()          # solo íconos: todos a la vista
     expect(lateral.get_by_role("link", name="Planes de estudio")).to_be_visible()
     page.get_by_role("button", name="Plegar o desplegar el menú").click()
     page.goto("/docencia/planes")                                               # el grupo de la página actual
     expect(lateral.get_by_role("link", name="Planes de estudio")).to_be_visible()
     expect(docencia).to_have_attribute("aria-expanded", "true")
-    docencia.click()                                                            # se deja como estaba
-    docencia.click()
     page.goto("/productos")
+    expect(lateral.get_by_role("link", name="Planes de estudio")).to_be_hidden()
+    docencia.click()                                                            # abrirlo se recuerda
+    page.reload()
     expect(lateral.get_by_role("link", name="Planes de estudio")).to_be_visible()
+    docencia.click()                                                            # se deja como estaba
+    page.reload()
+    expect(lateral.get_by_role("link", name="Planes de estudio")).to_be_hidden()
+
+
+def test_la_busqueda_abre_una_seccion(page):
+    """PLAN §78: «/», unas letras y se llega a la pantalla sin buscarla en el menú."""
+    entrar(page, "direccion")
+    page.keyboard.press("/")
+    page.keyboard.type("carga hor")
+    page.locator("#sugerencias-busqueda").get_by_role("link", name="Carga horaria").click()
+    page.wait_for_url("**/docencia/carga")
 
 
 def test_llenar_plantilla_con_la_ficha(page, tmp_path):
@@ -547,6 +557,13 @@ def test_el_estudiante_usa_sus_servicios(estudiante):
     assert marca.get_attribute("aria-checked") == "false"
     marca.click()
     page.locator("button[aria-label^='Aprobada: MAT-111'][aria-checked='true']").wait_for()
+    # Un semestre que la persona abrió sigue abierto al marcar otra materia, y el foco vuelve a la marca (PLAN §78).
+    page.locator("#plan-3 > summary").click()
+    otra = page.locator("button[aria-label^='Aprobada: MAT-112']")
+    otra.click()
+    page.locator("button[aria-label^='Aprobada: MAT-112'][aria-checked='true']").wait_for()
+    expect(otra).to_be_focused()
+    expect(page.locator("#plan-3")).to_have_attribute("open", "")
     page.goto("/estudiante/oportunidades")
     page.get_by_role("link", name="Beca de excelencia académica").click()
     page.get_by_role("button", name="Postular").click()

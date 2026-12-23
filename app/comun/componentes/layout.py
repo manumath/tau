@@ -9,6 +9,7 @@ from monsterui.all import H3, Button, ButtonT, Container, ContainerT, FormLabel,
 from app.comun import config
 from app.comun.privacidad import TRATAMIENTOS
 from app.comun.componentes import recursos
+from app.comun.menu import ICONOS_GRUPO
 
 ID_MODAL = "modal"
 
@@ -79,7 +80,7 @@ def campo_busqueda(q: str = "", sugerencias: bool = True):
     abre /buscar. La tecla «/» lleva a él y Escape cierra las sugerencias (static/js/acciones.js)."""
     extra = dict(hx_get="/buscar/sugerencias", hx_trigger="input changed delay:250ms", hx_target="#sugerencias-busqueda",
                  data_escape_vaciar="sugerencias-busqueda", id="busqueda-global") if sugerencias else {}
-    return Form(Input(type="search", name="q", value=q, placeholder="Buscar…  /" if sugerencias else "Buscar",
+    return Form(Input(type="search", name="q", value=q, placeholder="Buscar o ir a una sección…  /" if sugerencias else "Buscar",
                       autocomplete="off", aria_label="Buscar en el sistema", cls="uk-input h-9 w-full", **extra),
                 Div(id="sugerencias-busqueda", data_cerrar_fuera=True) if sugerencias else "",
                 action="/buscar", method="get", role="search", cls="relative")
@@ -124,10 +125,18 @@ def _marca(usuario, en_panel: bool = False):
              aria_label=config.NOMBRE_COMPLETO, cls="flex items-center gap-2 min-w-0")
 
 
-def _enlace_menu(item):
+def _seccion_actual(ruta: str | None, hrefs) -> str | None:
+    """El enlace del menú que corresponde a la página: el de prefijo más largo («/» solo en el inicio). La misma regla que
+    `marcarActual` en static/js/acciones.js; aquí, para que el grupo abierto ya venga así y la página no salte al cargar."""
+    coinciden = [h for h in hrefs if ruta and (ruta == h or (h != "/" and ruta.startswith(h + "/")))]
+    return max(coinciden, key=len, default=None)
+
+
+def _enlace_menu(item, actual=None):
     return Li(A(UkIcon(item["icono"], height=18, width=18, cls="shrink-0"),
                 Span(item["texto"], cls="lateral-texto truncate"), item["insignia"] or "",
                 href=item["href"], title=item["texto"], data_nav=True,
+                aria_current="page" if item["href"] == actual else None,
                 cls="enlace-menu flex items-center gap-3 rounded-md px-3 py-2 text-sm text-lateral-foreground/85 "
                     "hover:bg-lateral-foreground/10 hover:text-lateral-foreground"))
 
@@ -138,22 +147,34 @@ def _clave_grupo(titulo: str) -> str:
     return unicodedata.normalize("NFKD", titulo).encode("ascii", "ignore").decode().lower().replace(" ", "-")
 
 
-def _grupo_menu(titulo, items):
-    """Grupo del menú; con título, se pliega con su encabezado (PLAN.md §54) y el navegador lo recuerda."""
-    lista = Ul(*[_enlace_menu(i) for i in items], cls="space-y-0.5")
+# Con más enlaces que estos, los grupos del menú empiezan plegados y solo se ve abierto el de la página actual (PLAN §78): la
+# Dirección de Carrera tenía 47 enlaces a la vista. Un menú corto se ve entero.
+MENU_CORTO = 12
+
+
+def _grupo_menu(titulo, items, actual=None, plegado=False):
+    """Grupo del menú; con título, se pliega con su encabezado (PLAN.md §54 y §78) y el navegador recuerda los que la
+    persona dejó abiertos."""
+    lista = Ul(*[_enlace_menu(i, actual) for i in items], cls="space-y-0.5")
     if not titulo:
         return Div(lista)
     clave = _clave_grupo(titulo)
-    return Div(fh.Button(Span(titulo, cls="text-left"), UkIcon("chevron-down", height=14, width=14, cls="flecha-grupo"),
-                         type="button", data_accion="plegar-grupo", aria_expanded="true",
-                         cls="lateral-grupo grupo-plegable flex w-full items-center justify-between rounded px-3 pt-4 "
-                             "pb-1 text-xs font-semibold uppercase tracking-wide text-lateral-foreground/70 "
+    es_actual = any(i["href"] == actual for i in items)
+    return Div(fh.Button(UkIcon(ICONOS_GRUPO.get(titulo, "folder"), height=18, width=18, cls="shrink-0"),
+                         Span(titulo, cls="flex-1 text-left"), UkIcon("chevron-down", height=14, width=14, cls="flecha-grupo"),
+                         type="button", data_accion="plegar-grupo",
+                         aria_expanded="true" if es_actual or not plegado else "false",
+                         cls="lateral-grupo grupo-plegable flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm "
+                             "font-medium text-lateral-foreground/85 hover:bg-lateral-foreground/10 "
                              "hover:text-lateral-foreground"),
-               lista, data_grupo=clave, cls="menu-grupo")
+               lista, data_grupo=clave, cls="menu-grupo" + (" plegado" if plegado else "") + (" actual" if es_actual else ""))
 
 
 def menu_lateral(usuario: dict):
-    grupos = [_grupo_menu(titulo, items) for titulo, items in MENU(usuario)]
+    menu = MENU(usuario)
+    enlaces = [i["href"] for _, items in menu for i in items]
+    actual = _seccion_actual(usuario.get("ruta"), enlaces)
+    grupos = [_grupo_menu(titulo, items, actual, len(enlaces) > MENU_CORTO) for titulo, items in menu]
     plegar = fh.Button(UkIcon("panel-left-close", height=18, width=18, cls="icono-plegar"),
                        UkIcon("panel-left-open", height=18, width=18, cls="icono-desplegar"),
                        type="button", data_accion="plegar-lateral", aria_label="Plegar o desplegar el menú",
@@ -170,16 +191,14 @@ def menu_lateral(usuario: dict):
 
 
 def barra_superior(usuario: dict):
-    """Franja de arriba: menú (teléfono), búsqueda, campana y usuario."""
-    menu = fh.Button(UkIcon("menu", height=20, width=20), type="button", data_accion="abrir-menu",
-                     aria_label="Abrir el menú", aria_controls="menu-lateral",
-                     cls="lg:hidden rounded p-2 -ml-2 hover:bg-muted")
+    """Franja de arriba: búsqueda, campana y usuario. En el teléfono el menú se abre con «Más», abajo: un solo botón para lo
+    mismo (PLAN §78)."""
     estudiante = usuario.get("solo_estudiante")
     busqueda = "" if estudiante else (
         Div(campo_busqueda(), cls="hidden sm:block flex-1 max-w-xl"),
         A(UkIcon("search", height=20, width=20), href="/buscar", aria_label="Buscar", title="Buscar",
           cls="sm:hidden rounded p-2 hover:bg-muted"))
-    return fh.Header(menu, Div(_marca(usuario), cls="lg:hidden"), *busqueda, Div(cls="flex-1 sm:hidden lg:hidden"),
+    return fh.Header(Div(_marca(usuario), cls="lg:hidden"), *busqueda, Div(cls="flex-1 sm:hidden lg:hidden"),
                      Div(Span(id="campana-avisos", hx_get="/avisos/campana", hx_trigger="load", hx_swap="outerHTML"),
                          _menu_usuario(usuario), cls="ml-auto flex items-center gap-1"),
                      cls="barra-superior no-imprimir sticky top-0 z-30 flex items-center gap-3 h-14 px-4 sm:px-6 "
@@ -191,9 +210,9 @@ COLUMNAS = {1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-
 
 def pestanas_movil(usuario: dict):
     """Barra de abajo en el teléfono: las secciones principales y «Más», que abre el menú lateral."""
-    items = [A(UkIcon(i["icono"], height=20, width=20), Span(i["texto"], cls="truncate max-w-full"),
+    items = [A(UkIcon(i["icono"], height=20, width=20), Span(i["corto"], cls="truncate max-w-full"),
                href=i["href"], data_nav=True,
-               cls="enlace-menu flex flex-col items-center justify-center gap-0.5 px-1 text-[11px] "
+               cls="enlace-menu flex flex-col items-center justify-center gap-0.5 text-[11px] tracking-tight "
                    "text-muted-foreground") for i in MENU_MOVIL(usuario)]
     items.append(fh.Button(UkIcon("ellipsis", height=20, width=20), Span("Más"), type="button",
                            data_accion="abrir-menu", aria_controls="menu-lateral",

@@ -26,6 +26,7 @@
 //   data-accion="plegar-grupo"        pliega o despliega un grupo del menú (se recuerda en el navegador)
 //   data-accion="abrir-menu" | "cerrar-menu"   el menú lateral como panel en el teléfono (Escape lo cierra)
 //   enlace a #id dentro de un <details> cerrado: lo abre (también al cargar la página con #id)
+//   data-recordar                     en un <details> con id: conserva si está abierto cuando HTMX lo reemplaza
 //   data-nav                          enlace del menú: el de la página actual recibe aria-current="page"
 //
 // Además (accesibilidad y envíos):
@@ -70,18 +71,26 @@
     const ruta = location.pathname;
     const coincide = a => { const h = a.getAttribute('href'); return h === '/' ? ruta === '/' : ruta === h || ruta.startsWith(h + '/'); };
     const largo = a => a.getAttribute('href').length;
-    for (const grupo of [document.querySelectorAll('#menu-lateral [data-nav]'), document.querySelectorAll('.pestanas-movil [data-nav]')]) {
-      const mejor = [...grupo].filter(coincide).sort((x, y) => largo(y) - largo(x))[0];
-      if (mejor) mejor.setAttribute('aria-current', 'page');
-    }
-    // Grupos plegados: el de la página actual se ve igual; cada encabezado dice si está abierto.
+    const mejor = [...document.querySelectorAll('#menu-lateral [data-nav]')].filter(coincide).sort((x, y) => largo(y) - largo(x))[0];
+    if (mejor) mejor.setAttribute('aria-current', 'page');
+    // La barra del teléfono solo marca esa misma sección: si no está en ella, ninguna (antes marcaba «Inicio»).
+    document.querySelectorAll('.pestanas-movil [data-nav]').forEach(a => {
+      if (mejor && a.getAttribute('href') === mejor.getAttribute('href')) a.setAttribute('aria-current', 'page');
+    });
+    // Grupos: el de la página actual se ve abierto; cada encabezado dice si lo está.
     const actual = document.querySelector('#menu-lateral [aria-current="page"]');
     if (actual && actual.closest('[data-grupo]')) actual.closest('[data-grupo]').classList.add('actual');
-    const plegados = (document.documentElement.dataset.grupos || '').split(' ');
     document.querySelectorAll('#menu-lateral [data-grupo]').forEach(g => {
-      const abierto = g.classList.contains('actual') || !plegados.includes(g.dataset.grupo);
-      g.querySelector('[data-accion="plegar-grupo"]').setAttribute('aria-expanded', abierto ? 'true' : 'false');
+      g.querySelector('[data-accion="plegar-grupo"]').setAttribute('aria-expanded', grupoAbierto(g) ? 'true' : 'false');
     });
+  }
+  // Un menú largo recuerda los grupos que la persona abrió; uno corto (se ve entero), los que cerró (PLAN §78).
+  const cualLista = g => g.classList.contains('plegado') ? 'abiertos' : 'cerrados';
+  const claves = cual => new Set((document.documentElement.dataset[cual] || '').split(' ').filter(Boolean));
+  function grupoAbierto(g) {
+    if (g.classList.contains('actual')) return true;
+    const cual = cualLista(g);
+    return claves(cual).has(g.dataset.grupo) === (cual === 'abiertos');
   }
   // Migas de pan: «Grupo › Sección › Página» cuando la página está dentro de una sección del menú. En la raíz de la
   // sección (o en el inicio) no se muestran: el menú ya dice dónde está.
@@ -166,14 +175,13 @@
       }
       case 'plegar-grupo': {
         const grupo = el.closest('[data-grupo]');
-        const raiz = document.documentElement;
-        const plegados = new Set((raiz.dataset.grupos || '').split(' ').filter(Boolean));
-        const plegar = el.getAttribute('aria-expanded') === 'true';
-        if (plegar) plegados.add(grupo.dataset.grupo); else plegados.delete(grupo.dataset.grupo);
+        const abrir = el.getAttribute('aria-expanded') !== 'true';
+        const cual = cualLista(grupo), lista = claves(cual);
+        if (abrir === (cual === 'abiertos')) lista.add(grupo.dataset.grupo); else lista.delete(grupo.dataset.grupo);
         grupo.classList.remove('actual');          // el de la página actual también se puede plegar
-        raiz.dataset.grupos = [...plegados].join(' ');
-        el.setAttribute('aria-expanded', plegar ? 'false' : 'true');
-        try { localStorage.setItem('tau-grupos', raiz.dataset.grupos); } catch (err) { /* sin almacenamiento */ }
+        document.documentElement.dataset[cual] = [...lista].join(' ');
+        el.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+        try { localStorage.setItem('tau-grupos-' + cual, [...lista].join(' ')); } catch (err) { /* sin almacenamiento */ }
         break;
       }
       case 'abrir-menu': abrirMenu(el); break;
@@ -316,6 +324,26 @@
   document.addEventListener('htmx:afterSettle', () => {
     const m = modal();
     if (abridor && m && !m.children.length) devolverFoco();
+  });
+
+  // El botón que envía se deshabilita y pierde el foco: si lo reemplaza una respuesta con el mismo id y el foco quedó en
+  // ninguna parte, vuelve a él (quien usa el teclado sigue donde estaba; PLAN §78).
+  let enfocado = null;
+  document.addEventListener('htmx:confirm', e => { if (e.detail.elt === document.activeElement && e.detail.elt.id) enfocado = e.detail.elt.id; });
+  document.addEventListener('htmx:afterSettle', () => {
+    const el = enfocado && document.activeElement === document.body ? document.getElementById(enfocado) : null;
+    if (el) el.focus({ preventScroll: true });
+    if (el || document.activeElement !== document.body) enfocado = null;
+  });
+
+  // Secciones plegables con data-recordar (y su id): al reemplazarse por una respuesta quedan como la persona las tenía.
+  let plegables = null;
+  document.addEventListener('htmx:beforeSwap', e => {
+    plegables = new Map([...e.detail.target.querySelectorAll('details[data-recordar]')].map(d => [d.id, d.open]));
+  });
+  document.addEventListener('htmx:afterSwap', () => {
+    if (plegables) plegables.forEach((abierto, id) => { const d = document.getElementById(id); if (d) d.open = abierto; });
+    plegables = null;
   });
 
   // Un #id dentro de un <details> plegado (dimensiones del marco y de los indicadores) lo abre.

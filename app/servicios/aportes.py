@@ -57,23 +57,26 @@ def menu_oportunidades(auth):
     return items
 
 
-# El portal del estudiante (PLAN §67).
+# El portal del estudiante (PLAN §67), en los grupos de app/navegacion.py (PLAN §78).
+MI_CARRERA, PARTICIPAR = "Mi carrera", "Participar"
+
+
 def portal_comunicados(auth):
-    return [(G, 10, item("comunicados", "Comunicados", "/estudiante/comunicados", "megaphone"))]
+    return [(PARTICIPAR, 10, item("comunicados", "Comunicados", "/estudiante/comunicados", "megaphone"))]
 
 
 def portal_auxiliaturas(auth):
-    return [(G, 30, item("auxiliaturas", "Auxiliaturas", "/estudiante/auxiliaturas", "badge-check"))]
+    return [(PARTICIPAR, 30, item("auxiliaturas", "Auxiliaturas", "/estudiante/auxiliaturas", "badge-check"))]
 
 
 def portal_oportunidades(auth):
-    return [("Mi carrera", 50, item("biblioteca", "Biblioteca", "/estudiante/biblioteca", "library-big")),
-            (G, 40, item("oportunidades", "Oportunidades", "/estudiante/oportunidades", "briefcase"))]
+    return [(MI_CARRERA, 50, item("biblioteca", "Biblioteca", "/estudiante/biblioteca", "library-big")),
+            (PARTICIPAR, 40, item("oportunidades", "Oportunidades", "/estudiante/oportunidades", "briefcase"))]
 
 
 def portal_grado(auth):
-    return [(G, 50, item("temas", "Temas de grado", "/estudiante/temas", "lightbulb")),
-            (G, 70, item("grado", "Grado", "/estudiante/grado", "scroll"))]
+    return [(MI_CARRERA, 60, item("temas", "Temas de grado", "/estudiante/temas", "lightbulb")),
+            (MI_CARRERA, 70, item("grado", "Grado", "/estudiante/grado", "scroll"))]
 
 
 # --- Pendientes y fechas (PLAN §73, etapa 3) -------------------------------------------------------------------------

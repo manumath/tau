@@ -1,14 +1,16 @@
 """Portal del estudiante (PLAN §49): su ficha, su participación en la investigación y su actividad estudiantil
 declarada. Solo ve lo suyo: la ficha sale de su cuenta (`cuenta_estudiante`), nunca de la dirección.
 Sin materias ni notas."""
+from datetime import date, timedelta
 from urllib.parse import quote
 
 import fasthtml.common as fh
 from fasthtml.common import A, APIRouter, Div, FileResponse, Li, Option, P, Redirect, Response, Select, Span, Ul, UploadFile
-from monsterui.all import H2, H3, Button, ButtonT, Card, Form, LabelInput, TextPresets, UkIcon
+from monsterui.all import H2, H3, Button, ButtonT, Card, Form, LabelInput, Progress, TextPresets, UkIcon
 
-from app.comun import calendario, estudiantes, formato
-from app.comun.componentes.bandeja import le_toca
+from app.comun import calendario, estudiantes, formato, modulos
+from app.comun.componentes.agenda import proximas_fechas
+from app.comun.componentes.bandeja import con_resto, le_toca
 from app.comun.componentes.layout import ID_MODAL, aviso_privacidad, cerrar_modal, mensaje_error, modal, pagina, campo
 from app.comun.componentes.registros import insignia
 from app.comun.db import auditar, get_db
@@ -19,14 +21,16 @@ rt = APIRouter()
 BASE = "/estudiante"
 ID_ACTIVIDADES = "actividades"
 TONOS = {"pendiente": "ambar", "verificada": "verde", "observada": "rojo"}
-CONSENTIMIENTO = ("TAU registra su trayectoria en la Carrera (cohorte, estado y plan) y la actividad que usted "
-                  "declare aquí (ayudantías, olimpiadas, pasantías, becas, movilidad, semilleros y otras), con la "
-                  "evidencia que adjunte. No registra sus materias ni sus notas: esas están en el sistema de "
-                  "Seguimiento Académico. Los datos se usan para el seguimiento interno de la Carrera y, de forma "
-                  "agregada (sin su nombre), como evidencia en los procesos de evaluación y acreditación de la Carrera. Usted puede ver, "
-                  "corregir y eliminar su actividad cuando quiera. La Dirección de Carrera, la Coordinación académica "
-                  "y Gestión de datos pueden ver sus datos individuales; la Comisión de calidad solo ve cifras "
-                  "agregadas.")
+# El consentimiento, por preguntas (PLAN §78): el mismo contenido que antes iba en un solo párrafo.
+CONSENTIMIENTO = (
+    ("database", "Qué registra", "Su trayectoria en la Carrera (cohorte, estado y plan) y la actividad que usted declare aquí "
+     "(ayudantías, olimpiadas, pasantías, becas, movilidad, semilleros y otras), con la evidencia que adjunte."),
+    ("ban", "Qué no registra", "No registra sus materias ni sus notas: esas están en el sistema de Seguimiento Académico."),
+    ("target", "Para qué se usa", "Para el seguimiento interno de la Carrera y, de forma agregada (sin su nombre), como evidencia "
+     "en los procesos de evaluación y acreditación de la Carrera."),
+    ("eye", "Quién lo ve", "La Dirección de Carrera, la Coordinación académica y Gestión de datos pueden ver sus datos "
+     "individuales; la Comisión de calidad solo ve cifras agregadas."),
+    ("pencil", "Qué puede hacer", "Ver, corregir y eliminar su actividad cuando quiera."))
 
 
 def _externo(auth) -> int | None:
@@ -91,8 +95,7 @@ def tarjeta_actividades(externo_id: int):
                    cls=(ButtonT.ghost if egresado else ButtonT.primary, ButtonT.sm),
                    hx_get=f"{BASE}/actividades/nueva", hx_target=f"#{ID_MODAL}"),
             cls="flex flex-wrap items-center justify-between gap-2 mb-1"),
-        P("Ayudantías, olimpiadas, congresos, pasantías, becas, movilidad, semilleros y otras actividades. La Dirección "
-          "de Carrera las verifica; puede adjuntar un certificado (PDF, PNG o JPG).", cls=(TextPresets.muted_sm, "mb-2")),
+        P("Ayudantías, congresos, becas y otras. La Dirección de Carrera las verifica.", cls=(TextPresets.muted_sm, "mb-2")),
         Ul(*[_fila_actividad(a) for a in filas], cls="divide-y divide-border") if filas
         else P("Aún no registró actividades.", cls=(TextPresets.muted_sm, "py-4 text-center")),
         id=ID_ACTIVIDADES)
@@ -100,9 +103,6 @@ def tarjeta_actividades(externo_id: int):
 
 def _participacion(externo_id: int):
     part = estudiantes.participacion(externo_id)
-    if not any(part.values()):
-        return P("Aún no figura en tesis, publicaciones, proyectos ni actividades del instituto.", cls=TextPresets.muted_sm)
-
     def lista(titulo, items):
         return Div(H3(titulo, cls="text-sm font-semibold"),
                    Ul(*[Li(x[0], Span(x[1], cls=TextPresets.muted_sm), cls="text-sm") for x in items], cls="space-y-1 mt-1")
@@ -115,20 +115,28 @@ def _participacion(externo_id: int):
 
 
 def _tarjeta_participacion(externo: int):
+    """Solo si figura en algo: una tarjeta que dice «nada todavía» no ayuda a nadie (PLAN §78)."""
+    if not any(estudiantes.participacion(externo).values()):
+        return ""
     return Card(H3("Mi participación en la investigación", cls="text-base font-semibold mb-2"), _participacion(externo))
 
 
 def _pagina_consentimiento(auth):
+    """Sin menú: hasta aceptar, ninguna otra pantalla abre (PLAN §78). Quien no acepta puede salir."""
+    def punto(icono, titulo, texto):
+        return Li(UkIcon(icono, height=18, width=18, cls="mt-0.5 shrink-0 text-primary"),
+                  Div(P(titulo, cls="text-sm font-semibold"), P(texto, cls=TextPresets.muted_sm)), cls="flex items-start gap-3")
     return pagina(
-        "Mi seguimiento",
-        Div(Card(H2("Antes de empezar"),
-                 P(CONSENTIMIENTO, cls="text-sm"),
-                 aviso_privacidad("estudiantes"),
-                 Form(Button("Acepto el uso de mis datos", type="submit", cls=ButtonT.primary), method="post",
-                      action=f"{BASE}/consentimiento", hx_post=f"{BASE}/consentimiento", hx_target="body",
-                      cls="mt-4"),
-                 cls="max-w-2xl space-y-3"), cls="flex justify-center"),
-        usuario=auth, seccion="estudiante")
+        "Antes de empezar",
+        Card(H2("Antes de empezar", cls="text-xl"),
+             P(f"Hola, {auth['nombres']}. Esto es lo que TAU hace con sus datos.", cls="text-sm"),
+             Ul(*[punto(*x) for x in CONSENTIMIENTO], cls="space-y-3"),
+             aviso_privacidad("estudiantes"),
+             Form(Button("Acepto el uso de mis datos", type="submit", cls=(ButtonT.primary, "w-full")), method="post",
+                  action=f"{BASE}/consentimiento", hx_post=f"{BASE}/consentimiento", hx_target="body"),
+             fh.Form(fh.Button("Ahora no, salir", type="submit", cls="text-sm text-primary hover:underline"), method="post",
+                     action="/logout", hx_post="/logout", cls="text-center"),
+             cls="w-full max-w-xl", body_cls="space-y-4"))
 
 
 def _tarjeta_apoyo(externo: int):
@@ -160,7 +168,29 @@ def _le_toca(auth, externo: int):
              for p in calendario.pendientes_de("estudiante", externo)]
     if not filas:
         return ""
-    return Card(H3("Le toca a usted", cls="text-base font-semibold mb-2"), Div(*filas, cls="space-y-2"), cls="mb-6")
+    return Card(H3("Le toca a usted", cls="text-base font-semibold mb-2"), con_resto(filas, Div, cls="space-y-2"))
+
+
+def _tarjeta_avance(externo: int):
+    """Su avance en el plan, según lo que marcó (solo suyo; PLAN §67), o la invitación a empezar. Nada si no hay plan."""
+    if not modulos.direccion_activa(f"{BASE}/plan"):
+        return ""
+    from app.estudiantil import mi_plan
+    plan = mi_plan.plan_de(externo)
+    if not plan:
+        return ""
+    av = mi_plan.avance(externo, plan)
+    quien = "Lo ven usted y su tutor(a)." if mi_plan.comparte(externo) else "Solo usted lo ve."
+    empezado = av["hechas"] or av["electivas_aprobadas"]
+    return Card(Div(H3("Mi avance", cls="text-base font-semibold"),
+                    Span(f"{av['pct']} %", cls="text-2xl font-semibold tabular-nums") if empezado else "",
+                    cls="flex items-baseline justify-between gap-2"),
+                *([Progress(value=av["hechas"], max=max(av["obligatorias"], 1), aria_label="Avance en las obligatorias", cls="my-2"),
+                   P(f"{av['hechas']} de {av['obligatorias']} obligatorias, según lo que marcó. {quien}",
+                     cls=TextPresets.muted_sm)] if empezado else
+                  [P(f"Marque lo que ya aprobó y vea qué puede cursar. {quien}", cls=(TextPresets.muted_sm, "mt-1"))]),
+                A(UkIcon("book-marked", height=16, width=16), "Ver mi plan" if empezado else "Marcar mis materias",
+                  href=f"{BASE}/plan", cls="uk-btn uk-btn-default uk-btn-sm mt-3"))
 
 
 @rt(BASE)
@@ -172,19 +202,26 @@ def get(auth):
         return _pagina_consentimiento(auth)
     f = _ficha(externo)
     p, e = f["persona"], f["periodo"]
+    egresado, hoy = estudiantes.es_egresado(externo), date.today()
+    primero = [x for x in (_le_toca(auth, externo), _tarjeta_apoyo(externo) if egresado else "") if x]
+    fechas = calendario.eventos_de("estudiante", externo, hoy, hoy + timedelta(days=60))
     datos = [f"RU {e['registro_universitario']}" if e and e["registro_universitario"] else None,
              f"Cohorte {cohortes.texto(e['cohorte_anio'], e['cohorte_ciclo'])}" if e else None,
              e["plan"] if e else None, cohortes.ESTADOS[e["estado"]] if e else None]
     return pagina(
-        "Mi seguimiento",
-        H2(f"{p['nombres']} {p['apellidos']}"),
+        "Inicio",
+        H2(f"Hola, {p['nombres']}"),
         P(" · ".join(x for x in datos if x) or "Sin datos de cohorte todavía.", cls=(TextPresets.muted_sm, "mb-6")),
-        _le_toca(auth, externo),
-        # El egresado empieza por su perfil de egresado; el estudiante, por su actividad (PLAN.md §54).
-        Div(*([_tarjeta_apoyo(externo), Div(tarjeta_actividades(externo), _tarjeta_participacion(externo), cls="space-y-6")]
-              if estudiantes.es_egresado(externo) else
-              [tarjeta_actividades(externo), Div(_tarjeta_participacion(externo), _tarjeta_apoyo(externo), cls="space-y-6")]),
-            cls="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start"),
+        # Primero lo que espera de la persona, después lo suyo; a un lado, lo que se consulta (PLAN §54 y §78). El egresado
+        # empieza por su perfil de egresado.
+        # En el teléfono, el lado va entre los dos: las fechas antes que el registro de actividades.
+        Div(Div(*primero, cls="min-w-0 space-y-6 lg:col-span-2") if primero else "",
+            Div(proximas_fechas(fechas, hoy, f"{BASE}/calendario") if fechas else "",
+                "" if egresado else _tarjeta_avance(externo), "" if egresado else _tarjeta_apoyo(externo),
+                cls="min-w-0 space-y-6 lg:col-start-3 lg:row-start-1" + (" lg:row-span-2" if primero else "")),
+            Div(tarjeta_actividades(externo), _tarjeta_participacion(externo),
+                cls="min-w-0 space-y-6 lg:col-span-2 lg:col-start-1" + ("" if primero else " lg:row-start-1")),
+            cls="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start" + (" lg:grid-rows-[auto_1fr]" if primero else "")),
         P("TAU no registra sus materias ni sus notas. Si algún dato de arriba no es correcto, avise a la Dirección de Carrera.",
           cls=(TextPresets.muted_sm, "mt-6")),
         usuario=auth, seccion="estudiante")

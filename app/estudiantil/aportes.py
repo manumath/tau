@@ -35,20 +35,20 @@ def menu_tutoria(auth):
 
 
 # El portal del estudiante, en grupos (PLAN §67): cada servicio nuevo se agrega al aporte de su módulo.
-C, S = "Mi carrera", "Servicios"
+C, S, A = "Mi carrera", "Participar", "Ayuda"
 
 
 def portal_estudiantes(auth):
-    return [(None, 0, item("estudiante", "Mi seguimiento", "/estudiante", "graduation-cap")),
-            (C, 10, item("plan", "Mi plan de estudios", "/estudiante/plan", "book-marked")),
-            (C, 20, item("calendario", "Calendario", "/estudiante/calendario", "calendar-days"))]
+    return [(None, 0, item("estudiante", "Inicio", "/estudiante", "home")),
+            (None, 5, item("calendario", "Calendario", "/estudiante/calendario", "calendar-days")),
+            (C, 10, item("plan", "Mi plan de estudios", "/estudiante/plan", "book-marked", corto="Mi plan"))]
 
 
 def portal_tutoria(auth):
-    return [(C, 30, item("tutoria", "Mi tutoría", "/estudiante/tutoria", "message-circle-heart")),
-            (C, 40, item("apoyo", "Apoyo", "/estudiante/apoyo", "life-buoy")),
-            (C, 60, item("orientacion", "Orientación", "/estudiante/orientacion", "compass")),
-            (C, 70, item("buzon", "Buzón", "/estudiante/buzon", "mail"))]
+    return [(A, 10, item("tutoria", "Mi tutoría", "/estudiante/tutoria", "message-circle-heart")),
+            (A, 20, item("apoyo", "Apoyo", "/estudiante/apoyo", "life-buoy")),
+            (A, 30, item("orientacion", "Orientación", "/estudiante/orientacion", "compass")),
+            (A, 40, item("buzon", "Buzón", "/estudiante/buzon", "mail"))]
 
 
 def portal_encuestas(auth):

@@ -101,3 +101,24 @@ def test_pendientes_de_estudiantes_y_fichas(app, mundo):  # noqa: F811
 
 
 CLAVE_GEMA = "Clave-gestion-1"
+
+
+def test_lo_urgente_primero_y_el_resto_plegado(app, monkeypatch):
+    """PLAN §78: en cada bloque, lo urgente primero; con más de cuatro asuntos, tres a la vista y el resto tras «Ver N más»."""
+    from fasthtml.common import to_xml
+
+    from app import inicio
+    from app.comun import modulos
+    from app.comun.rutas import agenda
+    asuntos = [("mio", n, {"texto": f"Asunto {n}", "href": "/productos", "tono": "rojo" if n == 5 else "ambar"}) for n in range(1, 6)]
+    monkeypatch.setattr(modulos, "aportes", lambda punto: [lambda auth: asuntos] if punto == "inicio" else [])
+    vence = {"tipo": "programa", "titulo": "Publique el programa", "detalle": "", "cuando": "2020-01-01", "href": "/docencia/programas"}
+    lejos = {**vence, "titulo": "Sin apuro", "cuando": "2099-01-01", "href": "/docencia/listas"}
+    monkeypatch.setattr(agenda, "pendientes", lambda auth, hoy: [vence, lejos, {**vence, "titulo": "Repetido", "href": "/productos"}])
+    from datetime import date
+    s = inicio._secciones({"id": 1, "roles": []}, date.today())
+    textos = [x["texto"] for x in next(items for _, t, items in s if t == "Lo mío")]
+    assert textos == ["Asunto 5", "Publique el programa", "Asunto 1", "Asunto 2", "Asunto 3", "Asunto 4"]
+    r = to_xml(inicio._bandeja(s))
+    assert "Ver 3 más" in r and r.index("Asunto 1") < r.index("<details") < r.index("Asunto 2")
+    assert inicio._resumen(s) == "Tiene 6 asuntos por atender, 2 urgentes."
