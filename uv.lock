@@ -571,7 +571,7 @@ wheels = [
 
 [[package]]
 name = "monsterui"
-version = "1.0.48"
+version = "1.0.53"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beautifulsoup4" },
@@ -581,9 +581,9 @@ dependencies = [
     { name = "mistletoe" },
     { name = "python-fasthtml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c6/ec/c596993a4851b1d853147a092707e1f350fdb4b97c383e765199f64f47b0/monsterui-1.0.48.tar.gz", hash = "sha256:ff9d9684168fa64d573238ca5e3c3d86c98bddaeadad41ff9852399289f5ff24", size = 37868, upload-time = "2026-10-29T02:19:29.276Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f7/ee/e530523910d87c227d2d94397c7b3706ad2afd6804623246c41754b83561/monsterui-1.0.53.tar.gz", hash = "sha256:197b4dcc314d1c4fd6bd94c4fcdbea4183a727a6de338990d07d36032b8c30a6", size = 37294, upload-time = "2026-12-26T08:53:54.451Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a2/ab/f76c7c1c3fa90559598cdd5d8724bdd621c7749a6be7ae17a3b32708e054/monsterui-1.0.48-py3-none-any.whl", hash = "sha256:450bca79ae6f0f4b0a926ea0144a809fb456da06624dafee941cbad642910f13", size = 37005, upload-time = "2026-10-29T02:19:27.717Z" },
+    { url = "https://files.pythonhosted.org/packages/92/97/f456faa2f47771f32b60e723e0366a88ca3e394a3901f970a139dc9d2c5f/monsterui-1.0.53-py3-none-any.whl", hash = "sha256:874bc57809a1a93e6fd9b7f2d2903a4035bf3d18149ed00c48df208711d13bfb", size = 36421, upload-time = "2026-12-26T08:53:52.527Z" },
 ]
 
 [[package]]
