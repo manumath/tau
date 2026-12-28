@@ -265,9 +265,8 @@ producto_proyecto(producto_id, proyecto_id, estado, propuesto_por, propuesto_en,
 
 **Ajustes tras las pruebas con usuarios** (categorías, proyectos individuales e institucionales, propuestas anuales, informes por periodo): completos, ver la [sección 11](#11-ajustes-tras-las-pruebas-con-usuarios).
 
-**Despliegue:** servidor propio (systemd + Caddy) o Fly.io (contenedor, volumen y réplica
-continua de la base con Litestream). El paquete de datos (`scripts/paquete.py`) y el modo solo
-lectura permiten mudarse entre ambos sin perder información.
+**Despliegue:** servidor propio (systemd y un proxy con HTTPS). El paquete de datos (`scripts/paquete.py`) y el modo solo
+lectura permiten mudarse de un servidor a otro sin perder información.
 
 382 pruebas automáticas al cerrar estas fases (hoy, ~1.060 y ~50 en navegador). El detalle de cada entrega está en el
 historial de git (un commit por fase).
@@ -304,7 +303,7 @@ el 1-oct-2026 sin cambios.
 
 ## 9. Pendiente
 
-**Antes de producción** (ver [despliegue](docs/despliegue.md) o [Fly.io](docs/despliegue-fly.md)):
+**Antes de producción** (ver [despliegue](docs/despliegue.md)):
 - *(Hecho en la fase 1.)* Tailwind compilado localmente y htmx, Franken UI y KaTeX servidos por el
   propio sistema, sin CDN.
 - Configurar SMTP, `TAU_URL`, `TAU_SECRET_KEY`, `TAU_HTTPS_ONLY=1` y `TAU_CONTACTO`.
@@ -312,11 +311,8 @@ el 1-oct-2026 sin cambios.
 - Designar un suplente del responsable técnico y fijar la política de respaldos (diarios, fuera del
   servidor, con ensayo de restauración cada semestre). Propuesta para la reunión de despliegue:
   documento «Fundamento técnico de TAU».
-- Elegir dónde alojar el piloto (servidor del instituto o Fly.io) según su política sobre datos
-  personales en proveedores externos; usar un dominio propio desde el inicio facilita mudarse.
-- Si se usa Fly.io: probar un despliegue real. La imagen se construyó y se probó localmente con
-  Podman (arranque con Litestream, paquete de datos y restauración tras destruir el volumen);
-  falta probarla en la plataforma, con Tigris como réplica.
+- Elegir dónde alojar el piloto según la política sobre datos personales de la Universidad; usar un dominio propio desde
+  el inicio facilita mudarse.
 
 **Funcionalidad que el plan original incluía y aún no está:**
 - *(Hecho el 2-oct-2026, §47.)* Administrar los catálogos (tipos de actividad y de producto, índices)
@@ -809,7 +805,7 @@ Las estimaciones suponen una persona a medio tiempo con asistencia de IA; son or
 - Una segunda persona acompaña la implementación desde la fase 1.
 - Nombre (27 de septiembre de 2026): **TAU | Sistema Integrado de Gestión Académica y Científica de
   la Carrera de Matemática**. Se configura con `PORTAL_SISTEMA` y `PORTAL_SISTEMA_DESCRIPCION`; los
-  nombres técnicos (variables `PORTAL_*`, `portal.db`, servicio `portal`, aplicación de Fly.io)
+  nombres técnicos (variables `PORTAL_*`, `portal.db`, servicio `portal`)
   conservan «portal» para no romper las instalaciones existentes.
 
 **Pendiente de la fase 0:** qué datos entrega el sistema académico de la UMSA (condiciona la
@@ -1713,8 +1709,7 @@ Además, antes de la puesta en marcha: prueba de usabilidad con cinco personas r
 - Error no controlado: traza con un código de referencia de 6 caracteres; página «Error del sistema» con
   el código (antes, el texto plano de Starlette) y, en HTMX, la cabecera `X-Referencia` que el aviso muestra.
   `PORTAL_AVISO_ERRORES`: correo a la administración, a lo más uno cada 15 minutos.
-- `GET /salud` (pública, comprueba la base) para el chequeo del hosting; `fly.toml` pasa de `/login` a
-  `/salud`. uvicorn arranca con `--no-access-log`.
+- `GET /salud` (pública, comprueba la base) para el chequeo del servidor. uvicorn arranca con `--no-access-log`.
 
 **Decisiones confirmadas por la Dirección (21-oct-2026):**
 - No se registra la consulta de las búsquedas (`?q=…`) ni el contenido de los formularios: puede traer
@@ -2284,19 +2279,10 @@ enviarse o descartarse, sin historial de mensajes (llevan enlaces de ingreso, re
 responde, el correo se intenta una vez sin cola (sirve para el aviso de un error del servidor). Los modos `archivo` y
 `memoria` no cambian.
 
-**Etapa 5, imagen Docker (hecha; sin construir aún, ver abajo):**
+**Etapa 5, arranque en producción (hecha):**
 
-- Litestream se verifica contra el SHA-256 de su `checksums.txt`. Los valores se cotejaron con el digest que calcula
-  GitHub.
-- El contenedor corre como el usuario `tau` (uid 1000), sin privilegios. El código y el entorno siguen siendo de root,
-  así que `tau` solo puede escribir en el volumen. `iniciar.sh` arranca como root solo para devolver a `tau` los archivos
-  del volumen que no sean suyos (los volúmenes anteriores eran de root) y luego se vuelve a ejecutar con `setpriv`.
-  `scripts/como-tau.sh` sirve para los scripts que se ejecutan por `fly ssh`.
-- La clave de sesión que se crea sin `PORTAL_SECRET_KEY` pasa de la raíz del código a `.sesskey` junto a la base. En
-  el contenedor, eso es el volumen, así que ya no se pierde en cada despliegue. En desarrollo queda en `data/.sesskey`
-  (la sesión se cierra una vez).
-- **Pendiente de verificar:** construir la imagen y arrancarla, tanto con un volumen vacío como con uno de root. No se
-  pudo en el equipo de desarrollo: Podman está instalado, pero sin máquina virtual.
+- La clave de sesión que se crea sin `PORTAL_SECRET_KEY` pasa de la raíz del código a `.sesskey` junto a la base, así
+  que no se pierde al actualizar el código. En desarrollo queda en `data/.sesskey`.
 
 **Pendiente de la auditoría:** (e) registro de rutas sin depender del orden (`/productos/{pid:int}`).
 
@@ -3946,8 +3932,7 @@ teléfono.
 - **Una sola fuente por dato:** TAU lee de SIA y de los sistemas centrales por archivo (con el RU como clave) y no los
   duplica; la correspondencia es de AYNI BPM.
 - **Corrección de la evaluación:** el mantenimiento periódico **ya corre en un hilo aparte** (`main._mantenimiento`); lo
-  único que depende de la petición es que alguien entre. Con la máquina de Fly.io que se apaga sola eso es razonable y no
-  se cambia.
+  único que depende de la petición es que alguien entre. Entonces pareció razonable y no se cambió.
 
 ### Etapa 1 (hecha, 14-nov-2026): rendimiento y lecturas sin efectos
 **Resultado** (base del manual con `--inflar`): `/estudiantes` pasó de 867 ms y 2,3 MB a 34 ms y 71 KB; acceso abierto, de
@@ -4648,9 +4633,7 @@ sin recibir los planes, el marco de calidad ni la marca de Matemática. El dise�
   - **Lo que no se tocó:** los comentarios y la documentación del código que cuentan de dónde viene una regla
     («Política de Calidad de la UMSA», PLAN §…), y `PLAN.md`, que es la historia de las decisiones de la Carrera.
 - **I5 (hecha, 17-nov-2026): instalación desde cero.** `docs/despliegue.md` §3 explica cómo armar la instancia de una
-  unidad y crear la base con ella; `instancias/README.md` describe las dos del repositorio; en el contenedor,
-  `scripts/iniciar.sh` carga la instancia en el primer arranque si no hay base ni réplica y `PORTAL_INSTANCIA` está
-  definida. `tests/test_instancia.py` instala la de ejemplo desde cero y recorre el sistema.
+  unidad y crear la base con ella; `instancias/README.md` describe las dos del repositorio. `tests/test_instancia.py` instala la de ejemplo desde cero y recorre el sistema.
 - **`instancias/cmat` fuera del repositorio público (decisión del 17-nov-2026).** Está en `.gitignore` (solo se versionan
   `instancias/ejemplo` y `instancias/README.md`) y vive en el equipo de desarrollo. Consecuencias: (1) con la instancia
   de ejemplo, de ~1.130 pruebas pasan 746 y se omiten ~390 que dependen de los datos de Matemática
@@ -5022,18 +5005,17 @@ sin historial (como la decisión 2 de las fichas de docentes). Decisión del age
 vínculo vigente con la Carrera, los mismos de `/api/v1/docentes`, para enlazar con su ficha y para que un auxiliar que es
 estudiante no aparezca con su nombre en la web.
 
-## §77 Puesta en producción en tau.cmat.umsa.bo (15-dic-2026)
-Auditoría del repositorio y preparación para publicar en `https://tau.cmat.umsa.bo` (`docs/despliegue-umsa.md`). Cambios: el
+## §77 Puesta en producción (15-dic-2026)
+Auditoría del repositorio y preparación para publicar. Cambios: el
 `Message-ID` de los correos usa el dominio de `TAU_URL`; `TAU_SMTP_SSL` (TLS implícito); aviso al arrancar de una
-configuración de producción incompleta (`config.problemas_produccion`); `FORWARDED_ALLOW_IPS` configurable en `iniciar.sh`.
+configuración de producción incompleta (`config.problemas_produccion`); `FORWARDED_ALLOW_IPS` configurable.
 **Correos `@fcpn.edu.bo` y `@umsa.bo`** (decisión del usuario, 15-dic-2026): el principal es `@fcpn.edu.bo`; cada persona puede
 agregar ella misma **un correo alterno** (`@umsa.bo`) en «Mis correos» (`/mis-correos`, migración **0018**, `app/comun/correo_alterno.py`).
 Solo vale tras abrir el enlace que se envía a esa dirección; con cualquiera de los dos se ingresa y se recupera la contraseña, y los
 avisos salen al principal. Los fallos de ingreso se cuentan por cuenta. `TAU_DOMINIO_PRINCIPAL` (vacío por omisión) exige el dominio
 en el alta de cuentas (formulario y CSV). Decisión del agente, a confirmar: uno por persona, sin límite de dominio del alterno, y los
 estudiantes quedan fuera. El remitente
-no puede ser de esos dominios (DMARC `p=reject`): sale de `tau.cmat.umsa.bo` con su SPF/DKIM/DMARC, o por el relé de Google.
-Pendiente de la DTIC: registro DNS de `tau.cmat.umsa.bo` y del correo saliente.
+debe ser de un dominio cuyo SPF, DKIM y DMARC admitan al servidor que envía.
 
 ## 78. Menos carga cognitiva para cada usuario (23-dic-2026)
 Pedido del usuario: analizar la experiencia, reducir la sobrecarga de quien tiene cuenta y de los estudiantes (que ingresan sin
@@ -5066,3 +5048,9 @@ las pruebas de navegador, en computadora y teléfono, contando lo que cada quien
 **Decisiones del agente, a confirmar por el usuario:** (1) los grupos plegados por omisión y el límite de 12 enlaces; (2) los
 nombres «Participar» y «Ayuda» y qué va en cada grupo; (3) «Inicio» en lugar de «Mi seguimiento»; (4) el consentimiento por
 preguntas: conviene que la Dirección de Carrera lo lea, aunque no cambia lo que dice.
+
+## §79 Despliegue genérico y auditoría del stack (28-dic-2026)
+Decisión del usuario: el repositorio público solo trae información genérica de despliegue (servidor Linux, uv, uvicorn,
+systemd y un proxy con HTTPS; `docs/despliegue.md`). Lo propio de una instalación concreta (proveedor, imágenes, dominio,
+correo) no se versiona. La auditoría del mismo día corrigió además la documentación atrasada y puso un límite al tamaño
+descomprimido de las plantillas XLSX. El historial de git no se reescribió.

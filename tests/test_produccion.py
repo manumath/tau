@@ -5,7 +5,7 @@ from app.comun import config, correo
 
 
 def _produccion(monkeypatch, **valores):
-    base = dict(HTTPS_ONLY=True, URL_BASE="https://tau.cmat.umsa.bo", SECRET_KEY="x" * 64, CORREO_MODO="smtp",
+    base = dict(HTTPS_ONLY=True, URL_BASE="https://tau.universidad.example", SECRET_KEY="x" * 64, CORREO_MODO="smtp",
                 CORREO_REMITENTE="TAU <tau@umsa.bo>", SMTP_HOST="smtp.umsa.bo", SMTP_USUARIO="tau", SMTP_STARTTLS=True,
                 SMTP_SSL=False)
     for k, v in {**base, **valores}.items():
@@ -34,9 +34,9 @@ def test_avisa_de_smtp_sin_cifrar(monkeypatch):
 
 
 def test_dominio_del_message_id(monkeypatch):
-    monkeypatch.setattr(config, "URL_BASE", "https://tau.cmat.umsa.bo")
-    assert config.dominio_url() == "tau.cmat.umsa.bo"
-    assert correo.mensaje("a@umsa.bo", "x", "y")["Message-ID"].endswith("@tau.cmat.umsa.bo>")
+    monkeypatch.setattr(config, "URL_BASE", "https://tau.universidad.example")
+    assert config.dominio_url() == "tau.universidad.example"
+    assert correo.mensaje("a@umsa.bo", "x", "y")["Message-ID"].endswith("@tau.universidad.example>")
 
 
 def test_smtp_ssl_no_usa_starttls(monkeypatch):

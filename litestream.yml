@@ -1,5 +1,6 @@
-# Replicación continua de la base SQLite (Litestream 0.5). La usa scripts/iniciar.sh solo si
-# está definida LITESTREAM_REPLICA_URL; en Fly.io, iniciar.sh la arma desde BUCKET_NAME (Tigris).
+# Replicación continua de la base SQLite (Litestream 0.5), opcional (docs/despliegue.md §7):
+#   litestream replicate -config litestream.yml
+# Usa TAU_DB y LITESTREAM_REPLICA_URL.
 # Las credenciales se leen de AWS_ACCESS_KEY_ID y AWS_SECRET_ACCESS_KEY.
 dbs:
   - path: ${TAU_DB}

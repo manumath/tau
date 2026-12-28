@@ -2,7 +2,7 @@
 # revisión de código (ruff) y las pruebas.
 #
 # Con la instancia de ejemplo (la de Matemática no está en el repositorio público, PLAN §74) se omiten las pruebas que
-# dependen de sus datos (tests/requieren_cmat.txt, ~390 de ~1.130) y los flujos en Chrome, que usan esos mismos datos:
+# dependen de sus datos (tests/requieren_cmat.txt) y los flujos en Chrome, que usan esos mismos datos:
 # aquí corre la parte de las pruebas que no los necesita. La batería completa corre en el equipo de desarrollo.
 #
 # Las acciones van fijadas por hash de commit (no por etiqueta, que puede moverse): el repositorio es
@@ -24,7 +24,7 @@ concurrency:
 jobs:
   pruebas:
     runs-on: ubuntu-latest
-    # ~1.100 pruebas: unos 14 minutos en un equipo de desarrollo y bastante más en el runner (15-nov-2026).
+    # Margen amplio: con la instancia de ejemplo tarda unos 5 minutos (dic-2026).
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -33,7 +33,7 @@ jobs:
 
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
         with:
-          version: "0.13.7"
+          version: "0.14.0"
           python-version: "3.13"
           enable-cache: true
 

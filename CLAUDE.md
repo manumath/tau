@@ -8,7 +8,7 @@ de Aseguramiento de la Calidad (SIAC) de la Carrera. Nació como «Portal de Inv
 
 Léase con: [README.md](README.md) (estructura, configuración, convenciones HTMX y seguridad),
 [PLAN.md](PLAN.md) (diseño, reglas de negocio y **todas las decisiones del instituto con fecha**;
-las secciones van en orden cronológico y §73 es la vigente; las primeras, como §5 y §7, describen el estado inicial), [docs/guia-de-uso.md](docs/guia-de-uso.md),
+las secciones van en orden cronológico y la última es la vigente; las primeras, como §5 y §7, describen el estado inicial), [docs/guia-de-uso.md](docs/guia-de-uso.md),
 [docs/mantenimiento.md](docs/mantenimiento.md), [docs/piloto.md](docs/piloto.md) y [docs/gobernanza.md](docs/gobernanza.md).
 
 ## Idioma y tono
@@ -25,16 +25,17 @@ la fase 0): no proponga Django, PostgreSQL ni SPA salvo que el usuario lo pida.
 
 ```bash
 uv run python main.py                 # servidor de desarrollo (puerto 5001, lo suele tener abierto el usuario)
-uv run pytest -q                      # ~1.270 pruebas, cada una con base temporal (copia de una plantilla ya migrada)
-uv run pytest -q --navegador          # + ~50 flujos en Chrome (Playwright); todo junto, unos 7 minutos
+uv run pytest -q                      # ~1.300 pruebas, cada una con base temporal (copia de una plantilla ya migrada)
+uv run pytest -q --navegador          # + los flujos en Chrome (Playwright); todo junto, unos 8 minutos
 uvx ruff check app scripts tests main.py   # reglas en pyproject.toml; debe quedar sin avisos
 scripts/estilos.sh                    # recompilar Tailwind tras usar una clase nueva
 TAU_DB=/ruta/tmp.db uv run python scripts/seed.py   # base de ejemplo aparte
 uv run python scripts/medir.py [--inflar] [--escrituras]   # rendimiento y escrituras en las lecturas (unos minutos)
 ```
 
-GitHub Actions (`.github/workflows/pruebas.yml`) corre ruff y `pytest --navegador` en cada push a `main`: una prueba
-que solo pasa en este equipo (logos originales, `.herramientas/`, `data/`) falla allí. Las versiones de uv y ruff y
+GitHub Actions (`.github/workflows/pruebas.yml`) corre ruff y `pytest --navegador` en cada push a `main`, con la instancia
+de ejemplo: **omite las pruebas de `instancias/cmat` y los flujos en Chrome**, así que la batería completa solo corre en
+este equipo. Una prueba que solo pasa aquí (logos originales, `.herramientas/`, `data/`) falla allí. Las versiones de uv y ruff y
 las acciones (por hash) están fijadas ahí; al cambiarlas, ver `docs/mantenimiento.md` §5.2.
 
 ## Estructura
@@ -224,6 +225,8 @@ las acciones (por hash) están fijadas ahí; al cambiarlas, ver `docs/mantenimie
 - **Ningún GET escribe** (salvo el registro que la regla pide) y las listas largas van de 50 en 50 (`registros.cargar_mas`);
   `scripts/medir.py --escrituras` y `--inflar` lo revisan (`docs/mantenimiento.md` §5.11).
 
+- **Despliegue (PLAN §79):** el repositorio solo trae información genérica (`docs/despliegue.md`). Proveedor, imágenes,
+  dominio y correo de una instalación no se versionan: en este equipo están en `instancias/cmat/despliegue/`.
 - **Archivos junto a la base:** toda carpeta nueva bajo `db.dir_datos()` (hoy `fotos`, `fotos_egresados`, `adjuntos`, `evidencias`) se agrega
   a `ARCHIVOS` de `scripts/paquete.py` con su tabla y columna, o se pierde al respaldar o mudarse (las evidencias faltaron
   hasta el 15-nov-2026); `tests/test_paquete.py` lo vigila.

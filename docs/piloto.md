@@ -30,7 +30,7 @@ Ningún dato real entra al repositorio: se cargan solo en el servidor del piloto
 | Categoría, vínculo y carga horaria | Administración → Usuarios → vínculo | Dirección de Carrera |
 | Plan de estudios vigente | Docencia → Planes de estudio | Dirección de Carrera y Coordinación académica |
 | Gestión en curso y oferta | Docencia → Gestiones y oferta | Coordinación académica (la activa la Dirección de Carrera) |
-| Plan de mejora 2026–2030 | Calidad → Plan de mejora → Cargar CSV (`datos/calidad/plan-de-mejora-2026-2030.csv`) | Dirección de Carrera |
+| Plan de mejora 2026–2030 | Calidad → Plan de mejora → Cargar CSV (`calidad/plan-de-mejora.csv` de la instancia) | Dirección de Carrera |
 | Cohortes de estudiantes | Estudiantes → Cohortes → Cargar CSV (Seguimiento Académico) | Gestión de datos |
 | Vacantes y rendimiento por asignatura | Cohortes → Vacantes / Rendimiento | Dirección de Carrera y Gestión de datos |
 

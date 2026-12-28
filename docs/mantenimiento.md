@@ -8,8 +8,9 @@ Otros documentos:
 
 - `README.md`: qué hace el sistema, estructura de archivos, configuración (`TAU_*`) y convenciones.
 - `PLAN.md`: las decisiones y el porqué de cada regla, por sección y en orden cronológico (p. ej., 12 filiación,
-  14 revistas, 57 aseguramiento de la calidad, 65 planes de estudio, 66 gestiones, 72 consolidación y piloto, la vigente).
-- `docs/despliegue.md` y `docs/despliegue-fly.md`: instalación en un servidor propio o en Fly.io.
+  14 revistas, 57 aseguramiento de la calidad, 65 planes de estudio, 66 gestiones, 72 consolidación y piloto; la última
+  sección es la vigente).
+- `docs/despliegue.md`: instalación en un servidor propio.
 - `docs/importaciones.md`: todas las cargas de datos, sus claves de unión y el orden de carga.
 - `docs/guia-de-uso.md`: el sistema visto por cada rol; el manual ilustrado es de cada instancia, no del repositorio (5.10).
 - `docs/piloto.md` y `docs/gobernanza.md`: el piloto con usuarios reales y lo que se acuerda fuera del código.
@@ -26,8 +27,8 @@ Google Chrome (solo para las pruebas en navegador).
 uv sync                                   # dependencias, incluidas las de desarrollo
 uv run python scripts/seed.py             # base de ejemplo en data/tau.db, con cuentas de demostración
 uv run python main.py                     # http://127.0.0.1:5001
-uv run pytest                             # ~1.060 pruebas, unos 10 minutos
-uv run pytest --navegador                 # además, ~50 flujos en Chrome (tests/navegador), unos 3 minutos más
+uv run pytest                             # toda la batería sin navegador
+uv run pytest --navegador                 # además, los flujos en Chrome (tests/navegador); en total unos 8 minutos
 ```
 
 `scripts/seed.py` imprime las cuentas de demostración y su contraseña temporal. Es idempotente:
@@ -74,7 +75,8 @@ navegador ──HTML──▶ htmx (static/vendor) ──petición──▶ uvic
   |---|---|
   | `app/comun` | Configuración, base de datos, cuentas, seguridad, roles y permisos, correo, avisos, personas, vínculos, privacidad, piloto, componentes de interfaz y recursos estáticos |
   | `app/investigacion` | Perfiles, producción, actividades, proyectos, propuestas institucionales, revistas, OpenAlex, líneas, servicios del investigador (PLAN §69) |
-  | `app/calidad` | Aseguramiento de la Calidad (PLAN §57 y §72): memoria, CV e informes, informe de I+D+i, marco, indicadores, evidencias, autoevaluación, plan de mejora con actividades y cortes, ficha estadística, calidad de datos |
+  | `app/informes` | Informes de investigación (PLAN §73): memoria, informe de I+D+i, CV, informes programados y calidad de datos |
+  | `app/calidad` | Aseguramiento de la Calidad (PLAN §57 y §72): marco, indicadores, evidencias, autoevaluación, plan de mejora con actividades y cortes, ficha estadística, normativa |
   | `app/academico` | Docencia y currículo: planes y su ciclo de vida (PLAN §65), gestiones y su ciclo de vida (§66), oferta, asignación, carga horaria y servicios del docente (§68) |
   | `app/estudiantil` | Seguimiento estudiantil (PLAN §49 y §67): cohortes, rendimiento, actividad estudiantil, encuestas, tutoría, portal y servicios del estudiante |
   | `app/egresados` | Egresados (PLAN §50): titulación, seguimiento a los 6 meses, 1, 3 y 5 años, directorio, empleadores e indicadores |
@@ -94,16 +96,13 @@ navegador ──HTML──▶ htmx (static/vendor) ──petición──▶ uvic
   | ¿Con qué unidad está vinculada una persona? | `app/comun/vinculos.py` (siempre con `unidad`; sin ella, el IIMAT), `app/comun/unidades.py` |
   | ¿Quién puede hacer qué? | `ROLES` y `ACCIONES` en `app/comun/permisos.py`; se decide con `puede(usuario, accion, unidad)` |
   | ¿Qué rutas son públicas? | `RUTAS_PUBLICAS` en `app/comun/auth.py` |
-  | ¿Qué cifras lleva la memoria o el informe de I+D+i? | `app/calidad/informes.py`, `app/calidad/anexo.py` |
+  | ¿Qué cifras lleva la memoria o el informe de I+D+i? | `app/informes/informes.py`, `app/informes/anexo.py` |
 
-- **Tareas periódicas:** no hay programador de tareas. Cada 5 minutos, a lo más, una petición lanza
-  el mantenimiento (`_mantenimiento` en `main.py`) **en un hilo aparte**, que no demora esa petición.
-  Un candado impide que corran dos a la vez, y cada tarea decide si le toca (`_correr_mantenimiento` en `main.py`):
-  reintentos de la cola de correo, vigencias y recordatorios de los proyectos institucionales, informes programados,
-  invitaciones del seguimiento de egresados, cifras «a hoy» de los indicadores (una vez al día), avisos de plazo del
-  plan de mejora y de sus cortes, y recordatorios a los tribunales de grado. El resumen semanal de avisos lo envía el
-  mantenimiento de los proyectos (`notificaciones.resumen_semanal`). Un error se registra en `tau.log` y no corta la
-  petición.
+- **Tareas periódicas:** un hilo propio (`_reloj` en `main.py`) arranca con el servidor y cada 5 minutos lanza el
+  mantenimiento en otro hilo, haya visitas o no. Un candado impide que corran dos a la vez, y cada tarea decide si le toca.
+  Primero reintenta la cola de correo; las demás las aporta cada módulo activo (`mantenimiento` en su `aportes.py`):
+  vigencias y recordatorios de proyectos, informes programados, seguimiento de egresados, indicadores, avisos de plazo del
+  plan de mejora y recordatorios a los tribunales de grado. Un error se registra en `tau.log` y no detiene el reloj.
 - **Una conexión a SQLite por hilo** (`get_db()` en `app/comun/db.py`). Las rutas síncronas corren en
   un pool de hilos: con una conexión compartida, la transacción de una petición incluía las escrituras
   de otra, que se perdían si la primera se revertía (PLAN §56). En WAL las lecturas no esperan y las
@@ -155,7 +154,7 @@ solas al arrancar el sistema.
 
 ### 4.2 Agregar una pantalla o una ruta
 
-1. Elija el paquete (`comun`, `investigacion`, `calidad`, `academico`, `estudiantil`, `egresados`, `servicios` o `ia`) y el archivo de
+1. Elija el paquete (`comun`, `investigacion`, `informes`, `calidad`, `academico`, `estudiantil`, `egresados`, `servicios` o `ia`) y el archivo de
    `rutas/`; si es un área nueva, un archivo nuevo con `rt = APIRouter()`, y regístrelo en la tupla
    de routers de `create_app` en `main.py`.
 2. **Orden:** una ruta literal que choca con una variable (`/productos/nuevo` frente a
@@ -175,7 +174,7 @@ solas al arrancar el sistema.
 ### 4.3 Agregar un campo a un registro
 
 Migración (4.1) → validación en el módulo (`validar`/`preparar`) → formulario y ficha en la ruta →
-exportaciones e informes que deban mostrarlo (`app/calidad/informes.py`) → prueba.
+exportaciones e informes que deban mostrarlo (`app/informes/informes.py`) → prueba.
 
 ### 4.4 Estilos: una clase de Tailwind nueva
 
@@ -229,23 +228,10 @@ latino en woff2, de `@fontsource/…`, con su licencia OFL al lado) tienen versi
 Las URL llevan una huella del contenido (`?v=…`): los navegadores toman la versión nueva sin
 vaciar caché.
 
-### 4.6 Actualizar Litestream (imagen Docker)
-
-El `Dockerfile` descarga Litestream y verifica su SHA-256: si no coincide, la construcción falla. Para una versión
-nueva, cambie las tres líneas `ARG LITESTREAM_*` con los valores de su `checksums.txt`:
-
-```sh
-gh release download vX.Y.Z --repo benbjohnson/litestream --pattern checksums.txt --output - \
-  | grep -E 'linux-(x86_64|arm64)\.tar\.gz$'
-```
-
-Lea antes las notas de la versión.
-
-### 4.7 Actualizar dependencias de Python
+### 4.6 Actualizar dependencias de Python
 
 FastHTML y MonsterUI están en versiones 0.x/1.0: pueden cambiar su API entre versiones menores.
-`uv.lock` fija las versiones exactas; hoy: python-fasthtml 0.14.13, monsterui 1.0.47, fastlite
-0.2.4, fastmigrate 0.5.3, starlette 1.7.0, uvicorn 0.53.0.
+`uv.lock` fija las versiones exactas (`uv tree --depth 1 --outdated` muestra cuáles hay más nuevas).
 
 Política:
 
@@ -277,13 +263,14 @@ Política:
 
 ### 5.1 Desplegar una versión nueva
 
-`docs/despliegue.md`, sección 8 (servidor propio) o `docs/despliegue-fly.md` (Fly.io). En corto:
-respaldar, actualizar el código, `uv sync --no-dev`, reiniciar. Las migraciones se aplican al arrancar.
+`docs/despliegue.md`, sección 8. En corto:
+respaldar, actualizar el código, `uv sync --frozen --no-dev`, reiniciar. Las migraciones se aplican al arrancar.
 
 ### 5.2 Integración continua
 
-`.github/workflows/pruebas.yml` corre ruff y todas las pruebas (con navegador) en cada push a `main` y en
-cada pull request. Si queda en rojo, el detalle está en la pestaña «Actions» del repositorio; corrija y vuelva a
+`.github/workflows/pruebas.yml` corre ruff y pytest en cada push a `main` y en cada pull request, con la instancia de
+ejemplo: omite las pruebas que dependen de la de Matemática, incluidos los flujos en navegador. Antes de desplegar o de
+aceptar una actualización de dependencias, corra la batería completa en el equipo de desarrollo. Si queda en rojo, el detalle está en la pestaña «Actions» del repositorio; corrija y vuelva a
 hacer push (no desactive la prueba). Para actualizar algo fijado en el workflow:
 
 - **Acciones** (`actions/checkout`, `astral-sh/setup-uv`): van por hash de commit, porque una etiqueta se puede
@@ -360,7 +347,7 @@ En modo `smtp` los correos pasan por una **cola persistente** (`correo_pendiente
 - Al enviarse (o descartarse), la fila se borra: no queda historial de mensajes, que llevan enlaces personales.
 - Para ver qué espera: `sqlite3 data/tau.db "SELECT id, para, asunto, intentos, proximo_intento, ultimo_error
   FROM correo_pendiente"`. Para reenviar ya uno detenido: ponga `proximo_intento` en el pasado y espere la próxima
-  revisión (cada 5 minutos, mientras alguien use el sistema).
+  revisión (cada 5 minutos).
 
 ### 5.6 Registros y errores
 
@@ -375,8 +362,8 @@ En modo `smtp` los correos pasan por una **cola persistente** (`correo_pendiente
   `grep a1b2c3 data/registros/tau.log*`.
 - **Aviso por correo:** con `TAU_AVISO_ERRORES=sistemas@…`, cada error avisa por correo, a lo más uno
   cada 15 minutos (los demás quedan solo en el registro).
-- **Salud:** `GET /salud` responde `ok` si la base contesta (503 si no); lo usa el chequeo de Fly.io.
-- Arranque con `uvicorn … --no-access-log` (ya en `scripts/iniciar.sh` y en el servicio de
+- **Salud:** `GET /salud` responde `ok` si la base contesta (503 si no); úselo en el monitoreo del servidor.
+- Arranque con `uvicorn … --no-access-log` (ya en el servicio de
   `docs/despliegue.md`): el registro de uvicorn duplicaría cada línea y anotaría la consulta.
 
 ### 5.7 El repositorio público

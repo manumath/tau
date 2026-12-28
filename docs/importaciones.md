@@ -1,7 +1,7 @@
 # Procesos de importación de datos de TAU
 
 Informe del 9-nov-2026, al día al 15-nov-2026 (cargas 17 a 20). Reúne todas las vías por las que entran datos en bloque al sistema: archivos que sube el
-personal, consultas a servicios bibliográficos externos y cargas iniciales que hacen las migraciones. Para cada una se
+personal, consultas a servicios bibliográficos externos y la carga inicial de la instancia (`scripts/instalar.py`, PLAN §74). Para cada una se
 indica qué hace, qué campos lee, dónde guarda y con qué clave se une a lo que ya existe. Al final hay un mapa de
 dependencias y el orden de carga recomendado.
 
@@ -15,12 +15,12 @@ un solo registro ni el seed de ejemplo (`scripts/seed.py`).
 | 1 | Cuentas | CSV | Administración del sistema (`administrar_cuentas`) | `/admin/usuarios/importar` | Agrega (omite las que existen) | `usuario`, `investigador`, `vinculo` |
 | 2 | Historial de vínculos | CSV de RR. HH. | Dirección de Carrera (`gestionar_vinculos`) | `/admin/usuarios/historial` | **Reemplaza** el historial de cada persona del archivo | `vinculo` |
 | 3 | Grados académicos | CSV | Direcciones, Gestión de datos (`gestionar_fichas`) | `/admin/usuarios/importar-grados` | Agrega (omite repetidos) | `grado_academico` |
-| 4 | Planes de estudio | CSV en `datos/planes/` | Migración 0028 | (sin pantalla) | Crea los planes que faltan | `programa`, `plan_estudios`, `asignatura`, `plan_asignatura`, `requisito`, `observacion_plan` |
-| 5 | Líneas formativas | CSV en `datos/planes/` | Migración 0063 | (sin pantalla) | Actualiza | `asignatura` |
+| 4 | Planes de estudio | CSV en `planes/` de la instancia | TI, por consola (`scripts/instalar.py`) | (sin pantalla) | Crea los planes que faltan | `programa`, `plan_estudios`, `asignatura`, `plan_asignatura`, `requisito`, `observacion_plan` |
+| 5 | Líneas formativas | CSV en `planes/` de la instancia | TI, por consola (`scripts/instalar.py`) | (sin pantalla) | Actualiza | `asignatura` |
 | 6 | Oferta de gestiones pasadas | CSV | Dirección de Carrera, Coordinación (`gestionar_oferta`) | `/docencia/oferta/importar` | **Reemplaza** la oferta de cada gestión del archivo | `gestion_academica`, `oferta`, `oferta_docente` |
 | 7 | Cohortes de estudiantes | CSV de Seguimiento Académico | Dirección de Carrera, Gestión de datos (`gestionar_cohortes`) | `/docencia/cohortes/importar` | Crea o actualiza (por RU) | `persona_externa`, `estudiante` |
 | 8 | Capacitaciones | CSV | Dirección de Carrera, Gestión de datos (`registrar_capacitacion`) | `/calidad/capacitacion/importar` | Agrega (omite repetidas) | `capacitacion` |
-| 9 | Marco de calidad | CSV en `datos/calidad/marco-carrera/` | Migración 0051 | (sin pantalla) | Crea la versión si no existe | `marco_calidad`, `nivel_escala`, `atributo_calidad`, `dimension_calidad`, `criterio_calidad`, `indicador_calidad`, `indicador_atributo` |
+| 9 | Marco de calidad | CSV en `calidad/marco-carrera/` de la instancia | TI, por consola (`scripts/instalar.py`) | (sin pantalla) | Crea la versión si no existe | `marco_calidad`, `nivel_escala`, `atributo_calidad`, `dimension_calidad`, `criterio_calidad`, `indicador_calidad`, `indicador_atributo` |
 | 10 | Catálogo de revistas | CSV | Dirección del Instituto (`gestionar_catalogos`) | `/admin/revistas/importar` | Crea o completa (sin borrar) | `revista`, `revista_indice` |
 | 11 | Producto por DOI o arXiv | Crossref, arXiv, zbMATH Open | Cada investigador | `/productos/importar` | Prellena el formulario; guarda el investigador | `producto`, `producto_autor`, `producto_msc`, `persona_externa`, `revista` |
 | 12 | BibTeX | Archivo `.bib` | Cada investigador | `/productos/importar-bibtex` | Crea las entradas elegidas | `producto`, `producto_autor`, `persona_externa` |
@@ -28,10 +28,10 @@ un solo registro ni el seed de ejemplo (`scripts/seed.py`).
 | 14 | Citas desde OpenAlex | OpenAlex (por DOI) | Dirección del Instituto (`actualizar_citas`) | `/informes/citas/actualizar` | Actualiza | `producto` (`citas`, `openalex_id`) |
 | 15 | Correspondencia de la ficha estadística | XLSX ajeno + CSV | Quien ve el marco (`ver_marco_calidad`) | `/calidad/ficha/plantilla` | No guarda: devuelve el XLSX lleno | (ninguna) |
 | 16 | Paquete completo | `.tar.gz` | TI, por consola, con el sistema detenido | `scripts/paquete.py importar` | Reemplaza toda la instalación | Toda la base, fotos, adjuntos y evidencias |
-| 17 | Plan de mejora | CSV (`datos/calidad/plan-de-mejora-2026-2030.csv`) | Dirección de Carrera (`gestionar_plan_mejora`) | `/calidad/mejora/importar` | Agrega las acciones cuyo código no existe | `accion_mejora`, `actividad_mejora` |
+| 17 | Plan de mejora | CSV (`calidad/plan-de-mejora.csv` de la instancia) | Dirección de Carrera (`gestionar_plan_mejora`) | `/calidad/mejora/importar` | Agrega las acciones cuyo código no existe | `accion_mejora`, `actividad_mejora` |
 | 18 | Rendimiento por asignatura | CSV agregado de Seguimiento Académico | Dirección de Carrera, Gestión de datos (`gestionar_cohortes`) | `/docencia/cohortes/rendimiento/importar` | Crea o **reemplaza** por asignatura y gestión | `rendimiento_asignatura` |
 | 19 | Lista de curso | CSV de Kardex | Dirección de Carrera, Coordinación (`gestionar_oferta`) | `/docencia/listas` | **Reemplaza** la copia de cada paralelo del archivo; se borra al concluir la gestión | `lista_curso` |
-| 20 | Malla de un plan en elaboración | CSV (mismo formato que `datos/planes/`) | Dirección de Carrera, Coordinación (`elaborar_planes`) | `/docencia/planes/{id}/malla/importar` | **Reemplaza** la malla del plan | `plan_asignatura`, `asignatura`, `requisito` |
+| 20 | Malla de un plan en elaboración | CSV (mismo formato que `planes/` de la instancia) | Dirección de Carrera, Coordinación (`elaborar_planes`) | `/docencia/planes/{id}/malla/importar` | **Reemplaza** la malla del plan | `plan_asignatura`, `asignatura`, `requisito` |
 
 Las vacantes de admisión (`/docencia/cohortes/vacantes`) se registran a mano, una por admisión, y no son una carga: los
 admitidos salen de las cohortes (proceso 7).
@@ -55,8 +55,8 @@ Las cargas por pantalla (1–3, 6–8, 10 y 17–19) siguen el mismo patrón, de
   `cargar_plan_mejora`, `cargar_rendimiento`, `cargar_listas`, `importar_malla_plan`). Los grados se auditan uno por uno
   (`agregar_grado`).
 
-Las cargas que hacen las migraciones (4, 5 y 9) usan solo la conexión que reciben (`execute`/`fetchall`), porque
-fastmigrate las corre en un proceso aparte, sin la aplicación.
+Las cargas de la instancia (4, 5 y 9) usan solo la conexión que reciben (`execute`/`fetchall`): `app/instalacion.py` abre una
+propia, antes de que la aplicación use la base.
 
 ## 3. Detalle de cada proceso
 
@@ -118,11 +118,11 @@ Completa las fichas académicas que se usan en el cuerpo académico y en los ind
   volver a subir el archivo no duplica nada.
 - **Límite:** 2000 filas.
 
-### 3.4 Planes de estudio (`app/academico/importar_planes.py`, migración 0028)
+### 3.4 Planes de estudio (`app/academico/importar_planes.py`, `instalar.py`)
 
-Carga los planes 2017, transcritos de los PDF oficiales, sin corregir nada. Lo que no cuadra queda registrado en
-`observacion_plan` para que la Dirección Académica lo revise. El formato está en `datos/planes/README.md`. Un plan
-nuevo ya no necesita una migración: se crea en pantalla dentro de una reforma curricular y su malla se arma a mano o
+Carga los planes de la instancia tal como vienen, sin corregir nada. Lo que no cuadra queda registrado en
+`observacion_plan` para que la Dirección Académica lo revise. El formato está en `instancias/ejemplo/planes/README.md`. Un plan
+nuevo no necesita volver a instalar: se crea en pantalla dentro de una reforma curricular y su malla se arma a mano o
 con el mismo CSV (proceso 20).
 
 **`planes.csv`** (un plan por fila) → `programa` y `plan_estudios`:
@@ -145,7 +145,7 @@ con el mismo CSV (proceso 20).
 - **Inconsistencias que se detectan solas:** nombres distintos para una sigla, asignaturas repetidas en un plan,
   requisitos que no figuran en el plan y totales distintos de los declarados.
 
-### 3.5 Líneas formativas (`importar_planes.cargar_lineas_formativas`, migración 0063)
+### 3.5 Líneas formativas (`importar_planes.cargar_lineas_formativas`, `instalar.py`)
 
 **`lineas-formativas.csv`**: `sigla`, `linea_formativa`, `area`, `linea` → `asignatura.linea_formativa`, `area_id` y
 `linea_id`. El área y la línea de investigación se buscan por nombre, sin distinguir mayúsculas. Si falta el área, se
@@ -229,9 +229,9 @@ Carga la formación continua del cuerpo académico, que alimenta los indicadores
   término se omite.
 - **Límite:** 2000 filas.
 
-### 3.9 Marco de calidad (`app/calidad/marco_csv.py`, migración 0051)
+### 3.9 Marco de calidad (`app/calidad/marco_csv.py`, `instalar.py`)
 
-Carga una vez el borrador del marco del SIAC. Después se edita en la pantalla, que lo exporta a XLSX con las mismas
+Carga una vez el marco de calidad de la instancia. Después se edita en la pantalla, que lo exporta a XLSX con las mismas
 columnas (`COLUMNAS`), para poder volver a cargarlo.
 
 | Archivo | Campos | Destino |
@@ -453,7 +453,8 @@ flowchart LR
 
 ### 4.3 Orden de carga recomendado en una instalación nueva
 
-Las migraciones ya cargan los planes, las líneas formativas y el marco (procesos 4, 5 y 9). Después:
+Primero `scripts/instalar.py` con su instancia, sobre una base sin cuentas (unidades, catálogos y procesos 4, 5 y 9), y
+`scripts/crear_admin.py`. Después:
 
 1. **Cuentas** (1): sin ellas fallan los procesos 2, 3, 6 y 8.
 2. **Historial de vínculos** (2): define quién es titular y quién tiene vínculo, que es lo que revisan los procesos 6 y 8.
@@ -487,7 +488,7 @@ Las migraciones ya cargan los planes, las líneas formativas y el marco (proceso
    devuelven nada en ese caso. Es inofensivo, porque la pantalla muestra el error, pero es una inconsistencia.
 3. **Revistas, conteo de filas:** cuenta líneas del archivo en vez de filas con datos, así que las líneas vacías
    intermedias acercan el límite. Es menor.
-4. **Sin pantalla para el marco:** una versión nueva del marco requiere editar los CSV y escribir una migración. Los
-   planes ya tienen la suya desde el 12-nov-2026 (PLAN §65; proceso 20).
+4. **Marco sin carga por pantalla:** `instalar.py` solo crea el marco de la instancia si la base no lo tiene; los cambios
+   posteriores se hacen en la pantalla del marco.
 5. **MSC solo por DOI:** los productos que entran por BibTeX u OpenAlex quedan sin clasificación MSC. Es una decisión
    documentada (PLAN §45); se puede compensar con la sugerencia por área del perfil.

@@ -28,11 +28,10 @@ autores) y con qué licencia se publica.
 
 ## 4. Dónde se alojan los datos de los estudiantes
 
-Hoy el sistema puede alojarse en un servicio en la nube (Fly.io, con réplica en almacenamiento de objetos) o en un
-servidor propio. Hay que verificar qué dice la Política de Tecnologías de la Información y Comunicación de la Universidad
+El sistema puede alojarse en un servidor propio de la Universidad o en uno contratado a un tercero. Hay que verificar qué dice la Política de Tecnologías de la Información y Comunicación de la Universidad
 sobre el alojamiento de datos personales de estudiantes fuera de sus servidores.
 
-- **Alternativa si la política lo exige:** un servidor de la DTIC. TAU ya funciona en un servidor propio
+- **Alternativa si la política lo exige:** un servidor de la DTIC. TAU funciona en un servidor propio
   (`docs/despliegue.md`) y el paquete de datos (`scripts/paquete.py`) permite mudarse sin perder nada.
 - **Estado:** **por verificar** antes de cargar datos reales de estudiantes.
 

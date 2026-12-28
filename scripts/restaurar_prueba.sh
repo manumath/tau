@@ -2,7 +2,7 @@
 # Simulacro de restauración (PLAN §72, etapa 9; docs/mantenimiento.md §5.3): restaura la última copia en una base
 # TEMPORAL, comprueba su integridad y cuenta las filas de cada tabla. Nunca toca la base en uso ni data/tau.db.
 #
-#   scripts/restaurar_prueba.sh                      # réplica de Litestream ($LITESTREAM_REPLICA_URL o $BUCKET_NAME)
+#   scripts/restaurar_prueba.sh                      # réplica de Litestream ($LITESTREAM_REPLICA_URL)
 #   scripts/restaurar_prueba.sh respaldo.tar.gz      # paquete de scripts/paquete.py
 #   scripts/restaurar_prueba.sh copia.db             # copia hecha con sqlite3 ".backup"
 #
@@ -17,9 +17,6 @@ DB="$TMP/tau.db"
 ORIGEN="${1:-}"
 
 if [ -z "$ORIGEN" ]; then
-  if [ -z "${LITESTREAM_REPLICA_URL:-}" ] && [ -n "${BUCKET_NAME:-}" ]; then
-    LITESTREAM_REPLICA_URL="s3://${BUCKET_NAME}/tau.db?endpoint=fly.storage.tigris.dev&region=auto"
-  fi
   if [ -z "${LITESTREAM_REPLICA_URL:-}" ]; then
     echo "Indique un paquete (.tar.gz) o una copia (.db), o defina LITESTREAM_REPLICA_URL." >&2
     exit 2

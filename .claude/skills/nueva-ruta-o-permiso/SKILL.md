@@ -8,7 +8,7 @@ description: Agregar una pantalla, ruta HTMX o acción con permisos en TAU (Fast
 ## Dónde va
 
 - Paquetes: `app/comun` (personas, cuentas, vínculos, roles; **no importa de los demás**),
-  `app/investigacion`, `app/academico`, `app/calidad`, `app/estudiantil`, `app/egresados`, `app/servicios` y `app/ia`. Lógica en el módulo
+  `app/investigacion`, `app/academico`, `app/informes`, `app/calidad`, `app/estudiantil`, `app/egresados`, `app/servicios` y `app/ia`. Lógica en el módulo
   (`app/<paquete>/<tema>.py`), pantallas en `app/<paquete>/rutas/<tema>.py` con `rt = APIRouter()`.
 - **Módulo (PLAN §73):** un archivo de rutas nuevo se agrega a `rutas=` del módulo que corresponde en
   `app/<paquete>/modulo.py`; sin eso la aplicación no arranca («Rutas que ningún módulo declara»). Una acción nueva

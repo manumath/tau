@@ -1,11 +1,13 @@
 # Despliegue en producción
 
-> ¿Sin servidor propio? Vea la alternativa en [Fly.io](despliegue-fly.md). Los datos se pueden
-> mudar después entre una y otra sin perder nada (ver [Mudanzas](#mudanzas-y-mantenimiento)).
-
 Guía para instalar el sistema en un servidor Linux (Ubuntu o Debian) con HTTPS. Supone un dominio,
 por ejemplo `tau.universidad.example`, que ya apunta al servidor, y una cuenta de correo SMTP para
 los envíos.
+
+El sistema necesita un solo proceso y un disco local persistente (SQLite no se comparte entre máquinas), los datos de
+zonas horarias (paquete `tzdata`), salida a Internet para las importaciones y un usuario **sin privilegios** que solo
+pueda escribir en la carpeta de datos. Los datos se pueden mudar de un servidor a otro sin perder nada
+(ver [Mudanzas](#mudanzas-y-mantenimiento)).
 
 ## 1. Código y dependencias
 
@@ -20,7 +22,7 @@ En el servidor:
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
-cd /opt/tau && uv sync --no-dev
+cd /opt/tau && uv sync --frozen --no-dev
 ```
 
 ## 2. Configuración
@@ -87,14 +89,14 @@ en el repositorio público.
 ```bash
 sudo mkdir -p /var/lib/tau && sudo chown TU_USUARIO /var/lib/tau
 cd /opt/tau && set -a && source /etc/tau.env && set +a     # con TAU_INSTANCIA=/ruta/a/su/instancia
-uv run python scripts/instalar.py
-uv run python scripts/crear_admin.py
+uv run --no-dev python scripts/instalar.py
+uv run --no-dev python scripts/crear_admin.py
 ```
 
 `instalar.py` aplica el esquema, carga la instancia y deja activos los módulos de su perfil; sobre una base que ya tiene
 cuentas se niega. `TAU_INSTANCIA` debe quedar en el entorno del servicio: de ahí salen la marca y los parámetros de
-la unidad mientras el sistema corre. En el contenedor (`scripts/iniciar.sh`), si no hay base ni réplica que restaurar y
-`TAU_INSTANCIA` está definida, la carga se hace sola en el primer arranque. **No use `scripts/seed.py` en
+la unidad mientras el sistema corre. Cargue la instancia **antes** de crear el primer administrador: con cuentas ya no se
+puede. **No use `scripts/seed.py` en
 producción:** crea cuentas de demostración con contraseñas públicas.
 
 ### Módulos de la instalación
@@ -111,7 +113,7 @@ Una base **nueva** arranca con el `perfil` de su instancia (o con `TAU_PERFIL`, 
 | `completo` | Todos |
 
 Las siglas y los nombres de las unidades se pueden cambiar después en **Administración → Unidades** (o, sin una cuenta,
-con `uv run python scripts/unidades.py carrera INF "Carrera de Informática"`). De ahí salen los nombres de los
+con `uv run --no-dev python scripts/unidades.py carrera INF "Carrera de Informática"`). De ahí salen los nombres de los
 membretes, las páginas públicas y los correos; `TAU_UNIVERSIDAD`, `TAU_FACULTAD`, `TAU_CARRERA` y
 `TAU_INSTITUTO` solo hacen falta para imponer otro nombre.
 
@@ -132,7 +134,7 @@ After=network.target
 User=TU_USUARIO
 WorkingDirectory=/opt/tau
 EnvironmentFile=/etc/tau.env
-ExecStart=/home/TU_USUARIO/.local/bin/uv run uvicorn main:app --host 127.0.0.1 --port 5001 --no-access-log
+ExecStart=/opt/tau/.venv/bin/uvicorn main:app --host 127.0.0.1 --port 5001 --no-access-log
 Restart=always
 
 [Install]
@@ -150,6 +152,11 @@ el usuario en la página de error). `--no-access-log` evita que uvicorn duplique
 consulta de las búsquedas, que puede traer nombres). Para recibir un correo cuando ocurra un error, defina
 `TAU_AVISO_ERRORES` en `/etc/tau.env`. El chequeo de salud es `GET /salud` (responde `ok` si la base
 contesta).
+
+El servicio usa el `uvicorn` del entorno que dejó `uv sync`: `uv run` sin `--no-dev` volvería a instalar las
+dependencias de desarrollo. uvicorn solo toma la IP real del cliente de un proxy que esté en `127.0.0.1`; si su proxy
+está en otra máquina, agregue a `/etc/tau.env` `FORWARDED_ALLOW_IPS=<IP del proxy>`. Nunca `*` si el puerto se puede
+alcanzar sin pasar por él: cualquiera falsearía su IP y esquivaría el bloqueo de intentos.
 
 Use `uvicorn` directamente: `python main.py` es el modo de desarrollo, con recarga automática.
 Con SQLite basta un proceso; el sistema atiende sin problema a un instituto.
@@ -189,19 +196,25 @@ todo. Por ejemplo, con `crontab -e`, una copia diaria a las 3:00:
 
 `.backup` hace una copia consistente aunque el sistema esté en uso. Guarde los respaldos fuera
 del servidor y compruebe cada semestre que se pueden restaurar con `scripts/restaurar_prueba.sh`
-(`docs/mantenimiento.md` §5.3). Para respaldo continuo, considere [Litestream](https://litestream.io).
+(`docs/mantenimiento.md` §5.3).
+
+**Respaldo continuo (opcional):** [Litestream](https://litestream.io) copia cada cambio de la base a un almacenamiento
+compatible con S3. Instálelo según su documentación (verificando la suma del archivo descargado), defina
+`LITESTREAM_REPLICA_URL` y las credenciales en `/etc/tau.env` y córralo como un servicio aparte, con el mismo usuario:
+`litestream replicate -config /opt/tau/litestream.yml`. Solo replica la base: las carpetas de archivos necesitan la copia
+de arriba.
 
 **Respaldo completo en un solo archivo:** `scripts/paquete.py` junta la base, las fotos, los adjuntos y
 los archivos de las evidencias en un `.tar.gz` con un manifiesto verificable (se puede ejecutar con el sistema en marcha):
 
 ```bash
 cd /opt/tau && set -a && source /etc/tau.env && set +a
-uv run python scripts/paquete.py exportar /respaldos/tau-$(date +%F).tar.gz
+uv run --no-dev python scripts/paquete.py exportar /respaldos/tau-$(date +%F).tar.gz
 ```
 
 ## Mudanzas y mantenimiento
 
-El mismo paquete sirve para trasladar el sistema a otro servidor (o a/desde [Fly.io](despliegue-fly.md)):
+El mismo paquete sirve para trasladar el sistema a otro servidor:
 exportar en el origen, `uv run python scripts/paquete.py importar archivo.tar.gz` en el destino
 (con el sistema detenido). El importador verifica la integridad y los conteos, no borra datos
 existentes (los mueve a `respaldo-previo-…` si se usa `--reemplazar`) y aplica las migraciones
@@ -215,7 +228,7 @@ Quite la variable y reinicie para volver a la normalidad.
 ## 8. Actualizar a una versión nueva
 
 1. Respalde la base (paso 7).
-2. Copie el código nuevo (`git pull` o `rsync`) y ejecute `uv sync --no-dev`.
+2. Copie el código nuevo (`git pull` o `rsync`) y ejecute `uv sync --frozen --no-dev`.
 3. `sudo systemctl restart tau`.
 
 Las migraciones pendientes se aplican solas al arrancar. Nunca edite una migración ya aplicada:

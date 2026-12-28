@@ -89,7 +89,7 @@ SMTP_SSL = os.environ.get("TAU_SMTP_SSL", "0") == "1"
 
 
 def dominio_url() -> str:
-    """El dominio de la dirección pública (TAU_URL), p. ej. «tau.cmat.umsa.bo»; sirve para el Message-ID de los correos."""
+    """El dominio de la dirección pública (TAU_URL), p. ej. «tau.universidad.example»; sirve para el Message-ID de los correos."""
     from urllib.parse import urlsplit
     return urlsplit(URL_BASE).hostname or "tau.local"
 

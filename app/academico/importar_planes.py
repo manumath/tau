@@ -12,7 +12,7 @@ No corrige nada: carga el plan tal como está y registra en `observacion_plan` l
 (totales, requisitos inexistentes, asignaturas repetidas, nombres distintos para una sigla).
 
 Solo usa la conexión que recibe (`execute` y `fetchall`), sin importar el resto de la aplicación:
-así lo llama también la migración 0028, que corre en un proceso aparte.
+así lo llama también la carga de la instancia (app/instalacion.py), con su propia conexión.
 """
 import csv
 from pathlib import Path

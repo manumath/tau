@@ -9,7 +9,7 @@ proyecto, la memoria anual y los informes de calidad. Hecho con [FastHTML](https
 HTMX, MonsterUI y SQLite.
 
 Nació en 2026 como «Portal de Investigación» del IIMAT. Los nombres técnicos son `TAU_*` (variables de entorno),
-`tau.db` (la base), el servicio `tau` y la aplicación `tau` de Fly.io; hasta el 17-nov-2026 llevaban «portal».
+`tau.db` (la base) y el servicio `tau`; hasta el 17-nov-2026 llevaban «portal».
 
 | Documento | Para qué |
 |---|---|
@@ -18,12 +18,10 @@ Nació en 2026 como «Portal de Investigación» del IIMAT. Los nombres técnico
 | [Importaciones](docs/importaciones.md) | Todas las cargas de datos (CSV, DOI, arXiv, BibTeX, OpenAlex): campos, claves de unión y orden de carga |
 | [Mantenimiento](docs/mantenimiento.md) | Para TI: cómo está armado, recetas (migraciones, pantallas, estilos, dependencias), operación y problemas frecuentes |
 | [Despliegue](docs/despliegue.md) | Instalación en un servidor propio, correo, respaldos, mudanzas y actualizaciones |
-| [Producción en tau.cmat.umsa.bo](docs/despliegue-umsa.md) | Auditoría, DNS, correo de `@umsa.bo` y `@fcpn.edu.bo` y lista de verificación |
-| [Despliegue en Fly.io](docs/despliegue-fly.md) | Alternativa sin servidor propio, y cómo mudarse después a uno |
 | [Guía del piloto](docs/piloto.md) | Piloto con usuarios reales: grupos escalonados, datos previos y su responsable, tareas por rol y opiniones. **En pausa desde el 15-nov-2026** |
 | [Gobernanza](docs/gobernanza.md) | Lo que se acuerda fuera del código: exportaciones de la DTIC, titularidad, alojamiento de datos, respaldo |
 | [Decisiones de IA](docs/ia/decisiones.md) | Diseño de la IA con criterio humano: niveles de datos, funciones vedadas, revisión y medición |
-| [PLAN.md](PLAN.md) | Diseño, reglas de negocio, estado y **todas las decisiones con fecha** (la sección 72 es la vigente) |
+| [PLAN.md](PLAN.md) | Diseño, reglas de negocio, estado y **todas las decisiones con fecha** (las secciones van en orden cronológico; la última es la vigente) |
 
 ## Qué hace
 
@@ -68,7 +66,7 @@ Requiere [uv](https://docs.astral.sh/uv/).
 uv sync                                  # instala dependencias
 uv run python scripts/seed.py --reset    # base con datos de ejemplo (con el servidor detenido)
 uv run python main.py                    # http://127.0.0.1:5001, con recarga automática
-uv run pytest                            # ~1.060 pruebas, unos 10 minutos (+50 en navegador con --navegador)
+uv run pytest                            # toda la batería, unos 8 minutos (--navegador suma los flujos en Chrome)
 ```
 
 `seed.py` sin `--reset` solo agrega lo que falte. En desarrollo los correos no se envían: quedan
@@ -106,6 +104,9 @@ app/
     adjuntos.py                archivos adjuntos validados por contenido (los usan todos los módulos)
     modulos.py                 módulos del sistema: registro, estado, compuerta de rutas y puntos de extensión (PLAN §73)
     calendario.py              pendientes y fechas de una persona: junta lo que aporta cada módulo activo
+    correo_alterno.py          correo alterno de una cuenta, verificado por enlace (PLAN §77)
+    api.py, marca.py           respuestas de la API pública; colores e imágenes de la marca
+    trabajos_grado.py          puente entre el trámite de grado y los productos del tutor (PLAN §76)
     importar_usuarios.py       carga masiva de cuentas desde CSV
     tokens.py                  enlaces de un solo uso (recuperar contraseña, invitación)
     correo.py                  envío de correo (archivo .eml, SMTP, memoria para pruebas)
@@ -125,9 +126,10 @@ app/
     piloto.py                  comentarios por pantalla y adopción por rol durante el piloto
     xlsx_plantilla.py          llenar plantillas XLSX ajenas sin alterarlas (solo las celdas pedidas)
     componentes/               layout (página, navegación, modal), registros (insignias, filtros, datos, fechas),
-                               grados, recursos (static), errores
+                               grados, recursos (static), errores, agenda, etapas, graficos (SVG), datos_personales
     rutas/                     admin_usuarios/ (paquete: cuentas, importar_cuentas, importar_grados, roles, ficha,
-                               vinculo, historial), admin_auditoria, avisos, estudiantes, mis_datos, piloto
+                               vinculo, historial), admin_auditoria, avisos, estudiantes, mis_datos, piloto, agenda
+                               («Mis pendientes» y calendario), mis_correos, instalable (manifiesto web y tema)
   investigacion/               producción y proyectos de investigación
     perfiles.py                perfil, áreas MSC, completitud y directorio
     identificadores.py         ORCID, MathSciNet, zbMATH, arXiv, Scholar: validación y enlaces
@@ -150,14 +152,16 @@ app/
     mis_pendientes.py          «Mis pendientes» y calendario del investigador (no guardan nada)
     acceso_abierto.py          declaración propia de acceso abierto y datos de cada producto
     coautores.py               colaboraciones derivadas de productos y proyectos (no guardan nada)
+    fondos.py                  fondos externos y asistentes de investigación (PLAN §75)
+    *_publico.py               qué sale por la API: líneas, proyectos y trabajos de grado (PLAN §76)
     componentes/               perfil, selector de autores y participantes, líneas, registros (adjuntos y
                                vinculación a proyectos)
     rutas/                     perfil, investigadores, actividades, bibtex, adjuntos, propuestas, publico (+ API),
                                personas (coautores externos), coautores, mis_pendientes, acceso_abierto,
-                               admin_revistas, admin_lineas, admin_catalogos
+                               admin_revistas, admin_lineas, admin_catalogos, fondos, api_proyectos, api_trabajos
       proyectos/               un módulo por pestaña: lista, datos, resumen, participantes, registros,
                                pendientes, plan, reasignar y ficha (registrada al final)
-      productos/               lista, formulario, carga_openalex y ficha (registrada al final)
+      productos/               lista, formulario, carga_openalex, version (preprint ↔ publicado) y ficha (registrada al final)
   informes/                    informes de investigación (PLAN §73; hasta el 16-nov-2026, dentro de calidad/)
     informes.py                datos de CV, informe de proyecto y memoria; exportación CSV/XLSX
     anexo.py                   informe de I+D+i (/informes/investigacion), por tema y año
@@ -181,13 +185,16 @@ app/
     capacitacion.py            capacitación del personal (/calidad/capacitacion)
     convenios.py               convenios y sus actividades (/calidad/convenios)
     impacto.py                 impacto de los proyectos de interacción social (/calidad/impacto)
-    estudiantes.py             tesis e indicadores de participación de estudiantes
     cuerpo_academico.py        carga docente e indicadores del cuerpo académico
-    calidad_datos.py           calidad de los datos: lo que falta completar y a quién avisar
     seguimiento_estudiantil.py anexo de seguimiento estudiantil: cohortes, actividad, encuestas, tutoría y egresados (agregados)
-    rutas/                     un módulo por pantalla: informes, anexo, marco, indicadores, evidencias, autoevaluacion,
-                               mejora, actividades_mejora, cortes_mejora, importar_mejora, ficha, capacitacion,
-                               convenios, impacto, cuerpo_academico, calidad_datos, seguimiento_estudiantil, publico
+    normativa.py               normativa y sesiones de la Carrera (PLAN §75)
+    administrativos.py         registro del personal administrativo
+    equidad.py                 equidad de género, solo cifras agregadas
+    gestion_plan.py            bolsa, compromisos e informe anual del plan de mejora
+    rutas/                     un módulo por pantalla: marco, indicadores, evidencias, normativa, api_normativa,
+                               autoevaluacion, mejora, actividades_mejora, cortes_mejora, importar_mejora, gestion_plan,
+                               ficha, capacitacion, convenios, impacto, cuerpo_academico, administrativos,
+                               seguimiento_estudiantil, publico
   academico/                   docencia y currículo
     planes.py                  programas, planes de estudio, asignaturas, electivas, requisitos, observaciones
     reformas.py, malla.py,     ciclo de vida de los planes (PLAN §65): reforma curricular, malla editable (o por CSV),
@@ -205,8 +212,11 @@ app/
     programas.py               programa analítico por asignatura y gestión
     listas.py                  lista de estudiantes por paralelo (copia temporal o API de Kardex)
     evaluacion.py              evaluación docente anónima
+    avance.py                  avance de contenidos por paralelo (PLAN §75)
+    publico.py, docentes_publico.py qué sale por la API: planes, calendario y docentes (PLAN §76)
     rutas/                     planes, malla, equivalencias, programas, vigencia, oferta, carga, preparacion, renovaciones, listas,
-                               evaluacion, preferencias, mi_docencia, mis_pendientes, historial (/docencia/…)
+                               evaluacion, preferencias, mi_docencia, mis_pendientes, historial, avance (/docencia/…), api_planes,
+                               api_docentes, api_calendario
   estudiantil/                 seguimiento estudiantil (PLAN §49 y §50)
     cohortes.py                cohortes de ingreso, egreso, titulación y deserción (ciclos I y II)
     importar.py                carga del CSV de Seguimiento Académico (vista previa y aplicar)
@@ -217,6 +227,7 @@ app/
     rendimiento.py             vacantes de admisión y rendimiento agregado por asignatura (sin RU ni notas)
     mi_plan.py, calendario.py  «Mi plan de estudios» (marcas privadas) y calendario del estudiante (PLAN §67)
     apoyo.py, orientacion.py   apoyo estudiantil (señales calculadas y casos) y bienestar y orientación
+    reincorporaciones.py       reincorporaciones y causas del retiro (PLAN §75)
     rutas/                     cohortes (/docencia/cohortes: tablero y carga), rendimiento (vacantes y rendimiento),
                                actividades (verificación), estudiante (/estudiante: portal del estudiante), mi_plan,
                                calendario, mi_tutoria, mi_apoyo, mis_encuestas, evaluacion, orientacion, apoyo,
@@ -226,7 +237,8 @@ app/
     egresados.py               titulación, hitos de seguimiento (6 meses, 1, 3 y 5 años), invitaciones programadas e indicadores
     directorio.py              directorio opcional de egresados, invitación y solicitudes de mentoría
     empleadores.py             registro de empleadores, destinatarios de la encuesta a empleadores
-    rutas/                     egresados (/docencia/egresados), empleadores (/docencia/empleadores), directorio (/estudiante/directorio, /estudiante/perfil-egresado)
+    testimonios.py             testimonios de egresados para la web, con permiso (PLAN §76)
+    rutas/                     egresados (/docencia/egresados), empleadores (/docencia/empleadores), directorio (/estudiante/directorio, /estudiante/perfil-egresado), api_egresados
   ia/                          IA con criterio humano (PLAN §59): la IA sugiere y la persona decide
     servicio.py                única puerta a los modelos: vedados, niveles de datos, seudonimización, proveedores, revisión
     funciones.py               catálogo de funciones activables y módulos vedados
@@ -241,13 +253,15 @@ app/
     comunicados.py             comunicados, convocatorias y eventos con convocados, confirmación y asistencia
     auxiliaturas.py            convocatorias a auxiliaturas: requisitos, ítems, tribunal 2 + 2, postulación, fases y resultado
     grado.py                   perfil y documento final: tutor, tribunal, revisiones de 15 días hábiles, resolución y defensa
+    reclamos.py                reclamos y sugerencias del personal con respuesta trazable (PLAN §75)
     latex.py                   ZIP en LaTeX del perfil (clase perfil-cmat) y nota de presentación
     rubricas.py, designaciones.py,  auxiliaturas según el reglamento vigente (PLAN §70): formularios de calificación,
     formularios.py                  resultado, designación e impresos
     temas.py, oportunidades.py,     banco de temas de grado, oportunidades, biblioteca y recursos (PLAN §67)
     recursos.py
     rutas/                     comunicados, auxiliaturas, designaciones, formularios, grado, temas, oportunidades,
-                               recursos (/servicios/… y /estudiante/…)
+                               recursos, reclamos (/servicios/… y /estudiante/…), api_comunicados, api_auxiliaturas,
+                               api_oportunidades
   inicio.py                    página de inicio: junta los pendientes y cifras que aporta cada módulo activo
   busqueda.py                  búsqueda global: junta los grupos que aporta cada módulo activo
   navegacion.py                menú lateral y pestañas del teléfono: junta los ítems que aporta cada módulo (PLAN §53)
@@ -267,19 +281,14 @@ scripts/paquete.py             exportar e importar todos los datos (base, fotos,
 scripts/restaurar_prueba.sh    simulacro de restauración sobre una base temporal (docs/mantenimiento.md §5.3)
 scripts/medir.py               rendimiento de las pantallas y GET que escriben (docs/mantenimiento.md §5.11)
 scripts/estilos.sh             recompilar Tailwind (el tema de colores no se compila: lo sirve /tema.css desde app/comun/marca.py)
-scripts/iniciar.sh             arranque en contenedor (con Litestream si hay réplica configurada); como-tau.sh: ejecutar
-                               un script como el usuario del contenedor
-Dockerfile, fly.toml,
-litestream.yml                 imagen de contenedor y configuración para Fly.io
-docs/                          guía de uso, guía de mantenimiento, guías de despliegue (servidor propio y Fly.io) y planes (módulos, instancia, manual)
+litestream.yml                 réplica continua de la base, opcional (docs/despliegue.md §7)
+docs/                          guía de uso, guía de mantenimiento, guía de despliegue y planes (módulos, instancia, manual)
 tests/                         pytest con el TestClient de Starlette; tests/navegador/ con Playwright
 ```
 
-Dependencias: `comun` no importa nada de los demás paquetes; `investigacion`, `calidad`, `academico`, `estudiantil`,
-`egresados`, `servicios` e `ia` pueden usar `comun` (`calidad` usa `estudiantil` para el seguimiento estudiantil y
-`egresados` usa `estudiantil` para el motor de encuestas; `servicios` usa `investigacion` para los adjuntos y `estudiantil`
-para la cuenta del estudiante). Los módulos vedados para la IA (auxiliaturas, grado, oferta, carga y tutoría) no importan
-`app.ia`. `app/inicio.py`, `app/navegacion.py` y `main.py` reúnen todo.
+Dependencias: `comun` no importa nada de los demás paquetes. Los cruces entre los otros son una lista cerrada, `CRUCES` en
+`tests/test_arquitectura.py`, que solo puede achicarse. Los módulos vedados para la IA (auxiliaturas, grado, oferta, carga
+y tutoría) no importan `app.ia`. `app/inicio.py`, `app/navegacion.py`, `app/busqueda.py` y `main.py` reúnen todo.
 
 ## Configuración
 
@@ -344,8 +353,10 @@ JavaScript, recursos que no cargan o violaciones de la CSP. Sin `--navegador` se
 - Para ver el navegador: `--headed --slowmo 300`.
 
 **Integración continua** (`.github/workflows/pruebas.yml`): en cada push a `main` y en cada pull request, GitHub
-Actions instala exactamente `uv.lock`, corre `ruff` y `pytest --navegador` con el Chrome del runner (el límite del
-trabajo es de 45 minutos; con ~1.100 pruebas conviene vigilar que no se acerque).
+Actions instala exactamente `uv.lock` y corre `ruff` y `pytest --navegador` (el límite del
+trabajo es de 45 minutos). **No corre la batería completa:** la instancia de Matemática no está en el repositorio, así
+que allí se omiten las pruebas que dependen de ella y los flujos en Chrome; la batería completa solo corre en el equipo de
+desarrollo.
 El resultado aparece junto al commit en GitHub. Las acciones y las versiones de uv y ruff van fijadas.
 
 ## Migraciones
@@ -413,7 +424,8 @@ la versión aplicada y ejecuta solo las nuevas al arrancar.
 **Seguridad**
 - La autorización se verifica en el servidor en cada ruta; ocultar un botón no basta.
 - Sin sesión solo se accede a `/login`, `/recuperar…`, `/acceso…` (enlace de ingreso del estudiante),
-  `/encuesta/<enlace>`, `/publico/…`, `/api/v1/…` y `/salud` (`RUTAS_PUBLICAS` en `app/comun/auth.py`). Una cuenta de
+  `/encuesta/<enlace>`, `/verificar-correo/<enlace>`, `/publico/…`,
+  `/api/v1/…`, `/tema.css`, `/manifest.webmanifest`, `/favicon.ico` y `/salud` (`RUTAS_PUBLICAS` en `app/comun/auth.py`). Una cuenta de
   estudiante solo llega a `/estudiante`, `/avisos`, `/logout` y `/piloto` (`RUTAS_ESTUDIANTE`).
 - Toda ruta comprueba algo (un permiso, la cuenta, la ficha del estudiante): `tests/test_rutas_declaradas.py` falla con
   una ruta sin control reconocible; las que son para todo el personal van en su lista, con el motivo.

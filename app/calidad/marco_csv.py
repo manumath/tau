@@ -1,7 +1,7 @@
-"""Carga del marco de calidad desde CSV (PLAN §57, etapa 2; formato en datos/calidad/marco-carrera/README.md).
+"""Carga del marco de calidad desde CSV (PLAN §57, etapa 2; formato en instancias/ejemplo/calidad/marco-carrera/README.md).
 
 Solo usa la conexión que recibe (`execute` y `fetchall`), sin importar el resto de la aplicación: así la llama
-también la migración 0051, que corre en un proceso aparte. Las columnas de cada archivo (`COLUMNAS`) son también
+también la carga de la instancia (app/instalacion.py), con su propia conexión. Las columnas de cada archivo (`COLUMNAS`) son también
 las de las hojas del XLSX que exporta la pantalla del marco, para que lo exportado se pueda volver a cargar.
 """
 import csv

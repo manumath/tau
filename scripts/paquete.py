@@ -1,7 +1,6 @@
 """Paquete de datos portable: toda la información del portal en un solo archivo .tar.gz.
 
-Sirve para mudar el portal entre instalaciones (p. ej. de Fly.io a un servidor propio, o al
-revés) y como respaldo completo. Contiene la base SQLite, las fotos, los adjuntos, los archivos de
+Sirve para mudar el portal entre instalaciones (de un servidor a otro) y como respaldo completo. Contiene la base SQLite, las fotos, los adjuntos, los archivos de
 las evidencias de calidad y un manifiesto con la versión del esquema y algunos conteos para verificar.
 
     uv run python scripts/paquete.py exportar [archivo.tar.gz]

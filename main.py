@@ -126,8 +126,8 @@ def create_app(db_path=config.DB_PATH):
         before=[modulos.compuerta, beforeware_origen, beforeware_solo_lectura, beforeware],
         on_startup=[_arrancar_reloj], on_shutdown=[_detener_reloj],   # las tareas periódicas tienen su propio reloj
         secret_key=config.SECRET_KEY,
-        # Sin TAU_SECRET_KEY, la clave se crea junto a la base: en el contenedor es el volumen (sobrevive a los
-        # despliegues) y el código queda de solo lectura para el usuario sin privilegios que lo ejecuta.
+        # Sin TAU_SECRET_KEY, la clave se crea junto a la base: sobrevive a las actualizaciones del código, que puede
+        # quedar de solo lectura para el usuario sin privilegios que lo ejecuta.
         key_fname=str(Path(db_path).parent / ".sesskey"),
         session_cookie="tau_sesion",
         max_age=config.SESION_MAX_AGE,
