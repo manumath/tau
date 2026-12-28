@@ -287,14 +287,11 @@ wheels = [
 
 [[package]]
 name = "fastmigrate"
-version = "0.5.3"
+version = "0.5.6"
 source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "apswutils" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/03/45/3eedd50a01671dc90ceb0d2f3a39e4fd44d510960eaf06cbe865bb0bd21c/fastmigrate-0.5.3.tar.gz", hash = "sha256:8ceee6e32d1798414a8595cabe1c6023b1e966202382f327fa975a4c791a42b2", size = 31402, upload-time = "2026-09-02T01:09:38.522Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e5/f4/b921ebec082b0097cd2b06210e3c38fb3a6854b2fa23cf5a55e849e92aa0/fastmigrate-0.5.6.tar.gz", hash = "sha256:0c31ada00d7f80ec1c0cf1d8c2fe147e664c55311d0e803f8285208fd81ad62b", size = 22200, upload-time = "2026-12-26T08:51:48.761Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b5/db/394f7d1baca7af8a80fb5454a4a054acd4b52ece4e978f1cb84e6b9d6373/fastmigrate-0.5.3-py3-none-any.whl", hash = "sha256:16e64c09dc94a449c7deb257d478c408ea76b173704f122f9948b20dac8297ff", size = 19221, upload-time = "2026-09-02T01:09:37.156Z" },
+    { url = "https://files.pythonhosted.org/packages/7a/25/fc812a4aefba79f5d8f5035b8f4b141f1740019a097e3e802ecfe455f71a/fastmigrate-0.5.6-py3-none-any.whl", hash = "sha256:97ed2b33431a47b6104cb2dca7c839dc0aea1c93563a1ad8a3f42eaf6a00b08e", size = 17614, upload-time = "2026-12-26T08:51:46.2Z" },
 ]
 
 [[package]]
