@@ -70,15 +70,16 @@ wheels = [
 
 [[package]]
 name = "apswutils"
-version = "0.1.2"
+version = "0.1.9"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "apsw" },
     { name = "fastcore" },
+    { name = "sqlite-minutils" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/62/77/722db5da148dfac20cff44abe56ac017e82ee4a4a8535f4584d21c266e23/apswutils-0.1.2.tar.gz", hash = "sha256:7992828cc4f7261925685e9e40ab189728050bdee049648481ce6a52ddb5d5dd", size = 52561, upload-time = "2025-12-18T06:24:32.862Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6f/f6/01843dabc639ccbbb11a21d344d182b27a7762bd75520fd1091c35e72256/apswutils-0.1.9.tar.gz", hash = "sha256:b3bf5771ac9019c9ca53ccf6f234832d96ffb0c436a50a89e9a7495b1f5b2494", size = 37557, upload-time = "2026-12-27T19:20:20.755Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/af/77/43b27c14865dd4204ef353b875b4251e270b2518296e90b9bda479776c58/apswutils-0.1.2-py3-none-any.whl", hash = "sha256:9cd73744f9ae83c2e6f4337d4fcb092f5ea2f1814037e9ff7d953e2bc9c8362a", size = 48171, upload-time = "2025-12-18T06:24:31.312Z" },
+    { url = "https://files.pythonhosted.org/packages/db/6b/a41cd099c24a6a0063a7f15d9cd482be38eebd8dea1f8898067abd91dcd0/apswutils-0.1.9-py3-none-any.whl", hash = "sha256:c90e0b0204031be8119574fa685aec77452cedab5a1dc07cb52c49ac78a03741", size = 12387, upload-time = "2026-12-27T19:20:19.461Z" },
 ]
 
 [[package]]
@@ -272,15 +273,16 @@ wheels = [
 
 [[package]]
 name = "fastlite"
-version = "0.2.4"
+version = "0.2.11"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "apswutils" },
     { name = "fastcore" },
+    { name = "sqlite-minutils" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/19/a9/8b6d2a16e483e2ceb2fe67174f47e4523c73ee1b436f03c4355fa6011287/fastlite-0.2.4.tar.gz", hash = "sha256:f1ac4329fe18c7bf027a09d05e856215ae9c2fc8e1c0044e110f9a8a36ea1995", size = 22554, upload-time = "2026-01-12T06:52:50.623Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/20/0f/76fdbfc765a09ba70c99ff17be67a88386f3457ecb03f70443bb43a2b7a3/fastlite-0.2.11.tar.gz", hash = "sha256:ad7ef48390507dc86807ec0c465f65fd231bf8c2b7c62caaa87deb5dec332fe9", size = 19762, upload-time = "2026-12-26T08:57:47.346Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/fe/a7/af33584fa6d17b911cfaba460efd3409cb5dd47083c181a4fdfec4bef840/fastlite-0.2.4-py3-none-any.whl", hash = "sha256:869d96791b06535845b42f7ddef6e12f8e14f6b120f96b9701a4f16867189c63", size = 17638, upload-time = "2026-01-12T06:52:49.225Z" },
+    { url = "https://files.pythonhosted.org/packages/9e/a6/5ad152405f894391222d207191b61492240fefb46a528834904342eec2f6/fastlite-0.2.11-py3-none-any.whl", hash = "sha256:5c5942fe4b1a45917882d3912eaefae4bb2b87d842826485c22e373b317d5d1c", size = 16462, upload-time = "2026-12-26T08:57:46.09Z" },
 ]
 
 [[package]]
@@ -878,6 +880,18 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/6a/1a/6be7f2948e3451db491bda7a8aaa4838d93c41953a3bc450ddba343b2038/soupsieve-4.1.5.tar.gz", hash = "sha256:ecf116ecab8a6e45683751760e7b0808a830695ee0323ccb297bb25cb2f40646", size = 193121, upload-time = "2026-12-12T18:35:43.733Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/c5/3b/91a60d8304276888a5f4cbf0430de9d8fe68e5ac15e0721f858d368c4011/soupsieve-4.1.5-py3-none-any.whl", hash = "sha256:dc826c879da19a5f4bac5bc326dbf02972eaae9fb63da33737ffa176112e073e", size = 62697, upload-time = "2026-12-12T18:35:42.488Z" },
+]
+
+[[package]]
+name = "sqlite-minutils"
+version = "4.0.11"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "fastcore" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ae/16/5d43811ddd53a3b3bcf9a2334437d2a2e905aed59519561d82f444b9f153/sqlite_minutils-4.0.11.tar.gz", hash = "sha256:b3c2dd66fe551269ef39c5388c391beeb375d1893474aed9d941ba7989fa15eb", size = 70885, upload-time = "2026-12-27T19:19:14.991Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f2/1e/7c7b20eadc28ab8a79912b3e5b646199d43db76e55cb43afdd5dfb296ad6/sqlite_minutils-4.0.11-py3-none-any.whl", hash = "sha256:1d140d5de1d1d249fa62653bb6a0ac920e2fd08126b27535f64fe7e89e0eb77b", size = 43110, upload-time = "2026-12-27T19:19:13.085Z" },
 ]
 
 [[package]]
