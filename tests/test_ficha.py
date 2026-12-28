@@ -5,6 +5,7 @@ from datetime import date
 from openpyxl import Workbook, load_workbook
 
 from app.calidad import ficha, marco
+from app.comun import xlsx_plantilla
 from app.comun import unidades
 from tests.conftest import HX
 
@@ -56,6 +57,13 @@ def test_correspondencia():
     assert "no tiene la hoja" in err[0]
     _, err, _ = ficha.llenar(b"no es xlsx", [], {})
     assert "no es un archivo XLSX" in err[0]
+
+
+def test_plantilla_demasiado_grande(monkeypatch):
+    """Un XLSX que al descomprimirse pasa del límite se rechaza antes de leerlo."""
+    monkeypatch.setattr(xlsx_plantilla, "MAX_DESCOMPRIMIDO", 100)
+    contenido, err, n = ficha.llenar(_plantilla(), [], {})
+    assert contenido is None and n == 0 and "al descomprimirse" in err[0]
 
 
 def test_llenar_por_pantalla(carrera):

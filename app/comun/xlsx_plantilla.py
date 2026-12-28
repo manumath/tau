@@ -21,6 +21,13 @@ NS_CT = "http://schemas.openxmlformats.org/package/2006/content-types"
 _CELDA = re.compile(r"^([A-Z]+)(\d+)$")
 # Caracteres que XML 1.0 no admite (p. ej., controles pegados desde otro programa).
 _INVALIDOS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+# Un XLSX es un ZIP: unos pocos KB subidos pueden expandirse a gigabytes en memoria. zipfile no entrega más de lo que
+# cada entrada declara, así que basta sumar esos tamaños antes de leer.
+MAX_DESCOMPRIMIDO = 100 * 1024 * 1024
+
+
+class PlantillaDemasiadoGrande(ValueError):
+    pass
 
 
 def _q(tag: str, ns: str = NS) -> str:
@@ -45,6 +52,8 @@ def numero_a_columna(n: int) -> str:
 class Plantilla:
     def __init__(self, contenido: bytes):
         self._zip = zipfile.ZipFile(io.BytesIO(contenido))
+        if sum(i.file_size for i in self._zip.infolist()) > MAX_DESCOMPRIMIDO:
+            raise PlantillaDemasiadoGrande(f"La plantilla ocupa más de {MAX_DESCOMPRIMIDO // (1024 * 1024)} MB al descomprimirse.")
         self._archivos = {n: self._zip.read(n) for n in self._zip.namelist()}
         self._hojas = self._rutas_de_hojas()
         self._valores: dict[str, dict[str, object]] = {}

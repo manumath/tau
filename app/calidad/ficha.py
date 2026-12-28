@@ -20,7 +20,7 @@ from app.academico import gestiones
 from app.calidad import cuerpo_academico, indicadores, listados
 from app.calidad import marco as marco_calidad
 from app.comun import exportar
-from app.comun.xlsx_plantilla import Plantilla
+from app.comun.xlsx_plantilla import Plantilla, PlantillaDemasiadoGrande
 from app.estudiantil import cohortes, rendimiento
 
 CAMPOS_ADMISION = {"vacantes": "Vacantes ofertadas", "postulantes": "Postulantes", "ingresantes": "Ingresantes",
@@ -195,6 +195,8 @@ def llenar(plantilla: bytes, filas: list[dict], vals: dict[str, object]) -> tupl
     try:
         x = Plantilla(plantilla)
         hojas = set(x.hojas)
+    except PlantillaDemasiadoGrande as e:
+        return None, [str(e)], 0
     except (zipfile.BadZipFile, KeyError, etree.XMLSyntaxError):
         return None, ["La plantilla no es un archivo XLSX válido."], 0
     errores = []
