@@ -104,6 +104,13 @@ def membrete(instituto: bool = False):
                cls="membrete flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pb-3 mb-6 border-b-2")   # en el teléfono, en dos filas
 
 
+def hoja_carta(*contenido):
+    """Una carta con el estilo de los informes, sin membrete ni pie. Sin margen de página, el navegador tampoco imprime
+    su fecha y su dirección; el margen lo pone la propia hoja."""
+    margen = Style("@media print { h1 { display: none !important; } @page { size: A4; margin: 0; } .hoja[data-carta] { padding: 25mm !important; } }")
+    return Div(margen, *contenido, data_carta="1", cls="hoja rounded-lg shadow-lg border border-border p-10 max-w-3xl mx-auto")
+
+
 def hoja(*contenido, titulo: str = "", instituto: bool = False):
     """Hoja imprimible con membrete. Al imprimir, el pie de cada página lleva el título del informe
     y «Página X de Y» (cajas de margen de @page: Chrome y Edge; otros navegadores las omiten). Sin

@@ -40,7 +40,7 @@ SECCIONES = {
     "objetivo_general": ("Objetivo general", True, "Lo que se logrará con el trabajo."),
     "objetivos_especificos": ("Objetivos específicos", True, "Uno por línea; cada uno verificable."),
     "justificacion": ("Justificación", False, "Por qué vale la pena el trabajo."),
-    "hipotesis": ("Hipótesis", False, "Si corresponde."),
+    "hipotesis": ("Hipótesis (si corresponde)", False, "La afirmación que se quiere demostrar o contrastar."),
     "marco_teorico": ("Marco teórico", False, "Conceptos y resultados en que se apoya."),
     "alcances": ("Alcances y limitaciones", False, "Qué entra y qué no."),
     "metodologia": ("Metodología", True, "Cómo se llegará a los objetivos."),

@@ -198,7 +198,7 @@ que cada par de texto y fondo cumple el contraste AA (4,5:1) en ambos modos, en 
 instancia del repositorio. Use
 `text-destructive` para errores y acciones de quitar, no `text-red-*`: se ajusta al modo oscuro.
 
-**Logos de la marca.** `static/img/marca/` tiene la marca genérica (el isotipo τ, el logotipo y los iconos); una instancia pone los suyos, con los mismos nombres, en su carpeta `marca/`, y `instituto.png` si quiere el logo del instituto en el membrete de los informes de investigación. `instancias/cmat/marca/` tiene derivados del PDF oficial de la marca de la Carrera de Matemática (los originales
+**Logos de la marca.** `static/img/marca/` tiene la marca genérica (el isotipo τ, el logotipo y los iconos); una instancia pone los suyos, con los mismos nombres, en su carpeta `marca/`, y `instituto.png` si quiere el logo del instituto en el membrete de los informes de investigación y `universidad.png` para la portada del perfil de grado en LaTeX. `instancias/cmat/marca/` tiene derivados del PDF oficial de la marca de la Carrera de Matemática (los originales
 EPS y PDF no se versionan): `isotipo.svg` (versión plana, vectorial; también es `static/favicon.svg`),
 `logotipo.png` (horizontal, 900 px de ancho, fondo transparente) y sus versiones `-blanco` para el tema
 oscuro, como pide el manual. Se regeneran con poppler (`pdftocairo`) sobre la página 1 de «Marca de la

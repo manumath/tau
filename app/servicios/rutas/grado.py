@@ -7,6 +7,7 @@ from monsterui.all import H2, H3, ButtonT, LabelInput, TextPresets, UkIcon
 
 from app.comun import config
 from app.comun.componentes.etapas import etapas
+from app.comun.componentes.informe import ESTILO_IMPRESION, hoja_carta
 from app.comun.componentes.layout import pagina
 from app.comun.componentes.registros import insignia
 from app.comun.db import auditar
@@ -356,7 +357,7 @@ def post(auth, sess, tid: int, nota: str = ""):
 @rt(f"{BASE}/{{tid}}/latex.zip")
 def get(auth, tid: int):
     t = _visible(auth, tid)
-    return descarga_bytes(latex.zip_perfil(t), f"perfil-{tid}.zip", "application/zip") if t else no_autorizado()
+    return descarga_bytes(latex.zip_trabajo(t), f"{t['tipo']}-{tid}.zip", "application/zip") if t else no_autorizado()
 
 
 @rt(f"{BASE}/{{tid}}/documento/{{adj_id}}")
@@ -586,11 +587,11 @@ def get(auth, tid: int):
                 tarjeta("Documentos que genera el sistema",
                         A(Span("Nota de presentación (para imprimir)"), UkIcon("printer", height=14, width=14), href=f"{url}/nota",
                           cls="flex items-center justify-between rounded border border-border px-3 py-2 text-sm hover:bg-muted"),
-                        A(Span("Perfil y nota en LaTeX (ZIP)"), UkIcon("file-code", height=14, width=14), href=f"{url}/latex.zip",
-                          cls="flex items-center justify-between rounded border border-border px-3 py-2 text-sm hover:bg-muted mt-2")
-                        if t["tipo"] == "perfil" else "",
-                        P("Plantilla de la Carrera (clase perfil-grado). Compile con pdfLaTeX o súbala a Overleaf; lo que cuenta "
-                          "es lo que envía aquí.", cls=(TextPresets.muted_sm, "mt-2"))),
+                        A(Span("Perfil y nota en LaTeX (ZIP)" if t["tipo"] == "perfil" else "Plantilla del documento en LaTeX (ZIP)"),
+                          UkIcon("file-code", height=14, width=14), href=f"{url}/latex.zip",
+                          cls="flex items-center justify-between rounded border border-border px-3 py-2 text-sm hover:bg-muted mt-2"),
+                        P("Plantilla de la Carrera. Compile con pdfLaTeX o súbala a Overleaf; lo que cuenta es lo que envía aquí.",
+                          cls=(TextPresets.muted_sm, "mt-2"))),
                 tarjeta("Informes del tribunal", _historial(t, None)) if t["ronda"] else "",
                 cls="space-y-6"),
             cls="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start"),
@@ -713,7 +714,7 @@ def get(auth, tid: int):
     t, error = _propio(auth, tid)
     if error:
         return error
-    return descarga_bytes(latex.zip_perfil(t), f"perfil-{tid}.zip", "application/zip")
+    return descarga_bytes(latex.zip_trabajo(t), f"{t['tipo']}-{tid}.zip", "application/zip")
 
 
 @rt(f"{EST}/{{tid}}/nota")
@@ -721,23 +722,25 @@ def get(auth, tid: int):
     t, error = _propio(auth, tid)
     if error:
         return error
-    que = "el perfil" if t["tipo"] == "perfil" else "el documento final"
+    del_que, que = (("del perfil", "el perfil") if t["tipo"] == "perfil" else ("del documento final", "el documento final"))
     return pagina(
-        "Nota de presentación",
+        "Nota de presentación", ESTILO_IMPRESION,
         Div(A("← Volver", href=f"{EST}/{tid}", cls="text-sm text-primary no-imprimir"),
             fh.Button(UkIcon("printer", height=14, width=14), "Imprimir o guardar en PDF", type="button", data_accion="imprimir",
                       cls="uk-btn uk-btn-default uk-btn-sm gap-1 no-imprimir"), cls="flex justify-between mb-8"),
-        Div(P(latex._fecha(), cls="text-right"),
+        hoja_carta(
+            P(latex._fecha(), cls="text-right"),
             P("Señor(a)", fh.Br(), f"Director(a) de la {config.NOMBRE_CARRERA}", fh.Br(), config.FACULTAD, fh.Br(), config.UNIVERSIDAD,
-              fh.Br(), Span("Presente", cls="underline")),
-            P(Span(f"Ref.: Presentación de {que} de {grado.nombre_trabajo(t)}", cls="font-semibold"), cls="text-right"),
-            P("De mi mayor consideración:"),
-            P(f"Mediante la presente, me permito presentar a su autoridad {que} de {grado.nombre_trabajo(t)} "
-              f"titulado «{t['titulo']}», bajo la tutoría de {t['tutor_nombres'] or ''} {t['tutor_apellidos'] or ''}, para su "
-              "consideración y la designación del tribunal correspondiente."),
-            P("Atentamente,"),
-            Div(Div(cls="h-16"), P(f"{t['nombres']} {t['apellidos']}"), P(f"R. U. {t['ru'] or ''}"), cls="mt-8"),
-            cls="max-w-2xl mx-auto space-y-4 text-sm leading-relaxed"),
+              fh.Br(), Span("Presente", cls="underline"), cls="mt-6"),
+            Div(P(f"Ref.: Presentación {del_que} de {grado.nombre_trabajo(t)}", cls="font-bold text-right"),
+                cls="membrete border-b-2 pb-2 my-8"),
+            Div(P("De mi mayor consideración:"),
+                P(f"Mediante la presente, me permito presentar a su autoridad {que} de {grado.nombre_trabajo(t)} "
+                  f"titulado «{t['titulo']}», bajo la tutoría de {t['tutor_nombres'] or ''} {t['tutor_apellidos'] or ''}, para su "
+                  "consideración y la designación del tribunal correspondiente.", cls="text-justify"),
+                P("Atentamente,"), cls="space-y-4 leading-relaxed"),
+            Div(Div(cls="h-16"), P(f"{t['nombres']} {t['apellidos']}", cls="font-semibold"), P(f"R. U. {t['ru'] or ''}"),
+                cls="mt-8 text-center")),
         usuario=auth)
 
 

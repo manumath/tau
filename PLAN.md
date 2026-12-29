@@ -5063,3 +5063,15 @@ Decisión del usuario: además de la Dirección de Carrera y Gestión de datos, 
 **Decisiones del agente, a confirmar por el usuario:** (1) el certificado, opcional, se guarda como evidencia del marco sin criterios
 (el académico no entra al repositorio y solo descarga el suyo); (2) la persona puede corregir o quitar la suya solo mientras no esté aprobada;
 (3) la pantalla va en el grupo «Investigación» del menú, para las cuentas de investigador.
+
+## §81 El perfil de grado lleva la marca (28-dic-2026)
+Pedido del usuario: un formato más atractivo para el perfil de proyecto de grado, con los logotipos y la marca de la Carrera. La clase
+`perfil-grado` toma los colores de la marca de la instancia; la portada lleva el logo de la universidad (`marca/universidad.png`,
+opcional y sin versionar) y el de la carrera, y las demás páginas un encabezado con el logo. Los logos viajan en el ZIP.
+
+El documento final tiene su propia plantilla (`documento-grado`), con la misma portada: dedicatoria, agradecimientos, resumen,
+índice, cinco capítulos (los dos primeros parten del perfil aprobado), un apéndice, bibliografía y entornos para teoremas. Decisión del usuario:
+introducción, preliminares, desarrollo del tema, resultados principales, conclusiones y trabajo futuro, y apéndices.
+
+Las **notas de presentación** (perfil y documento final) se imprimen con el estilo de los informes, sin membrete ni pie, y la
+sección del perfil pasa a llamarse «Hipótesis (si corresponde)».

@@ -414,11 +414,31 @@ def test_recordatorios_del_plazo(app, gente):
     assert any(n["asunto"].startswith("Informe vencido") for n in notificaciones.todas(gente["dir"]["id"]))
 
 
+def test_plantilla_del_documento_final(app, gente, tmp_path):
+    perfil = _perfil_listo(gente)
+    final = {**grado.obtener(perfil["id"]), "tipo": "final", "perfil_id": perfil["id"]}
+    z = zipfile.ZipFile(io.BytesIO(latex.zip_trabajo(final)))
+    assert {"documento.tex", "documento-grado.cls", "capitulos/1-introduccion.tex", *latex.logos()} <= set(z.namelist())
+    assert "Texto de la sección 1" in z.read("capitulos/1-introduccion.tex").decode()
+    if not shutil.which("pdflatex"):
+        pytest.skip("sin pdflatex en este equipo")
+    z.extractall(tmp_path)
+    for orden in ("pdflatex", "bibtex", "pdflatex"):
+        extra = ["-interaction=nonstopmode", "-halt-on-error"] if orden == "pdflatex" else []
+        r = subprocess.run([orden, *extra, "documento"], cwd=tmp_path, capture_output=True, timeout=120)
+        assert r.returncode == 0, r.stdout.decode(errors="replace")[-2000:]
+
+
+def test_la_plantilla_del_perfil_lleva_la_marca(app):
+    assert "@PRINCIPAL@" not in latex.clase() and "@ACENTO@" not in latex.clase()
+    assert latex.logos()["logo-carrera.png"].startswith(b"\x89PNG")
+
+
 def test_latex_del_perfil(app, gente, tmp_path):
     t = _perfil_listo(gente)
     get_db().execute("UPDATE persona_externa SET nombres = 'Sofía & Co_' WHERE id = ?", [gente["Sofía"]["externo"]])
     z = zipfile.ZipFile(io.BytesIO(latex.zip_perfil(grado.obtener(t["id"]))))
-    assert set(z.namelist()) == {"perfil.tex", "nota.tex", "perfil-grado.cls", "referencias.bib", "LEAME.txt"}
+    assert set(z.namelist()) == {"perfil.tex", "nota.tex", "perfil-grado.cls", "referencias.bib", "LEAME.txt", *latex.logos()}
     tex = z.read("perfil.tex").decode()
     assert r"\postulante{Sofía \& Co\_ Estudiante}{101}" in tex and "\\section{Justificación}" in tex
     assert "Texto de la sección 1 con $x^2$" in tex and "\\bibliography{referencias}" in tex

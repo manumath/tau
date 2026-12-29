@@ -375,6 +375,7 @@ tests/test_servicios.py::test_latex_del_perfil
 tests/test_servicios.py::test_no_aprobado_y_aislamiento
 tests/test_servicios.py::test_para_todos_sin_registro_de_asistencia
 tests/test_servicios.py::test_perfil_de_punta_a_punta
+tests/test_servicios.py::test_plantilla_del_documento_final
 tests/test_servicios.py::test_permisos_de_auxiliaturas
 tests/test_servicios.py::test_quien_publica_y_el_responsable_de_un_proyecto
 tests/test_servicios.py::test_recordatorios_del_plazo

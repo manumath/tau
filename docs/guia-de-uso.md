@@ -1208,7 +1208,10 @@ la licenciatura y cursa la maestría), elige en cuál se gradúa. El
 perfil tiene secciones obligatorias (introducción, planteamiento del problema, objetivo general, objetivos específicos,
 metodología, calendario y bibliografía) y otras que puede agregar (antecedentes, justificación, hipótesis, marco
 teórico, alcances, resultados esperados). Las fórmulas se escriben en LaTeX (`$x^2$`). El sistema genera la **nota de
-presentación** para imprimir y un **ZIP en LaTeX** con la plantilla de la Carrera, para compilar con pdfLaTeX o subir a
+presentación** para imprimir (con el estilo de los informes, sin membrete ni pie) y un **ZIP en LaTeX** con la plantilla de la Carrera (portada y encabezados con
+sus colores y logos). Aprobado el perfil, en el documento final se descarga del mismo modo la
+**plantilla del documento**, con la portada, el índice, los capítulos (parten de lo escrito en el perfil) y entornos
+para teoremas; para compilar con pdfLaTeX o subir a
 Overleaf; la bibliografía puede ser BibTeX.
 
 1. **Visto bueno del tutor:** el tutor lo da o lo devuelve con un comentario.
