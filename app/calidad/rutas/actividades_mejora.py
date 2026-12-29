@@ -472,6 +472,13 @@ def delete(auth, sess, tid: int):
 
 # --- Reprogramaciones --------------------------------------------------------------------------------------------------------------
 
+def _sin_evidencias(gestiona: bool):
+    """En lugar de una lista vacía, cómo cargar la evidencia; el responsable no entra al repositorio (PLAN §72)."""
+    como = ("Para adjuntar una, súbala en Calidad → Evidencias y vuelva a abrir esta ventana." if gestiona else
+            "Para adjuntar una, regístrela como archivo en un avance de la actividad y vuelva a abrir esta ventana.")
+    return P(f"Evidencia de la causa (opcional): aún no hay ninguna cargada. {como}", cls=TextPresets.muted_sm)
+
+
 def _form_reprogramar(auth, t, m, d=None, errores=()):
     d = d or {}
     evs = [(e["id"], e["titulo"]) for e in am.evidencias_elegibles(auth, t)]
@@ -485,7 +492,8 @@ def _form_reprogramar(auth, t, m, d=None, errores=()):
              LabelInput("Plazo nuevo", id="plazo_nuevo", type="date", value=d.get("plazo_nuevo") or "", required=True),
              LabelTextArea("Causa", id="causa", value=d.get("causa") or "", rows=3, required=True,
                            placeholder="Qué impidió cumplir en el plazo y qué se hará para cumplir en el nuevo."),
-             _select("Evidencia de la causa (opcional)", "evidencia_id", evs, d.get("evidencia_id"), "—"),
+             _select("Evidencia de la causa (opcional)", "evidencia_id", evs, d.get("evidencia_id"), "—")
+             if evs else _sin_evidencias(directo),
              _botones_modal("Reprogramar" if directo else "Enviar el pedido"),
              hx_post=f"{_url(t['id'])}/reprogramar", hx_target=f"#{ID_MODAL}", cls="space-y-4"))
 

@@ -14,6 +14,7 @@ tests/test_actividades_mejora.py::test_plazo_de_la_accion_sigue_a_sus_actividade
 tests/test_actividades_mejora.py::test_puede_avanzar
 tests/test_actividades_mejora.py::test_responsable_pide_y_la_direccion_resuelve
 tests/test_actividades_mejora.py::test_validaciones
+tests/test_actividades_mejora.py::test_reprogramar_sin_evidencias_explica_como_cargarlas
 tests/test_administrativos.py::test_encuesta_a_administrativos_solo_activos
 tests/test_administrativos.py::test_permisos
 tests/test_administrativos.py::test_registro_y_estado

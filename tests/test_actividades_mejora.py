@@ -231,3 +231,12 @@ def test_otra_persona_no_ve_la_actividad(app, client):
     assert client.post(f"{url}/avances", headers=HX, data={"texto": "x"}).status_code == 403
     assert client.get(f"{url}/reprogramar", headers=HX).status_code == 403
     assert client.get("/calidad/mejora/actividades/9999").status_code == 404
+
+
+def test_reprogramar_sin_evidencias_explica_como_cargarlas(client):
+    d, r = _gente()
+    t = _actividad(_accion(d["id"]), r["id"])
+    login(client, "admin@test.cl", PASS_ADMIN)
+    html = client.get(f"/calidad/mejora/actividades/{t['id']}/reprogramar", headers={"HX-Request": "true"}).text
+    assert "aún no hay ninguna cargada" in html and "Calidad → Evidencias" in html
+    assert 'name="evidencia_id"' not in html
