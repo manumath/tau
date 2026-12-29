@@ -1458,7 +1458,11 @@ Tres registros que alimentan indicadores del marco y que antes se llevaban apart
   concluyó. Indicador: «Personal capacitado» (académicos vinculados con alguna capacitación en el año). **Importar CSV**
   carga varias a la vez (`email`, `titulo`, `area` y, si los tiene, `institucion`, `horas`, `fecha_inicio` y
   `fecha_fin`); si solo conoce el año, la columna `anio` la registra como concluida el 31 de diciembre. Lo ya
-  registrado se omite.
+  registrado se omite. **Cada académico** puede además registrar las suyas en **Investigación → Mis capacitaciones**:
+  quedan «Por revisar» y no cuentan hasta que la Dirección de Carrera o Gestión de datos las aprueba, en el bloque «Por
+  revisar» de **Calidad → Capacitación**, o las rechaza con un motivo. La persona recibe un aviso; mientras no esté
+  aprobada puede corregirla (vuelve a revisión) o quitarla. Puede adjuntar el certificado (PDF,
+  PNG o JPG), que queda en el repositorio de evidencias; quien revisa lo abre desde «Por revisar».
 - **Convenios** (los registra la Dirección de Carrera): contraparte, país, ámbito, tipo, firma, vigencia, objeto y el
   texto firmado como evidencia. En la ficha de cada convenio se anota lo que se hizo con él (estancias, cursos, proyectos,
   publicaciones). Indicador: «Convenios con actividad en el año». Un convenio con actividades no se elimina.

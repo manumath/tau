@@ -1,17 +1,19 @@
 """Capacitación del personal (PLAN §57, etapa 8): la registran la Dirección de Carrera y Gestión de datos; la ven quienes
-ven el marco de calidad."""
+ven el marco de calidad. Cada académico registra además las suyas en «Mis capacitaciones», que quedan por revisar."""
 import base64
 from datetime import date
 
-from fasthtml.common import (A, APIRouter, Code, Div, Option, P, Redirect, Response, Select, Span, Table, Tbody, Td, Th,
+import fasthtml.common as fh
+from fasthtml.common import (A, APIRouter, Code, Div, FileResponse, Option, P, Redirect, Response, Select, Span, Table, Tbody, Td, Th,
                              Thead, Tr, UploadFile)
 from fasthtml.toaster import add_toast
-from monsterui.all import H2, Button, ButtonT, Card, Form, Input, Label, LabelInput, LabelT, TextPresets, UkIcon
+from monsterui.all import H2, H3, Button, ButtonT, Card, Form, Input, Label, LabelInput, LabelT, TextPresets, UkIcon
 
 from app.calidad import capacitacion, evidencias, importar_capacitacion, marco
 from app.calidad.rutas.mejora import _botones_modal, _fecha, _select
-from app.comun import unidades
-from app.comun.componentes.layout import ID_MODAL, mensaje_error, modal, pagina
+from app.comun import formato, unidades
+from app.comun.componentes.layout import ID_MODAL, aviso_privacidad, mensaje_error, modal, pagina
+from app.comun.componentes.registros import insignia
 from app.comun.db import auditar
 
 rt = APIRouter()
@@ -59,6 +61,7 @@ def get(auth, anio: str = ""):
               for v, t in ((f"{r['capacitados']} de {r['vinculados']}", "académicos vinculados se capacitaron"),
                            (r["cursos"], "capacitaciones"), (r["horas"], "horas en total"))],
             cls="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6"),
+        _por_revisar() if registra else "",
         Div(Table(Thead(Tr(Th("Persona", cls="w-48"), Th("Capacitación"), Th("Área", cls="w-40"), Th("Horas", cls="w-16 text-right"),
                            Th("Concluyó", cls="w-24"), Th("", cls="w-24"))),
                   Tbody(*[Tr(Td(f"{c['apellidos']}, {c['nombres']}"),
@@ -81,15 +84,35 @@ def get(auth, anio: str = ""):
         usuario=auth)
 
 
-def _form(m, d, url, metodo, errores=()):
+def _por_revisar():
+    pend = capacitacion.listar(estado="pendiente")
+    if not pend:
+        return ""
+    return Card(
+        H3(f"Por revisar ({len(pend)})", cls="text-base font-semibold"),
+        P("Registradas por cada persona. No cuentan hasta que las apruebe.", cls=(TextPresets.muted_sm, "mb-2")),
+        *[Div(Div(Div(f"{c['apellidos']}, {c['nombres']} · {c['titulo']}", cls="text-sm font-medium"),
+                  Div(" · ".join(x for x in (c["institucion"], capacitacion.AREAS[c["area"]],
+                                             f"{c['horas']} horas" if c["horas"] else "",
+                                             f"concluyó el {formato.fecha(c['fecha_fin'])}") if x), cls=TextPresets.muted_sm),
+                  _enlace_certificado(c, BASE) or Div("Sin certificado", cls=TextPresets.muted_sm)),
+              Div(Form(Button("Aprobar", type="submit", cls=(ButtonT.primary, ButtonT.sm)), method="post",
+                       action=f"{BASE}/{c['id']}/aprobar"),
+                  Button("Rechazar", cls=(ButtonT.default, ButtonT.sm), hx_get=f"{BASE}/{c['id']}/rechazar",
+                         hx_target=f"#{ID_MODAL}"), cls="flex gap-2"),
+              cls="flex flex-wrap items-center justify-between gap-3 py-2 border-t border-border") for c in pend],
+        cls="mb-6")
+
+
+def _form(m, d, url, metodo, errores=(), propia=False):
     def v(k):
         return d.get(k) if d.get(k) is not None else ""
-    gente = [(p["id"], f"{p['apellidos']}, {p['nombres']}") for p in capacitacion.personas()]
-    evs = [(e["id"], e["titulo"]) for e in evidencias.listar(m["id"])]
+    gente = [] if propia else [(p["id"], f"{p['apellidos']}, {p['nombres']}") for p in capacitacion.personas()]
+    evs = [] if propia else [(e["id"], e["titulo"]) for e in evidencias.listar(m["id"])]
     return modal(
         "Capacitación",
         Form(mensaje_error(*errores),
-             _select("Persona", "usuario_id", gente, v("usuario_id"), "—"),
+             "" if propia else _select("Persona", "usuario_id", gente, v("usuario_id"), "—"),
              LabelInput("Capacitación", id="titulo", value=v("titulo"), required=True, maxlength=300),
              Div(LabelInput("Institución que la dictó (opcional)", id="institucion", value=v("institucion"), maxlength=300),
                  _select("Área", "area", list(capacitacion.AREAS.items()), v("area") or "disciplinar"),
@@ -98,9 +121,40 @@ def _form(m, d, url, metodo, errores=()):
                  LabelInput("Concluyó", id="fecha_fin", type="date", value=v("fecha_fin"), required=True),
                  LabelInput("Horas (opcional)", id="horas", type="number", min=1, max=2000, value=v("horas")),
                  cls="grid grid-cols-1 sm:grid-cols-3 gap-4"),
-             _select("Certificado (evidencia del repositorio, opcional)", "evidencia_id", evs, v("evidencia_id"), "—"),
-             _botones_modal(), **{f"hx_{metodo}": url}, hx_target=f"#{ID_MODAL}", cls="space-y-4"),
+             "" if propia else _select("Certificado (evidencia del repositorio, opcional)", "evidencia_id", evs,
+                                       v("evidencia_id"), "—"),
+             _campo_certificado(d) if propia else "",
+             aviso_privacidad("capacitacion") if propia else "",
+             _botones_modal("Enviar a revisión") if propia else _botones_modal(), **{f"hx_{metodo}": url}, hx_target=f"#{ID_MODAL}", cls="space-y-4", hx_encoding="multipart/form-data" if propia else None),
         ancho="max-w-2xl")
+
+
+def _campo_certificado(d):
+    return Div(fh.Label("Certificado (opcional)", fr="archivo", cls="uk-form-label"),
+               fh.Input(type="file", id="archivo", name="archivo", accept=".pdf,.png,.jpg,.jpeg", cls="uk-input"),
+               P(("Ya adjuntó uno; si elige otro, lo reemplaza. " if d.get("evidencia_id") else "")
+                 + "PDF, PNG o JPG, hasta 20 MB.", cls=TextPresets.muted_sm), cls="space-y-1")
+
+
+async def _certificado(f):
+    """(nombre, contenido, errores) del archivo del formulario; sin archivo, contenido vacío."""
+    archivo = f.get("archivo")
+    if not (hasattr(archivo, "filename") and archivo.filename):
+        return "", b"", []
+    contenido = await archivo.read(evidencias.MAX_BYTES + 1)
+    return archivo.filename, contenido, [f"Certificado: {e}" for e in evidencias.validar_archivo(archivo.filename, contenido)]
+
+
+def _descarga(c):
+    e = evidencias.obtener(c["evidencia_id"]) if c and c["evidencia_id"] else None
+    if not e or not e["archivo"] or not evidencias.ruta(e).exists():
+        return Response("No encontrado", status_code=404)
+    return FileResponse(evidencias.ruta(e), media_type=e["mime"], filename=e["nombre_archivo"])
+
+
+def _enlace_certificado(c, base):
+    return Div(A(UkIcon("paperclip", height=12, width=12), "Ver certificado", href=f"{base}/{c['id']}/certificado",
+                 cls="inline-flex items-center gap-1 text-xs text-primary hover:underline")) if c["evidencia_id"] else ""
 
 
 def _datos(f):
@@ -166,6 +220,175 @@ def delete(auth, sess, cid: int):
     auditar(auth["id"], "quitar_capacitacion", "capacitacion", cid, c["titulo"])
     add_toast(sess, "Capacitación quitada.", "success")
     return Redirect(f"{BASE}?anio={c['fecha_fin'][:4]}")
+
+
+# --- Revisión de lo que registra cada persona ------------------------------------------------------------------
+
+@rt(f"{BASE}/{{cid}}/aprobar")
+def post(auth, sess, cid: int):
+    m, c = _marco(), capacitacion.obtener(cid)
+    if not _registra(auth, m):
+        return _no()
+    if c is None:
+        return Response("No encontrada", status_code=404)
+    errores = capacitacion.resolver(c, True, auth["id"])
+    if not errores:
+        auditar(auth["id"], "aprobar_capacitacion", "capacitacion", cid, c["titulo"])
+    add_toast(sess, errores[0] if errores else "Capacitación aprobada.", "error" if errores else "success")
+    return Redirect(BASE)
+
+
+def _form_rechazar(c, errores=()):
+    return modal("Rechazar la capacitación",
+                 Form(mensaje_error(*errores), P(c["titulo"], cls="text-sm font-medium"),
+                      LabelInput("Motivo (lo verá la persona)", id="motivo", required=True, maxlength=500),
+                      _botones_modal("Rechazar"), hx_post=f"{BASE}/{c['id']}/rechazar", hx_target=f"#{ID_MODAL}",
+                      cls="space-y-4"))
+
+
+@rt(f"{BASE}/{{cid}}/rechazar")
+def get(auth, cid: int):
+    m, c = _marco(), capacitacion.obtener(cid)
+    if not _registra(auth, m):
+        return _no()
+    return _form_rechazar(c) if c else Response("No encontrada", status_code=404)
+
+
+@rt(f"{BASE}/{{cid}}/rechazar")
+def post(auth, sess, cid: int, motivo: str = ""):
+    m, c = _marco(), capacitacion.obtener(cid)
+    if not _registra(auth, m):
+        return _no()
+    if c is None:
+        return Response("No encontrada", status_code=404)
+    errores = capacitacion.resolver(c, False, auth["id"], motivo)
+    if errores:
+        return _form_rechazar(c, errores)
+    auditar(auth["id"], "rechazar_capacitacion", "capacitacion", cid, c["titulo"])
+    add_toast(sess, "Capacitación rechazada; se avisó a la persona.", "success")
+    return Redirect(BASE)
+
+
+@rt(f"{BASE}/{{cid}}/certificado")
+def get(auth, cid: int):
+    if not _registra(auth, _marco()):
+        return _no()
+    return _descarga(capacitacion.obtener(cid))
+
+
+# --- Mis capacitaciones: siempre las de quien ingresó --------------------------------------------------------------
+
+_TONOS = {"pendiente": "ambar", "aprobada": "verde", "rechazada": "rojo"}
+
+
+def _mia(auth, cid: int):
+    """(capacitación propia que aún se puede cambiar, None) o (None, error)."""
+    c = capacitacion.obtener(cid)
+    if not auth["es_investigador"]:
+        return None, _no()
+    if not c or c["usuario_id"] != auth["id"]:
+        return None, Response("No encontrada", status_code=404)
+    if c["estado"] == "aprobada":
+        return None, _no()
+    return c, None
+
+
+@rt(capacitacion.MIA)
+def get(auth):
+    if not auth["es_investigador"]:
+        return _no()
+    lista = capacitacion.listar(usuario=auth["id"], estado=None)
+    return pagina(
+        "Mis capacitaciones",
+        Div(H2("Mis capacitaciones"),
+            Button(UkIcon("plus", height=14, width=14), "Registrar capacitación", cls=(ButtonT.primary, ButtonT.sm),
+                   hx_get=f"{capacitacion.MIA}/nueva", hx_target=f"#{ID_MODAL}"),
+            cls="flex flex-wrap items-end justify-between gap-4 mb-4"),
+        P("Cursos, talleres, diplomados y pasantías que concluyó. La Dirección los revisa antes de que cuenten; puede "
+          "adjuntar el certificado.", cls="text-sm max-w-3xl mb-4"),
+        Div(*[Card(Div(Div(c["titulo"], cls="font-medium"), insignia(capacitacion.ESTADOS[c["estado"]], _TONOS[c["estado"]]),
+                       cls="flex items-start justify-between gap-2"),
+                   P(" · ".join(x for x in (c["institucion"], capacitacion.AREAS[c["area"]],
+                                            f"{c['horas']} horas" if c["horas"] else "",
+                                            f"concluyó el {formato.fecha(c['fecha_fin'])}") if x), cls=TextPresets.muted_sm),
+                   _enlace_certificado(c, capacitacion.MIA),
+                   P(f"Motivo del rechazo: {c['motivo']}", cls="text-sm") if c["estado"] == "rechazada" else "",
+                   Div(Button("Corregir", cls=(ButtonT.default, ButtonT.sm), hx_get=f"{capacitacion.MIA}/{c['id']}/editar",
+                              hx_target=f"#{ID_MODAL}"),
+                       Button("Quitar", cls=(ButtonT.ghost, ButtonT.sm), hx_delete=f"{capacitacion.MIA}/{c['id']}",
+                              hx_target="body", hx_confirm="¿Quitar esta capacitación?"), cls="flex gap-2")
+                   if c["estado"] != "aprobada" else "", cls="space-y-2") for c in lista], cls="space-y-3")
+        if lista else P("Aún no registró ninguna capacitación.", cls=TextPresets.muted_sm),
+        usuario=auth)
+
+
+@rt(f"{capacitacion.MIA}/nueva")
+def get(auth):
+    if not auth["es_investigador"]:
+        return _no()
+    return _form(_marco(), {}, capacitacion.MIA, "post", propia=True)
+
+
+@rt(capacitacion.MIA)
+async def post(auth, sess, req):
+    if not auth["es_investigador"]:
+        return _no()
+    f, m = await req.form(), _marco()
+    x, errores = capacitacion.validar(_datos(f) | {"evidencia_id": ""}, set(), propia=auth["id"])
+    nombre, contenido, err = await _certificado(f)
+    if errores + err:
+        return _form(m, x, capacitacion.MIA, "post", errores + err, propia=True)
+    cid = capacitacion.crear(x, auth["id"], "pendiente")
+    if contenido:
+        capacitacion.adjuntar_certificado(capacitacion.obtener(cid), m["id"], nombre, contenido)
+    auditar(auth["id"], "enviar_capacitacion", "capacitacion", cid, x["titulo"])
+    add_toast(sess, "Enviada a revisión.", "success")
+    return Redirect(capacitacion.MIA)
+
+
+@rt(f"{capacitacion.MIA}/{{cid}}/certificado")
+def get(auth, cid: int):
+    c = capacitacion.obtener(cid)
+    if not auth["es_investigador"] or not c or c["usuario_id"] != auth["id"]:
+        return Response("No encontrado", status_code=404)
+    return _descarga(c)
+
+
+@rt(f"{capacitacion.MIA}/{{cid}}/editar")
+def get(auth, cid: int):
+    c, error = _mia(auth, cid)
+    return error or _form(_marco(), c, f"{capacitacion.MIA}/{cid}", "put", propia=True)
+
+
+@rt(f"{capacitacion.MIA}/{{cid}}")
+async def put(auth, sess, req, cid: int):
+    c, error = _mia(auth, cid)
+    if error:
+        return error
+    f, m = await req.form(), _marco()
+    x, errores = capacitacion.validar(_datos(f) | {"evidencia_id": ""}, set(), propia=auth["id"])
+    nombre, contenido, err = await _certificado(f)
+    x["evidencia_id"] = c["evidencia_id"]
+    if errores + err:
+        return _form(m, x, f"{capacitacion.MIA}/{cid}", "put", errores + err, propia=True)
+    capacitacion.reenviar(cid, x)
+    if contenido:
+        capacitacion.adjuntar_certificado(capacitacion.obtener(cid), m["id"], nombre, contenido)
+    auditar(auth["id"], "enviar_capacitacion", "capacitacion", cid, x["titulo"])
+    add_toast(sess, "Enviada a revisión.", "success")
+    return Redirect(capacitacion.MIA)
+
+
+@rt(f"{capacitacion.MIA}/{{cid}}")
+def delete(auth, sess, cid: int):
+    c, error = _mia(auth, cid)
+    if error:
+        return error
+    capacitacion.quitar_certificado(c)
+    capacitacion.eliminar(cid)
+    auditar(auth["id"], "quitar_capacitacion", "capacitacion", cid, c["titulo"])
+    add_toast(sess, "Capacitación quitada.", "success")
+    return Redirect(capacitacion.MIA)
 
 
 # --- Carga por CSV (PLAN §61) -------------------------------------------------------------------------------

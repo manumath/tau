@@ -5054,3 +5054,12 @@ Decisión del usuario: el repositorio público solo trae información genérica 
 systemd y un proxy con HTTPS; `docs/despliegue.md`). Lo propio de una instalación concreta (proveedor, imágenes, dominio,
 correo) no se versiona. La auditoría del mismo día corrigió además la documentación atrasada y puso un límite al tamaño
 descomprimido de las plantillas XLSX. El historial de git no se reescribió.
+
+## §80 Cada académico registra su capacitación (28-dic-2026)
+Decisión del usuario: además de la Dirección de Carrera y Gestión de datos, cada académico registra sus capacitaciones
+(«Mis capacitaciones»). Quedan **pendientes** y solo cuentan en indicadores, listados e informes cuando quien tiene
+`registrar_capacitacion` las aprueba; un rechazo pide motivo. Migración `0019`: lo ya registrado queda aprobado.
+
+**Decisiones del agente, a confirmar por el usuario:** (1) el certificado, opcional, se guarda como evidencia del marco sin criterios
+(el académico no entra al repositorio y solo descarga el suyo); (2) la persona puede corregir o quitar la suya solo mientras no esté aprobada;
+(3) la pantalla va en el grupo «Investigación» del menú, para las cuentas de investigador.

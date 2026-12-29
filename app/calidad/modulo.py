@@ -15,8 +15,8 @@ MODULOS = (
                   "registrar_evidencias_calidad", "ver_evidencias_calidad", "gestionar_autoevaluacion",
                   "registrar_juicios_calidad", "ver_autoevaluacion", "registrar_capacitacion", "registrar_convenios",
                   "registrar_impacto_proyectos", "registrar_administrativos"),
-        privacidad=("administrativos",),
-        aportes={"menu": aportes.menu_calidad, "mantenimiento": aportes.MANTENIMIENTO_CALIDAD}),
+        privacidad=("administrativos", "capacitacion"),
+        aportes={"menu": aportes.menu_calidad, "inicio": aportes.inicio_capacitacion, "mantenimiento": aportes.MANTENIMIENTO_CALIDAD}),
     Modulo(
         "normativa", "Normativa y sesiones",
         "Registro de resoluciones, reglamentos y políticas, y de las sesiones de la Comisión, del Consejo de Carrera y de la "

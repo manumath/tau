@@ -68,7 +68,7 @@ REVISAR = r"""
 PANTALLAS = {
     "investigadora": ["/", "/productos", "/actividades", "/proyectos", "/perfil", "/informes",
                       "/docencia", "/pendientes", "/calendario", "/docencia/pendientes", "/docencia/calendario", "/docencia/preferencias", "/docencia/programas", "/docencia/listas", "/docencia/evaluacion", "/docencia/historial", "/docencia/certificados", "/investigacion/pendientes", "/investigacion/calendario",
-                      "/investigacion/acceso-abierto", "/investigacion/coautores", "/calidad/mejora/actividades/1", "/avisos", "/buscar?q=noether",
+                      "/investigacion/acceso-abierto", "/investigacion/coautores", "/mis-capacitaciones", "/calidad/mejora/actividades/1", "/avisos", "/buscar?q=noether",
                       # Con fechas a la vista (ensayo del piloto, PLAN §72, etapa 11).
                       "/tutoria"],
     "direccion": ["/", "/admin/usuarios", "/admin/propuestas", "/docencia/planes", "/docencia/planes?estado=elaboracion",

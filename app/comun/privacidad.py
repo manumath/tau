@@ -54,6 +54,17 @@ TRATAMIENTOS: dict[str, Tratamiento] = {
         "Las respuestas se conservan con la evaluación de cada gestión.",
         "Es anónima: su respuesta no se enlaza con su nombre ni guarda la hora, y los resultados solo se muestran con 5 "
         "respuestas o más."),
+    "capacitacion": Tratamiento(
+        "Capacitación del personal académico",
+        "De cada capacitación que usted registra: nombre, institución, área, horas y fechas, con su nombre, y el certificado "
+        "si lo adjunta.",
+        "Las cifras de capacitación de la evaluación de la calidad y su currículum dentro del sistema.",
+        "Usted; la Dirección de Carrera y Gestión de datos, que la revisan; quienes ven el marco de calidad ven las aprobadas. "
+        "El certificado queda en el repositorio de evidencias, que ven las direcciones, la Coordinación académica y la "
+        "Comisión de calidad.",
+        "Mientras se conserve el historial académico de la Carrera. Usted puede corregirla o quitarla mientras no esté aprobada.",
+        "La Dirección de Carrera y Gestión de datos revisan lo que registra; una vez aprobada, la ven quienes ven el marco "
+        "de calidad."),
     "buzon": Tratamiento(
         "Buzón de consultas, reclamos y sugerencias",
         "El tipo, el asunto y el mensaje, con su nombre. Si lo envía como anónimo, no se guarda su cuenta ni la hora, solo "
@@ -188,6 +199,7 @@ FORMULARIOS = (
     ("app.egresados.rutas.directorio", "egresados_web"),        # testimonio para la web
     ("app.egresados.rutas.empleadores", "empleadores"),
     ("app.calidad.rutas.administrativos", "administrativos"),
+    ("app.calidad.rutas.capacitacion", "capacitacion"),
     ("app.investigacion.rutas.perfil", "perfil"),
 )
 

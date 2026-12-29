@@ -594,7 +594,7 @@ def _titulados_localizados(c, a):
 
 def _personal_capacitado(c, a):
     personas = c.anio(a).cuerpo_personas
-    con = {f["usuario_id"] for f in get_db().q("SELECT usuario_id FROM capacitacion WHERE substr(fecha_fin, 1, 4) = ?",
+    con = {f["usuario_id"] for f in get_db().q("SELECT usuario_id FROM capacitacion WHERE estado = 'aprobada' AND substr(fecha_fin, 1, 4) = ?",
                                                [str(a)])}
     si = sum(p["id"] in con for p in personas)
     return Resultado(_pct(si, len(personas)), len(personas),
@@ -605,7 +605,8 @@ def _personal_capacitado_ia(c, a):
     """Como «Personal capacitado», solo con capacitaciones del área «IA y competencias digitales» (PLAN §59)."""
     personas = c.anio(a).cuerpo_personas
     con = {f["usuario_id"] for f in get_db().q(
-        "SELECT usuario_id FROM capacitacion WHERE area = 'ia_digital' AND substr(fecha_fin, 1, 4) = ?", [str(a)])}
+        "SELECT usuario_id FROM capacitacion WHERE estado = 'aprobada' AND area = 'ia_digital' "
+        "AND substr(fecha_fin, 1, 4) = ?", [str(a)])}
     si = sum(p["id"] in con for p in personas)
     return Resultado(_pct(si, len(personas)), len(personas),
                      f"{si} de {len(personas)} académicos vinculados concluyeron una capacitación en IA y "
