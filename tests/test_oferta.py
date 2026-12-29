@@ -139,6 +139,9 @@ def test_crear_gestiones_oferta_las_troncales(client):
     client.delete(f"/docencia/oferta/{cerrada['id']}", headers=HX)
     client.post("/docencia/gestiones", headers=HX, data={"anio": "2026"})
     assert len(oferta.listar(por["I"]["id"])) == 33
+    # El alta muestra el catálogo entero en una lista (no un campo con sugerencias, que podía no mostrar nada).
+    pagina = client.get(f"/docencia/oferta?gestion={por['VER']['id']}").text
+    assert '<select name="asignatura"' in pagina and 'value="MAT-111"' in pagina and "<datalist" not in pagina
     # El botón «Agregar las troncales» completa las que falten (gestiones creadas antes, o para reponer).
     r = client.post(f"/docencia/oferta/{por['I']['id']}/troncales", headers=HX)
     assert "troncal" in r.text and len(oferta.listar(por["I"]["id"])) == 34

@@ -5,7 +5,7 @@ from datetime import date
 import base64
 
 import fasthtml.common as fh
-from fasthtml.common import (A, APIRouter, Code, Datalist, Div, Input, Li, Option, P, Redirect, Response, Select, Span,
+from fasthtml.common import (A, APIRouter, Code, Div, Input, Li, Option, P, Redirect, Response, Select, Span,
                              Ul, UploadFile)
 from fasthtml.toaster import add_toast
 from monsterui.all import H2, Button, ButtonT, Card, TextPresets, UkIcon
@@ -64,6 +64,14 @@ def _form_docente(o, g):
         cls="flex flex-wrap gap-2 mt-2"))
 
 
+def _elegir_asignatura(valor: str = "", cls: str = ""):
+    """El catálogo entero a la vista: el campo con sugerencias no mostraba nada si lo escrito no calzaba tal cual."""
+    return Select(Option("Elija la asignatura…", value=""),
+                  *[Option(f"{a['sigla']} · {a['nombre']}", value=a["sigla"], selected=a["sigla"] == valor)
+                    for a in oferta.asignaturas_ofertables()],
+                  name="asignatura", required=True, cls=f"uk-select {cls}".strip(), aria_label="Asignatura")
+
+
 def seccion_oferta(g, auth, errores=(), oob=False):
     puede = _puede(auth)
     activa = g["estado"] == "activa"
@@ -94,18 +102,15 @@ def seccion_oferta(g, auth, errores=(), oob=False):
                   else insignia("Sin docente", "ambar", icono="circle-alert"),
                   _form_docente(o, g) if puede else ""),
             fh.Td(quitar)))
-    lista = Datalist(*[Option(value=f"{a['sigla']} · {a['nombre']}") for a in oferta.asignaturas_ofertables()],
-                     id="asignaturas-ofertables")
     agregar = fh.Form(
         mensaje_error(*errores),
-        Div(Input(name="asignatura", list="asignaturas-ofertables", cls="uk-input w-96", required=True,
-                  placeholder="Asignatura (sigla o nombre)", aria_label="Asignatura"),
+        Div(_elegir_asignatura(cls="w-96"),
             Input(name="paralelo", value="A", cls="uk-input w-20", aria_label="Paralelo"),
             Input(name="inscritos", cls="uk-input w-28", placeholder="Inscritos", aria_label="Inscritos",
                   inputmode="numeric"),
             Button(UkIcon("plus", height=14, width=14), "Agregar a la oferta", type="submit", cls=ButtonT.primary),
             cls="flex flex-wrap gap-2"),
-        lista, hx_post=f"{BASE}/{g['id']}", hx_target=f"#{ID_OFERTA}", hx_swap="outerHTML",
+        hx_post=f"{BASE}/{g['id']}", hx_target=f"#{ID_OFERTA}", hx_swap="outerHTML",
         cls="space-y-2 mb-4") if puede and g["estado"] == "planificacion" else (
         Div(Button(UkIcon("plus", height=14, width=14), "Agregar una materia", cls=ButtonT.primary,
                    hx_get=f"{BASE}/cambio/{g['id']}/materia", hx_target=f"#{ID_MODAL}", hx_swap="innerHTML"), cls="mb-4")
@@ -288,10 +293,7 @@ def get(auth, gid: int):
 
 def _campos_materia(v=None):
     v = v or {}
-    return Div(Div(Input(name="asignatura", list="asignaturas-ofertables", value=v.get("asignatura", ""), required=True,
-                         cls="uk-input", placeholder="Asignatura (sigla o nombre)", aria_label="Asignatura"),
-                   Datalist(*[Option(value=f"{a['sigla']} · {a['nombre']}") for a in oferta.asignaturas_ofertables()],
-                            id="asignaturas-ofertables"), cls="mb-2"),
+    return Div(Div(_elegir_asignatura(v.get("asignatura", "")), cls="mb-2"),
                Div(campo("Paralelo", Input(name="paralelo", value=v.get("paralelo", "A"), cls="uk-input")),
                    campo("Inscritos (opcional)", Input(name="inscritos", value=v.get("inscritos", ""),
                                                        inputmode="numeric", cls="uk-input")),
